@@ -63,7 +63,6 @@ internal fun PlayerProgressSlider(
     isPlaying: Boolean,
     textBackgroundColor: Color,
     canSeek: Boolean,
-    isCasting: Boolean,
     songId: String? = null,
     showTimers: Boolean = true,
     progressColor: Color? = null,
@@ -76,7 +75,7 @@ internal fun PlayerProgressSlider(
     val progressWidthPx = trackWidthPx
     val sampledPositionState = key(songId) { viewModel.currentPosition.collectWhilePlayerActive(positionActive) }
     val playbackSpeed by viewModel.playbackSpeed.collectWhilePlayerActive(positionActive)
-    val interpolationSpeed = if (isCasting) 1f else playbackSpeed
+    val interpolationSpeed = playbackSpeed
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive(positionActive)
     val isProgressAnimating = active && isPlaying && !isPlaybackLoading && !isLive
     val latestSpeed by rememberUpdatedState(interpolationSpeed)

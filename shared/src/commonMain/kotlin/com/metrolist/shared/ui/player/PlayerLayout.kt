@@ -116,11 +116,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.metrolist.shared.api.lyrics.LyricsUtils
-import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.album_art
-import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.expand
@@ -250,9 +248,7 @@ internal fun TabletPlayerContent(
     playPauseFocusRequester: FocusRequester? = null,
     showVideoSurface: Boolean = false,
     prepareVideoSurface: Boolean = false,
-    onOpenCast: () -> Unit,
     onClose: () -> Unit,
-    castState: CastState,
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
     isVideoModeResolving: Boolean,
@@ -354,8 +350,7 @@ internal fun TabletPlayerContent(
                                         onClose()
                                     },
                                 )
-                                // Beside the queue the row spans the player, so close stays at the start and cast
-                                // at the end like the portrait player instead of pairing up in the middle.
+                                // Beside the queue the row spans the player, so close stays at the start.
                                 if (compactWidth) Spacer(Modifier.weight(1f))
                                 if (showVideoButton) {
                                     if (playerType == PlayerType.CLASSIC) {
@@ -391,19 +386,6 @@ internal fun TabletPlayerContent(
                                     }
                                 }
                                 if (compactWidth) Spacer(Modifier.weight(1f))
-                                if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
-                                    Settings.shared.isPlayerCastButtonVisible
-                                ) {
-                                    LandscapePlayerCastButton(
-                                        isCasting = castState.isConnected,
-                                        isClassic = playerType == PlayerType.CLASSIC,
-                                        buttonSize = topButtonSize,
-                                        onClick = {
-                                            hapticManager.perform(HapticEvent.PRESS)
-                                            onOpenCast()
-                                        },
-                                    )
-                                }
                             }
 
                             if (compactWidth && uiState.isLyricsVisible) {
@@ -417,8 +399,6 @@ internal fun TabletPlayerContent(
                                     onSeek = viewModel::seekToPosition,
                                     isLoading = uiState.isLyricsLoading,
                                     textColor = textBackgroundColor,
-                                    isCasting = castState.isConnected,
-                                    isBuffering = castState.isBuffering,
                                     modifier = Modifier.fillMaxWidth().height(artworkSize),
                                 )
                                 if (showLyricsOffsetEditor) {
@@ -571,7 +551,6 @@ internal fun TabletPlayerContent(
                                     isPlaying = isPlaying,
                                     textBackgroundColor = textBackgroundColor,
                                     canSeek = !isListenTogetherGuest,
-                                    isCasting = castState.isConnected,
                                     songId = currentSong?.id,
                                     timerTextStyle = MaterialTheme.typography.labelLarge,
                                     isLive = uiState.isLive,
@@ -720,8 +699,6 @@ internal fun TabletPlayerContent(
                             onSeek = viewModel::seekToPosition,
                             isLoading = uiState.isLyricsLoading,
                             textColor = textBackgroundColor,
-                            isCasting = castState.isConnected,
-                            isBuffering = castState.isBuffering,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -868,56 +845,6 @@ private fun LandscapePlayerCollapseButton(
     }
 }
 
-@Composable
-private fun LandscapePlayerCastButton(
-    isCasting: Boolean,
-    isClassic: Boolean,
-    buttonSize: Dp,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
-    FilledIconButton(
-        onClick = onClick,
-        shapes = IconButtonDefaults.shapes(shape = CircleShape),
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor =
-                    when {
-                        isCasting -> playerAccentContainerColor()
-                        isClassic -> classicPlayerControlContainerColor()
-                        usesAdaptiveMonochromePlayerControls() -> playerInactiveControlContainerColor()
-                        else -> MaterialTheme.colorScheme.surfaceVariant
-                    },
-                contentColor =
-                    when {
-                        isCasting -> playerOnAccentContentColor()
-                        isClassic -> classicPlayerControlContentColor()
-                        usesAdaptiveMonochromePlayerControls() -> playerControlContentColor()
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            ),
-        modifier =
-            modifier
-                .size(buttonSize)
-                .tvFocusHighlight(
-                    CircleShape,
-                    color =
-                        when {
-                            isCasting -> playerOnAccentContentColor()
-                            isClassic -> classicPlayerControlContentColor()
-                            else -> MaterialTheme.colorScheme.primary
-                        },
-                ).then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend()),
-    ) {
-        Icon(
-            imageVector = if (isCasting) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
-            contentDescription = stringResource(Res.string.cast),
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
-
 private val LandscapeRightPaneStartGap = 24.dp
 private val LandscapeRightPaneEndGap = 32.dp
 private val LandscapeOverlayTransportWidth = 160.dp
@@ -969,7 +896,6 @@ internal fun LandscapePlayerContent(
     playPauseFocusRequester: FocusRequester? = null,
     showVideoSurface: Boolean = false,
     prepareVideoSurface: Boolean = false,
-    castState: CastState = CastState(),
     showVideoButton: Boolean = false,
     isVideoModeActive: Boolean = false,
     isVideoModeResolving: Boolean = false,
@@ -1082,7 +1008,7 @@ internal fun LandscapePlayerContent(
         val horizontalPadding = if (compactHeight) 16.dp else LandscapePlayerHorizontalPadding
         val verticalPadding = if (compactHeight) 8.dp else LandscapePlayerVerticalPadding
         val topButtonSize = if (compactHeight) 36.dp else 40.dp
-        // Phones keep cast and the audio/video switch in the player menu; only TV has room for the switch on top.
+        // Phones keep the audio/video switch in the player menu; only TV has room for the switch on top.
         val showTopVideoSwitch = showVideoButton && isTv
         // Only the TV audio/video switcher sits above the controls.
         val controlsTopPadding =
@@ -1436,8 +1362,6 @@ internal fun LandscapePlayerContent(
                                     onSeek = viewModel::seekToPosition,
                                     isLoading = uiState.isLyricsLoading,
                                     textColor = textBackgroundColor,
-                                    isCasting = castState.isConnected,
-                                    isBuffering = castState.isBuffering,
                                 )
                             } else if (showVideoSurface || currentSong?.displayThumbnail != null) {
                                 ArtworkSwipeBox(
@@ -1766,7 +1690,6 @@ internal fun LandscapePlayerContent(
                                 isPlaying = isPlaying,
                                 textBackgroundColor = controlsColor,
                                 canSeek = !isListenTogetherGuest,
-                                isCasting = castState.isConnected,
                                 songId = currentSong?.id,
                                 timerTextStyle = MaterialTheme.typography.labelLarge,
                                 isLive = uiState.isLive,
@@ -1976,7 +1899,6 @@ internal fun LandscapePlayerContent(
                             isPlaying = isPlaying,
                             textBackgroundColor = Color.White,
                             canSeek = !isListenTogetherGuest,
-                            isCasting = castState.isConnected,
                             songId = currentSong?.id,
                             timerTextStyle = MaterialTheme.typography.labelLarge,
                             isLive = uiState.isLive,
@@ -2199,7 +2121,6 @@ internal fun LyricsViewWithPosition(
     onSeek: (Long, PlaybackSeekSource) -> Unit,
     isLoading: Boolean,
     textColor: Color,
-    isCasting: Boolean,
     isBuffering: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -2233,7 +2154,6 @@ internal fun LyricsViewWithPosition(
         isLoading = isLoading,
         textColor = textColor,
         songId = uiState.currentSong?.id,
-        isCasting = isCasting,
         isBuffering = isBuffering,
         modifier = modifier,
     )
@@ -2248,7 +2168,6 @@ internal fun ActiveLyricsLine(
     isPlaying: Boolean,
     showLyrics: Boolean,
     textColor: Color,
-    isCasting: Boolean,
     isBuffering: Boolean = false,
     hasBackground: Boolean = false,
     aboveArtwork: Boolean = false,
@@ -2269,7 +2188,6 @@ internal fun ActiveLyricsLine(
             enabled = LocalPlayerPositionActive.current,
             songId = songId,
             timingOffsetMs = timingOffsetMs,
-            isCasting = isCasting,
             isBuffering = isBuffering,
             finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
         )

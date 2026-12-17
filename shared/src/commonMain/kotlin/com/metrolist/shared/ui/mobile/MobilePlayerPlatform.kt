@@ -22,7 +22,6 @@ import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.deviceconnect.DcSyncState
 import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.cast_keep_app_open
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.playback_pitch
 import com.metrolist.shared.generated.resources.playback_speed
@@ -38,7 +37,7 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
-import com.metrolist.shared.ui.components.CastDeviceDialog
+import com.metrolist.shared.ui.components.ConnectedDevicesDialog
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -73,13 +72,11 @@ internal class MobilePlayerPlatform(
     private val touchExplorationEnabled: Boolean,
     private val shareLyrics: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
     private val deviceConnect: DeviceConnectManager? = null,
-    supportsCasting: Boolean,
 ) : PlayerPlatform {
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = shareLyrics(viewModel)
 
     override val supportsVideoPlayback = true
-    override val supportsCasting = supportsCasting || deviceConnect != null
 
     @Composable
     override fun isListenTogetherGuest(): Boolean {
@@ -100,9 +97,6 @@ internal class MobilePlayerPlatform(
 
     @Composable
     override fun artworkCrossfade(currentSongId: String?) = PlayerArtworkCrossfade()
-
-    @Composable
-    override fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit = onShowCastDialog
 
     @Composable
     override fun PlayerWindowEffects(
@@ -375,22 +369,8 @@ internal class MobilePlayerPlatform(
                 ?.value ?: DcSyncState()
         val scope = rememberCoroutineScope()
         LaunchedEffect(manager) { manager?.refreshPairingState() }
-        CastDeviceDialog(
-            devices = playback.castDevices,
-            state = playback.castState,
+        ConnectedDevicesDialog(
             onDismiss = onDismiss,
-            onStartDiscovery = controller::startCastDiscovery,
-            onStopDiscovery = controller::stopCastDiscovery,
-            onDeviceClick = controller::castTo,
-            onDisconnect = controller::disconnectCast,
-            onVolumeChange = controller::setPlaybackVolume,
-            onAddManualDevice = controller.addManualCastDevice,
-            castNotice =
-                if (controller.supportsCasting && controller.castingRequiresForeground && Settings.shared.castEnabled) {
-                    stringResource(Res.string.cast_keep_app_open)
-                } else {
-                    null
-                },
             deviceState = devices,
             syncState = sync,
             onEnableDeviceConnect = manager?.let { deviceManager -> { scope.launch { deviceManager.enable(Unit) } } },

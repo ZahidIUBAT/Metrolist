@@ -224,8 +224,7 @@ fun MiniPlayer(
         }
     val duration by playerConnection.duration.collectAsState(initial = 0L)
     val playbackSpeed by playerConnection.playbackSpeedFlow.collectPlaybackDisplayState(progressActive) { it }
-    val isCasting by playerConnection.castState.collectPlaybackDisplayState(progressActive) { it.isConnected }
-    val interpolationSpeed = if (isCasting) 1f else playbackSpeed
+    val interpolationSpeed = playbackSpeed
     val isProgressAnimating = progressActive && duration > 0L && isPlaying && !isPlaybackLoading
     val progress =
         key(

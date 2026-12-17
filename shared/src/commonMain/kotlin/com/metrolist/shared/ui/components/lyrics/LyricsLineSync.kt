@@ -46,7 +46,6 @@ internal fun rememberLyricsViewPosition(
     isPlaying: Boolean,
     songKey: String?,
     effectiveOffsetMs: Int,
-    isCasting: Boolean,
     isBuffering: Boolean,
     enabled: Boolean,
 ): LyricsViewPosition {
@@ -64,7 +63,6 @@ internal fun rememberLyricsViewPosition(
                 isPlaying = isPlaying,
                 songId = songKey,
                 timingOffsetMs = effectiveOffsetMs,
-                isCasting = isCasting,
                 enabled = enabled,
                 isBuffering = isBuffering,
             )
@@ -84,7 +82,6 @@ internal fun rememberLyricsViewPosition(
                     positionReader = positionReader,
                     isPlaying = isPlaying,
                     songId = songKey,
-                    isCasting = isCasting,
                     isBuffering = isBuffering,
                     enabled = enabled,
                 )
@@ -121,7 +118,6 @@ fun rememberLyricsLineSyncState(
     isPlaying: Boolean,
     songId: String?,
     timingOffsetMs: Int,
-    isCasting: Boolean,
     isBuffering: Boolean = false,
     enabled: Boolean = true,
 ): LyricsLineSyncState {
@@ -163,7 +159,6 @@ fun rememberLyricsLineSyncState(
             isPlaying = isPlaying,
             songKey = songId,
             effectiveOffsetMs = effectiveOffsetMs,
-            isCasting = isCasting,
             isBuffering = isBuffering,
             enabled = enabled && lyrics.isNotEmpty() && isLrcSynced,
         )

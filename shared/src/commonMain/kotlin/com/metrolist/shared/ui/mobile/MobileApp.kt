@@ -2001,7 +2001,6 @@ fun MobileApp(
                                 touchExplorationEnabled,
                                 lyricsShareAction,
                                 deviceConnectManager,
-                                supportsCasting = playbackController.supportsCasting,
                             )
                         }
                     val playerUiState by playerViewModel.uiState.collectAsState()

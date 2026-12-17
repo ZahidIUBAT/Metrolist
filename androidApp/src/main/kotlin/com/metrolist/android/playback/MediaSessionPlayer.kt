@@ -34,8 +34,6 @@ import androidx.media3.session.SessionResult
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.deviceconnect.toDeviceConnectRepeatMode
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
-import com.metrolist.shared.cast.CastState
-import com.metrolist.shared.cast.castVolumePercent
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.model.SongItem
@@ -285,55 +283,6 @@ internal class TimelineDurationPublicationTracker {
     }
 }
 
-internal class CastTimelineDurationPublicationTracker {
-    private var isConnected: Boolean? = null
-    private var mediaGeneration: Long? = null
-    private var songId: String? = null
-    private var publishedDurationMs: Long? = null
-
-    fun shouldPublish(
-        song: SongItem?,
-        state: CastState,
-    ): Boolean {
-        val connectionChanged = isConnected?.let { it != state.isConnected } == true
-        if (connectionChanged) {
-            mediaGeneration = null
-            songId = null
-            publishedDurationMs = null
-        }
-        isConnected = state.isConnected
-        if (!state.isConnected || song == null) return connectionChanged
-        if (state.mediaGeneration != mediaGeneration) {
-            mediaGeneration = state.mediaGeneration
-            songId = song.id
-            publishedDurationMs = null
-        }
-        if (song.id != songId || state.durationMs <= 0L || state.durationMs == publishedDurationMs) {
-            return connectionChanged
-        }
-        publishedDurationMs = state.durationMs
-        return true
-    }
-}
-
-private data class RemoteSessionSnapshot(
-    val isConnected: Boolean,
-    val isPlaying: Boolean,
-    val volume: Float,
-)
-
-internal class RemoteVolumeTracker(
-    initialVolume: Float?,
-) {
-    private var lastAudibleVolume = initialVolume?.takeIf { it > 0f } ?: 1f
-
-    fun observe(volume: Float) {
-        if (volume > 0f) lastAudibleVolume = volume
-    }
-
-    fun volumeForMutedState(muted: Boolean): Float = if (muted) 0f else lastAudibleVolume.coerceAtLeast(0.01f)
-}
-
 @UnstableApi
 @Suppress("OVERRIDE_DEPRECATION")
 class MediaSessionPlayer(
@@ -342,12 +291,7 @@ class MediaSessionPlayer(
     private val shuffleModeEnabled: MutableStateFlow<Boolean> = MutableStateFlow(musicPlayer.isShuffleEnabled),
     private val isPlaybackLockedProvider: () -> Boolean = { AndroidListenTogetherManager.isGuestPlaybackLocked },
     private val isPlaybackLockedFlow: StateFlow<Boolean> = AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
-    private val remotePlaybackState: StateFlow<CastState>? = null,
-    private val onRemotePlaybackChange: (Boolean) -> Unit = {},
-    private val onRemoteStop: () -> Unit = {},
-    private val onRemoteSeek: (Long) -> Unit = {},
     private val onLocalSeek: (Long) -> Unit = {},
-    private val onRemoteVolumeChange: (Float) -> Unit = {},
     private val onQueueChanged: (replacesQueue: Boolean) -> Unit = {},
     private val onQueueCleared: () -> Unit = {},
     private val onLocalQueueEdit: (List<MusicQueueEntry>, Long?) -> Unit = { _, _ -> },
@@ -375,7 +319,6 @@ class MediaSessionPlayer(
     private var publishedPlaybackState: PublishedPlaybackState? = null
 
     private val podcastPresses = PodcastSkipPresses()
-    private val remoteVolumeTracker = RemoteVolumeTracker(remotePlaybackState?.value?.volume)
     private val timelineCache = MediaSessionTimelineCache(artworkUri)
     private var publishedTimeline: Timeline? = null
     private val currentItemCache = MediaSessionItemCache(artworkUri)
@@ -383,7 +326,6 @@ class MediaSessionPlayer(
     private val metadataItemCache =
         MediaSessionItemCache { thumbnail -> currentArtworkUri(thumbnail)?.let(currentArtwork::uriForMetadata) }
     private val timelineDurationPublicationTracker = TimelineDurationPublicationTracker()
-    private val castTimelineDurationPublicationTracker = CastTimelineDurationPublicationTracker()
 
     private fun interceptDeviceConnect(
         command: DcPlaybackCommand,
@@ -595,33 +537,6 @@ class MediaSessionPlayer(
                 publishTimeline(Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE)
             }
         }
-        remotePlaybackState?.let { state ->
-            scope.launch {
-                state
-                    .combine(musicPlayer.currentSong) { remoteState, song ->
-                        castTimelineDurationPublicationTracker.shouldPublish(song, remoteState)
-                    }.collectLatest { shouldPublish ->
-                        if (shouldPublish) publishTimeline(Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE)
-                    }
-            }
-            scope.launch {
-                state
-                    .map { RemoteSessionSnapshot(it.isConnected, it.isPlaying, it.volume) }
-                    .distinctUntilChanged()
-                    .collectLatest { remoteState ->
-                        remoteVolumeTracker.observe(remoteState.volume)
-                        listeners.forEach { listener ->
-                            listener.onDeviceInfoChanged(getDeviceInfo())
-                            listener.onDeviceVolumeChanged(getDeviceVolume(), isDeviceMuted)
-                            listener.onAvailableCommandsChanged(getAvailableCommands())
-                            listener.onIsPlayingChanged(isPlaying)
-                            listener.onPlayWhenReadyChanged(playWhenReady, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
-                            listener.onPlaybackSuppressionReasonChanged(playbackSuppressionReason)
-                            listener.onPlaybackStateChanged(playbackState)
-                        }
-                    }
-            }
-        }
     }
 
     private fun publishTimeline(reason: Int) {
@@ -649,9 +564,7 @@ class MediaSessionPlayer(
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PLAY), expectedQueue = musicPlayer.queueSnapshot())) return
         onExplicitPlay()
         setTerminalError(null)
-        if (remotePlaybackState?.value?.isConnected == true) {
-            onRemotePlaybackChange(true)
-        } else if (!musicPlayer.retryPendingQueuePlayback()) {
+        if (!musicPlayer.retryPendingQueuePlayback()) {
             musicPlayer.resume()
         }
     }
@@ -659,7 +572,7 @@ class MediaSessionPlayer(
     override fun pause() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PAUSE))) return
-        if (remotePlaybackState?.value?.isConnected == true) onRemotePlaybackChange(false) else musicPlayer.pause()
+        musicPlayer.pause()
         onExplicitPause()
     }
 
@@ -670,7 +583,7 @@ class MediaSessionPlayer(
     fun clearCurrentSong() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return
-        if (remotePlaybackState?.value?.isConnected == true) onRemoteStop() else musicPlayer.stop()
+        musicPlayer.stop()
         onExplicitPause()
     }
 
@@ -706,12 +619,9 @@ class MediaSessionPlayer(
             return
         }
         if (action == DcPlaybackAction.SELECT) {
-            if (remotePlaybackState?.value?.isConnected == true) return
             if (mediaItemIndex in musicPlayer.songQueue.value.indices) {
                 musicPlayer.skipToQueueItem(mediaItemIndex, position)
             }
-        } else if (remotePlaybackState?.value?.isConnected == true) {
-            onRemoteSeek(position)
         } else {
             onLocalSeek(position)
             musicPlayer.seekTo(position, source)
@@ -742,10 +652,6 @@ class MediaSessionPlayer(
                 Player.STATE_IDLE
             }
 
-            remotePlaybackState?.value?.isConnected == true -> {
-                Player.STATE_READY
-            }
-
             musicPlayer.playbackState == Player.STATE_IDLE && musicPlayer.playbackTransitionPending.value -> {
                 if (musicPlayer.wantsPlayback) Player.STATE_BUFFERING else Player.STATE_READY
             }
@@ -774,7 +680,7 @@ class MediaSessionPlayer(
         if (playWhenReady) play() else pause()
     }
 
-    override fun getPlayWhenReady(): Boolean = remotePlaybackState?.value?.takeIf { it.isConnected }?.isPlaying ?: musicPlayer.wantsPlayback
+    override fun getPlayWhenReady(): Boolean = musicPlayer.wantsPlayback
 
     override fun setRepeatMode(repeatMode: Int) {
         if (isPlaybackLockedProvider()) return
@@ -806,15 +712,14 @@ class MediaSessionPlayer(
         if (isCurrentMediaItemLive) {
             C.TIME_UNSET
         } else {
-            remotePlaybackState?.value?.takeIf { it.isConnected }?.durationMs
-                ?: musicPlayer.duration.value
+            musicPlayer.duration.value
         }
 
     override fun getCurrentPosition(): Long =
-        remotePlaybackState?.value?.takeIf { it.isConnected }?.positionMs ?: musicPlayer.getRealtimePositionMs()
+        musicPlayer.getRealtimePositionMs()
 
     override fun getBufferedPosition(): Long =
-        remotePlaybackState?.value?.takeIf { it.isConnected }?.positionMs ?: musicPlayer.bufferedPosition.value
+        musicPlayer.bufferedPosition.value
 
     override fun getBufferedPercentage(): Int {
         val dur = duration
@@ -911,36 +816,22 @@ class MediaSessionPlayer(
 
     override fun getCurrentCues(): CueGroup = CueGroup.EMPTY_TIME_ZERO
 
-    override fun getDeviceInfo(): DeviceInfo =
-        if (remotePlaybackState?.value?.isConnected == true) {
-            DeviceInfo
-                .Builder(DeviceInfo.PLAYBACK_TYPE_REMOTE)
-                .setMinVolume(0)
-                .setMaxVolume(100)
-                .build()
-        } else {
-            DeviceInfo.UNKNOWN
-        }
+    override fun getDeviceInfo(): DeviceInfo = DeviceInfo.UNKNOWN
 
-    override fun getDeviceVolume(): Int = castVolumePercent(remotePlaybackState?.value?.volume ?: 0f)
+    override fun getDeviceVolume(): Int = 0
 
-    override fun isDeviceMuted(): Boolean = remotePlaybackState?.value?.isConnected == true && getDeviceVolume() == 0
+    override fun isDeviceMuted(): Boolean = false
 
     override fun setDeviceVolume(
         volume: Int,
         flags: Int,
     ) {
-        if (remotePlaybackState?.value?.isConnected != true) return
-        val normalized = volume.coerceIn(0, 100) / 100f
-        remoteVolumeTracker.observe(normalized)
-        onRemoteVolumeChange(normalized)
     }
 
     override fun setDeviceMuted(
         muted: Boolean,
         flags: Int,
     ) {
-        setDeviceVolume(castVolumePercent(remoteVolumeTracker.volumeForMutedState(muted)), flags)
     }
 
     override fun getAudioAttributes(): AudioAttributes = AudioAttributes.DEFAULT
@@ -1068,27 +959,7 @@ class MediaSessionPlayer(
     }
 
     private fun seekToPreviousTrackInternal() {
-        val remoteState = remotePlaybackState?.value?.takeIf { it.isConnected }
-        if (remoteState == null) {
-            musicPlayer.skipToPrevious(repeatAll = repeatMode.value == Player.REPEAT_MODE_ALL, resumePlayback = musicPlayer.wantsPlayback)
-        } else if (isCurrentMediaItemLive) {
-            val previousIndex = getPreviousMediaItemIndex()
-            if (previousIndex != C.INDEX_UNSET && previousIndex != getCurrentMediaItemIndex()) seekToPreviousMediaItemInternal()
-        } else {
-            val currentIndex = musicPlayer.currentMediaItemIndex.value
-            val shouldWrap =
-                shouldWrapToLastItem(
-                    repeatAll = repeatMode.value == Player.REPEAT_MODE_ALL,
-                    playbackPositionMs = remoteState.positionMs,
-                    currentQueueIndex = currentIndex,
-                    lastQueueIndex = musicPlayer.songQueue.value.lastIndex,
-                )
-            if (!shouldWrap && shouldRestartCurrentItem(remoteState.positionMs, currentIndex)) {
-                onRemoteSeek(0L)
-            } else {
-                seekToPreviousMediaItemInternal()
-            }
-        }
+        musicPlayer.skipToPrevious(repeatAll = repeatMode.value == Player.REPEAT_MODE_ALL, resumePlayback = musicPlayer.wantsPlayback)
     }
 
     private fun seekToPreviousMediaItemInternal() {
@@ -1123,14 +994,8 @@ class MediaSessionPlayer(
                     Player.COMMAND_GET_TIMELINE,
                     Player.COMMAND_GET_DEVICE_VOLUME,
                 )
-        if (remotePlaybackState?.value?.isConnected == true) {
-            builder.addAll(
-                Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS,
-                Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS,
-            )
-        }
         if (!isPlaybackLockedProvider()) {
-            if (remotePlaybackState?.value?.isConnected != true) builder.add(Player.COMMAND_SEEK_TO_MEDIA_ITEM)
+            builder.add(Player.COMMAND_SEEK_TO_MEDIA_ITEM)
             builder.addAll(
                 Player.COMMAND_PLAY_PAUSE,
                 Player.COMMAND_STOP,
@@ -1376,7 +1241,6 @@ class MediaSessionPlayer(
         val cleared = previousState.entries.isNotEmpty() && currentState.entries.isEmpty()
         if (cleared) {
             onQueueCleared()
-            if (remotePlaybackState?.value?.isConnected == true) onRemoteStop()
         }
         return cleared
     }
@@ -1546,14 +1410,10 @@ class MediaSessionPlayer(
     // Media3 publishes READY + playWhenReady as playing, so a focus-suppressed player must say so or Android Auto
     // treats the session as still playing after the car switches to its own source.
     override fun getPlaybackSuppressionReason(): Int =
-        if (remotePlaybackState?.value?.isConnected == true) {
-            Player.PLAYBACK_SUPPRESSION_REASON_NONE
-        } else {
-            musicPlayer.playbackSuppressionReason.value
-        }
+        musicPlayer.playbackSuppressionReason.value
 
     override fun isPlaying(): Boolean =
-        terminalError == null && (remotePlaybackState?.value?.takeIf { it.isConnected }?.isPlaying ?: musicPlayer.isPlaying.value)
+        terminalError == null && musicPlayer.isPlaying.value
 
     override fun getPlayerError(): PlaybackException? = terminalError
 
@@ -1611,19 +1471,19 @@ class MediaSessionPlayer(
     override fun getSurfaceSize(): androidx.media3.common.util.Size = androidx.media3.common.util.Size.UNKNOWN
 
     override fun increaseDeviceVolume() {
-        setDeviceVolume(getDeviceVolume() + Settings.shared.castVolumeStep, 0)
+        setDeviceVolume(getDeviceVolume() + 5, 0)
     }
 
     override fun increaseDeviceVolume(flags: Int) {
-        setDeviceVolume(getDeviceVolume() + Settings.shared.castVolumeStep, flags)
+        setDeviceVolume(getDeviceVolume() + 5, flags)
     }
 
     override fun decreaseDeviceVolume() {
-        setDeviceVolume(getDeviceVolume() - Settings.shared.castVolumeStep, 0)
+        setDeviceVolume(getDeviceVolume() - 5, 0)
     }
 
     override fun decreaseDeviceVolume(flags: Int) {
-        setDeviceVolume(getDeviceVolume() - Settings.shared.castVolumeStep, flags)
+        setDeviceVolume(getDeviceVolume() - 5, flags)
     }
 
     override fun setAudioAttributes(

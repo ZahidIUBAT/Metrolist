@@ -218,10 +218,9 @@ fun MusicVideoSurface(
     val connection = checkNotNull(LocalPlayerConnection.current)
     val wantsPlayback by connection.wantsPlaybackState.collectAsState()
     val playbackState by connection.playbackState.collectAsState()
-    val castState by connection.castState.collectAsState()
     val keepScreenOn =
         wantsPlayback && playbackState != PlayerConnection.PlaybackState.IDLE &&
-            playbackState != PlayerConnection.PlaybackState.ENDED && !castState.isConnected && LocalPlayerPositionActive.current
+            playbackState != PlayerConnection.PlaybackState.ENDED && LocalPlayerPositionActive.current
 
     val shape = RoundedCornerShape(cornerRadius)
 

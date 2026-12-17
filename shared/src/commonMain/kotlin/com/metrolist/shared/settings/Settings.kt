@@ -69,8 +69,6 @@ import com.metrolist.shared.constants.CarLightsDoorsRoleKey
 import com.metrolist.shared.constants.CarLightsEnabledKey
 import com.metrolist.shared.constants.CarLightsRearRoleKey
 import com.metrolist.shared.constants.CarLightsVividKey
-import com.metrolist.shared.constants.CastEnabledKey
-import com.metrolist.shared.constants.CastVolumeStepKey
 import com.metrolist.shared.constants.ClassicRecommendationsKey
 import com.metrolist.shared.constants.CollectionCoversKey
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
@@ -219,7 +217,6 @@ import com.metrolist.shared.constants.ShowLyricsOnPlayerKey
 import com.metrolist.shared.constants.ShowMiniPlayerLikeButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
-import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
@@ -440,13 +437,8 @@ class Settings(
     var pinMiniplayerOnHyprland by preference(PinMiniplayerOnHyprlandKey, false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
-    var castEnabled by preference(CastEnabledKey, true)
-    var castVolumeStep by preference(CastVolumeStepKey, 5)
-    var showPlayerCastButton by preference(ShowPlayerCastButtonKey, true)
     var showPlayerVideoButton by preference(ShowPlayerVideoButtonKey, true)
 
-    val isPlayerCastButtonVisible: Boolean
-        get() = (castEnabled || deviceConnectEnabled) && showPlayerCastButton
     var playerBackgroundStyle by preference(PlayerBackgroundStyle.SOLID)
     var sliderStyle by preference(SliderStyle.DEFAULT)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)

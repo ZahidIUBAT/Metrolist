@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.active
-import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.device_connect_title
 import com.metrolist.shared.generated.resources.fullscreen
 import com.metrolist.shared.generated.resources.lyrics
@@ -74,8 +73,6 @@ fun PlayerConnectedButtonGroup(
     isVideoEnabled: Boolean = true,
     onSubtitleClick: (() -> Unit)? = null,
     isSubtitleActive: Boolean = false,
-    onCastClick: (() -> Unit)? = null,
-    isCasting: Boolean = false,
     onDeviceConnectClick: (() -> Unit)? = null,
     isDeviceConnectActive: Boolean = false,
     touchTarget: Dp = 40.dp,
@@ -123,14 +120,6 @@ fun PlayerConnectedButtonGroup(
                     contentDescription = repeatContentDescription(repeatMode),
                     onClick = it,
                     checked = repeatMode != RepeatMode.OFF,
-                )
-            },
-            onCastClick?.takeIf { !LocalIsTv.current && Settings.shared.isPlayerCastButtonVisible }?.let {
-                PlayerControlAction(
-                    icon = MetrolistIcons.Outlined.Cast,
-                    contentDescription = stringResource(Res.string.cast),
-                    onClick = it,
-                    checked = isCasting,
                 )
             },
             onDeviceConnectClick?.let {

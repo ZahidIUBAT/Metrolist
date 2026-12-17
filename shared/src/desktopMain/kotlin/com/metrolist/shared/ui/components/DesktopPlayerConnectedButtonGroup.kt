@@ -116,8 +116,6 @@ fun DesktopPlayerConnectedButtonGroup(
     isVideoEnabled: Boolean = true,
     onSubtitleClick: (() -> Unit)? = null,
     isSubtitleActive: Boolean = false,
-    onCastClick: (() -> Unit)? = null,
-    isCasting: Boolean = false,
     onDeviceConnectClick: (() -> Unit)? = null,
     isDeviceConnectActive: Boolean = false,
     touchTarget: Dp = 40.dp,
@@ -185,10 +183,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     isDeviceConnectActive,
                 )
             },
-            onCastClick
-                ?.takeIf {
-                    Settings.shared.isPlayerCastButtonVisible
-                }?.let { PlayerControlAction(MetrolistIcons.Outlined.Cast, stringResource(Res.string.cast), it, isCasting) },
             onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
                 PlayerControlAction(
                     MetrolistIcons.Filled.Movie,
