@@ -98,6 +98,10 @@ jobs:
             echo "::group::Gradle failure tail"
             tail -n 60 build-foss.log
             echo "::endgroup::"
+            key="$(grep -E 'FAILURE:|What went wrong|Execution failed for task|^e: |Caused by:|^error:|Unrecognized VM|OutOfMemory' build-foss.log | tail -n 40 | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'NR>1{printf "%%0A"} {printf "%s", $0}')"
+            if [ -n "$key" ]; then
+              echo "::error title=Gradle failure details::$key"
+            fi
             msg="$(tail -n 15 build-foss.log | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'NR>1{printf "%%0A"} {printf "%s", $0}')"
             echo "::error title=Gradle build failed::$msg"
             exit "$status"
