@@ -241,11 +241,9 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
             MobileDeepLink.Destination(MobileRoute.History)
         }
 
-        "statistics" -> {
-        }
+        "statistics" -> null
 
-        "integrations" -> {
-        }
+        "integrations" -> null
 
         "listen-together" -> {
             MobileDeepLink.Destination(MobileRoute.ListenTogether())
@@ -255,8 +253,7 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
             MobileDeepLink.Destination(MobileRoute.Settings())
         }
 
-        "about" -> {
-        }
+        "about" -> null
 
         "login" -> {
             MobileDeepLink.Destination(MobileRoute.Login(isSwitchingChannel = false))
