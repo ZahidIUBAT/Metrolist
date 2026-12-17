@@ -1399,7 +1399,6 @@ fun MobileApp(
                                         bottomContentPadding = playerContentPadding,
                                         lyricsPreview = { modifier -> PlayerLyricsSettingsPreview(playerViewModel, modifier) },
                                         initialPage = route.initialPage,
-                                        isAudioProcessingAvailable = playerState.isAudioProcessingAvailable,
                                         onClose = ::back,
                                         onOpenArtist = { open(MobileRoute.Artist(it, "")) },
                                         onSeedColorSelected = { appRevision++ },
