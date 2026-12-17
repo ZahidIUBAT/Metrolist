@@ -267,7 +267,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "com.zahid.music"
         minSdk = 24
         targetSdk = 37
         versionCode = 156
