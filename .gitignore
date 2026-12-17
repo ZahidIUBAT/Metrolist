@@ -24,6 +24,8 @@ local.properties
 .cxx
 *.keystore
 !debug.keystore
+# Personal signing material for the personal APK workflow; never commit.
+keystore/
 
 # Desktop
 *.dll
