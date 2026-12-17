@@ -14,5 +14,4 @@
         android:shortcutShortLabel="@string/filter_library">
         <intent android:action="com.metrolist.music.action.LIBRARY" />
     </shortcut>
-    </shortcut>
 </shortcuts>
