@@ -2375,10 +2375,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
             IncomingDestination.Recognition
         }
 
-        MainActivity.ACTION_LASTFM -> {
-            IncomingDestination.LastFm
-        }
-
         else -> {
             null
         }
