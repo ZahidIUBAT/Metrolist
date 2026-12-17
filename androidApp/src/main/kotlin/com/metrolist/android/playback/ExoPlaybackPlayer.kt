@@ -57,8 +57,6 @@ import com.metrolist.innertubex.sabr.ExperimentalSabrApi
 import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
 import com.metrolist.shared.deviceconnect.DeviceConnectControllerClock
-import com.metrolist.shared.equalizer.AudioSpectrumMeter
-import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
@@ -406,7 +404,6 @@ class ExoPlaybackPlayer(
     private val audioTrackConfigurations = WeakHashMap<ExoPlayer, AudioTrackConfig>()
     private val playerInstanceIds = WeakHashMap<Player, Long>()
     private val pendingVolumeLogs = mutableMapOf<Player, Job>()
-    private val systemAudioEffects = SystemAudioEffects(this.context)
     private var sharedAudioSessionId = Util.generateAudioSessionId(this.context)
     private var exo = createPlayer()
     private val _playbackState = MutableStateFlow(exo.playbackState)
@@ -585,7 +582,6 @@ class ExoPlaybackPlayer(
     private fun releasePlayer(player: ExoPlayer) {
         pendingVolumeLogs.remove(player)?.cancel()
         recordPlayerOutput(player, "release requested")
-        systemAudioEffects.detach(player)
         silenceSupport.remove(player)?.close()
         player.release()
         recordPlayerOutput(player, "released")
@@ -1127,13 +1123,11 @@ class ExoPlaybackPlayer(
     init {
         scope.launch {
             snapshotFlow {
-                Triple(
-                    EqualizerProfiles.configuration,
+                Pair(
                     Settings.shared.skipSilence to Settings.shared.crossfadeEnabled,
                     Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
                 )
-            }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
-                .collect { applyAudioPreferences() }
+            }.collect { applyAudioPreferences() }
         }
         attachPlayerListeners(exo)
         scope.launch {
@@ -1882,7 +1876,6 @@ class ExoPlaybackPlayer(
     }
 
     private fun attachPlayerListeners(player: ExoPlayer) {
-        systemAudioEffects.attach(player)
         _playbackState.value = player.playbackState
         sleepingForOffloadState.value = player.isSleepingForOffload
         playbackListener = createPlaybackListener(player)
@@ -2314,13 +2307,11 @@ class ExoPlaybackPlayer(
                 silenceSupport.keys.none { it !== player && it.audioSessionId == player.audioSessionId } &&
                 (nextPlaylistIndex == C.INDEX_UNSET || nextResource.normalizationGain() <= 1f) &&
                 AudioOffloadEligibility(
-                    equalizer = EqualizerProfiles.configuration,
                     normalizationGain = normalizationGain,
                     skipSilence = Settings.shared.skipSilence,
                     speed = parameters.speed,
                     pitch = parameters.pitch,
                     crossfade = Settings.shared.crossfadeEnabled,
-                    meterActive = AudioSpectrumMeter.hasConsumers.value,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
                 ).canOffload
@@ -2433,7 +2424,6 @@ class ExoPlaybackPlayer(
     }
 
     private fun syncNextPlayback() {
-        if (nextStarted) nextPlayer?.let(systemAudioEffects::attach)
         nextPlayer?.playWhenReady =
             exo.playWhenReady && nextStarted && !nextHeldAtStart &&
             exo.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS
@@ -3385,8 +3375,6 @@ class ExoPlaybackPlayer(
                     val surface = activeVideoSurface
                     removeVideoSurface(previousPlayer, surface)
                     detachPlayerListeners(previousPlayer)
-                    // Keep the shared effects session open while the outgoing player releases.
-                    if (!freshAudioSession) systemAudioEffects.attach(candidate)
                     replaceAudioOutput(
                         outgoing = previousPlayer,
                         incoming = candidate,
@@ -4047,10 +4035,7 @@ class ExoPlaybackPlayer(
                     "candidate_or_retired"
                 },
             )
-            val equalizer = EqualizerProfiles.configuration
-            put("metroEqEnabled", (equalizer.profile != null).toString())
-            put("metroEqPreampDb", equalizer.preampDb.toString())
-            put("appSessionEffects", "none; MetroEQ and normalization process PCM")
+            put("appSessionEffects", "none; normalization processes PCM")
             put("externalSessionEffects", "requires AudioFlinger dump")
             try {
                 val manager = context.getSystemService(AudioManager::class.java)

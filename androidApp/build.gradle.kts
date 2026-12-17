@@ -276,6 +276,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
 
+        // Ship only the target device's ABI: every native library (opus, media3, ...)
+        // is packaged for arm64-v8a alone.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")

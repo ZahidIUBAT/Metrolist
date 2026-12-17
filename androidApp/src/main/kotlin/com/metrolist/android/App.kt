@@ -65,7 +65,6 @@ import com.metrolist.shared.api.lastfm.LastFmGalleryBrowser
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.checkAndroidDatabaseVersion
-import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.settings.BlockedContent
@@ -298,8 +297,6 @@ class App :
         if (hadLegacyInstallationAtStartup) Settings.shared.migrateLegacyV13AccountSettings()
         setPlaybackServicesEnabled(onboardingManager.isComplete)
         migrateCleartextIntegrations()
-        migrateLegacyEqualizerProfiles()
-        EqualizerProfiles.ensureDefaultProfile()
 
         if (onboardingManager.isComplete) SentryManager.initialize(this)
 
@@ -339,12 +336,6 @@ class App :
         AndroidPlaylistImportNotifier.ensureChannel(this)
 
         Timber.tag(TAG).d("App onCreate complete elapsed=%dms", SystemClock.elapsedRealtime() - appStart)
-    }
-
-    private fun migrateLegacyEqualizerProfiles() {
-        if (Settings.shared.equalizerProfilesJson.isNotEmpty()) return
-        val legacy = getSharedPreferences("nanosonic_eq_profiles", MODE_PRIVATE)
-        EqualizerProfiles.migrateLegacy(legacy.getString("eq_profiles", null), legacy.getString("active_profile_id", null))
     }
 
     private fun migrateCleartextIntegrations() {

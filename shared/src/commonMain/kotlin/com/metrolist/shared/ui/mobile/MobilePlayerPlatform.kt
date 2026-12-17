@@ -46,13 +46,10 @@ import com.metrolist.shared.ui.components.SleepTimerDialog
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.equalizer.EqualizerDialog
-import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.LyricsMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheet
-import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.listenTogetherMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songMediaMenuModel
@@ -173,39 +170,7 @@ internal class MobilePlayerPlatform(
         val inRoom by listenTogether.isInRoom.collectAsState()
         val scope = rememberCoroutineScope()
         val menuSheetState = rememberModalSheetState()
-        var showEqualizer by remember { mutableStateOf(false) }
         var showTempoPitch by remember { mutableStateOf(false) }
-        if (showEqualizer) {
-            EqualizerDialog(
-                onDismiss = onDismiss,
-                isAudioProcessingAvailable = playbackState.isAudioProcessingAvailable,
-                metroEqContent = { close, searchAutoEq ->
-                    MetroEqSheet(
-                        onDismiss = close,
-                        initialAutoEqSearch = searchAutoEq,
-                        varispeed = Settings.shared.varispeed,
-                        isAudioProcessingAvailable = playbackState.isAudioProcessingAvailable,
-                    ) { onBack ->
-                        Column {
-                            if (!playbackState.isPitchProcessingAvailable) {
-                                Text(stringResource(Res.string.playback_pitch))
-                                Text(stringResource(Res.string.unavailable))
-                            }
-                            TempoPitchControls(
-                                speed = playbackState.playbackSpeed,
-                                pitch = playbackState.playbackPitch,
-                                onSpeedChange = controller::setPlaybackSpeed,
-                                onPitchChange = if (playbackState.isPitchProcessingAvailable) controller::setPlaybackPitch else null,
-                                speedEnabled = !inRoom,
-                                varispeed = Settings.shared.varispeed,
-                                onDone = onBack,
-                            )
-                        }
-                    }
-                },
-            )
-            return
-        }
         PopupVisibility(visible = showTempoPitch) {
             AlertDialog(
                 onDismissRequest = {
@@ -294,14 +259,6 @@ internal class MobilePlayerPlatform(
                     additionalActions =
                         extraActions +
                             listOfNotNull(
-                                equalizerMenuAction(
-                                    onOpen = {
-                                        scope.launch {
-                                            if (menuSheetState.hide()) showEqualizer = true
-                                        }
-                                    },
-                                    showDescription = false,
-                                ),
                                 tempoPitchMenuAction(varispeed = Settings.shared.varispeed) { showTempoPitch = true },
                                 playerSession?.takeIf { canUseSleepTimer }?.let {
                                     PlayerMenuAction(

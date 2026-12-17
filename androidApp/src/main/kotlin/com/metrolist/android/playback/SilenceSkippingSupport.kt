@@ -65,13 +65,11 @@ internal class SilenceSkippingSupport(
     val playbackHeadPosition: Long? get() = audioPositionDiagnostics.playbackHeadPosition()
     val lastOutputOffloaded: Boolean get() = audioPositionDiagnostics.lastOutputOffloaded
 
-    @Volatile private var equalizer: EqualizerAudioProcessor? = null
-
     @Volatile
     var audioOutputDetails: Map<String, String> = emptyMap()
         private set
 
-    fun audioDiagnosticDetails(): Map<String, String> = positionDiagnostics + audioOutputDetails + equalizer?.diagnosticDetails().orEmpty()
+    fun audioDiagnosticDetails(): Map<String, String> = positionDiagnostics + audioOutputDetails
 
     val renderersFactory =
         object : DefaultRenderersFactory(context) {
@@ -80,11 +78,10 @@ internal class SilenceSkippingSupport(
                 enableFloatOutput: Boolean,
                 enableAudioOutputPlaybackParams: Boolean,
             ): AudioSink {
-                val equalizer = EqualizerAudioProcessor().also { this@SilenceSkippingSupport.equalizer = it }
                 return pitchSafeAudioSink(
                     context,
                     enableAudioOutputPlaybackParams,
-                    playoutTracker.wrap(musicAudioProcessorChain(equalizer, *extraProcessors, detector)),
+                    playoutTracker.wrap(musicAudioProcessorChain(*extraProcessors, detector)),
                     outputProvider = {
                         playoutTracker.wrap(
                             audioPositionDiagnostics.wrap(
