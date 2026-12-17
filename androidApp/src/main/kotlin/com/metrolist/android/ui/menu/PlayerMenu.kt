@@ -8,8 +8,6 @@
 package com.metrolist.android.ui.menu
 
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.layout.Arrangement
@@ -61,8 +59,6 @@ import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.android.playback.launchSystemEqualizer
-import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
@@ -72,7 +68,6 @@ import com.metrolist.shared.generated.resources.blocked_artists_count
 import com.metrolist.shared.generated.resources.could_not_queue_download
 import com.metrolist.shared.generated.resources.disliked_song
 import com.metrolist.shared.generated.resources.download_not_found
-import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.music_video_quality_auto
 import com.metrolist.shared.generated.resources.music_video_quality_resolution
@@ -88,7 +83,6 @@ import com.metrolist.shared.generated.resources.removed_download
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.song_details
 import com.metrolist.shared.generated.resources.suggested_to_host
-import com.metrolist.shared.generated.resources.system_equalizer_unavailable
 import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unknown_artist
@@ -112,8 +106,6 @@ import com.metrolist.shared.ui.components.SleepTimerDialog
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.equalizer.EqualizerDialog
-import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveMediaMenuHeader
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
@@ -121,7 +113,6 @@ import com.metrolist.shared.ui.menu.artistLinksText
 import com.metrolist.shared.ui.menu.artistNavigationMenuAction
 import com.metrolist.shared.ui.menu.blockArtistMenuAction
 import com.metrolist.shared.ui.menu.dislikeMenuAction
-import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
@@ -189,8 +180,6 @@ fun PlayerMenu(
 
     val isGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
 
-    val systemEqualizerUnavailable = stringResource(Res.string.system_equalizer_unavailable)
-    val systemEqualizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
     val playerConnection = LocalPlayerConnection.current
     val currentPlaybackResource by playerConnection?.currentPlaybackResource?.collectAsState() ?: remember { mutableStateOf(null) }
 
@@ -198,7 +187,6 @@ fun PlayerMenu(
     val isTv = LocalIsTv.current
     val menuSheetState = rememberModalSheetState()
     var showPlaybackSpeed by remember { mutableStateOf(false) }
-    var showEqualizer by remember { mutableStateOf(false) }
     val playerSession = LocalPlayerSession.current
     var showSleepTimer by remember { mutableStateOf(false) }
     if (playerSession != null) {
@@ -216,44 +204,6 @@ fun PlayerMenu(
                 onCancelTimer = playerSession::cancelSleepTimer,
             )
         }
-    }
-    if (showEqualizer) {
-        EqualizerDialog(
-            onDismiss = { if (isTv) showEqualizer = false else onDismiss() },
-            rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
-            onOpenSystemEqualizer = {
-                if (!launchSystemEqualizer(context, playerConnection?.audioSessionId ?: 0) {
-                        systemEqualizerLauncher.launch(it)
-                    }
-                ) {
-                    Toast.makeText(context, systemEqualizerUnavailable, Toast.LENGTH_SHORT).show()
-                }
-            },
-            metroEqContent =
-                if (isTv) {
-                    null
-                } else {
-                    { close, searchAutoEq ->
-                        MetroEqSheet(
-                            onDismiss = close,
-                            varispeed = Settings.shared.varispeed,
-                            rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
-                            initialAutoEqSearch = searchAutoEq,
-                        ) { onBack ->
-                            TempoPitchControls(
-                                speed = playbackSpeed,
-                                pitch = playbackPitch,
-                                onSpeedChange = onPlaybackSpeedChange,
-                                onPitchChange = onPlaybackPitchChange,
-                                speedEnabled = !isInListenTogetherRoom,
-                                varispeed = Settings.shared.varispeed,
-                                onDone = onBack,
-                            )
-                        }
-                    }
-                },
-        )
-        if (!isTv) return
     }
     var showVideoResolution by remember { mutableStateOf(false) }
     var downloadRefreshKey by remember { mutableIntStateOf(0) }
@@ -587,15 +537,6 @@ fun PlayerMenu(
                                 PlayerMenuActionGroup(
                                     actions =
                                         listOfNotNull(
-                                            equalizerMenuAction(onOpen = {
-                                                if (isTv) {
-                                                    showEqualizer = true
-                                                } else {
-                                                    coroutineScope.launch {
-                                                        if (menuSheetState.hide()) showEqualizer = true
-                                                    }
-                                                }
-                                            }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
                                             playerSession?.takeUnless { isGuest }?.let {
                                                 PlayerMenuAction(

@@ -3,12 +3,10 @@ package com.metrolist.shared.ui.menu
 import androidx.compose.runtime.Composable
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_to_playlist
-import com.metrolist.shared.generated.resources.adjust_audio_equalizer
 import com.metrolist.shared.generated.resources.allow_song_to_be_liked_again
 import com.metrolist.shared.generated.resources.block_artist
 import com.metrolist.shared.generated.resources.dislike_song
 import com.metrolist.shared.generated.resources.dislike_this_song_on_youtube_music
-import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.remove_dislike
@@ -112,18 +110,6 @@ fun listenTogetherMenuAction(
     onNavigate?.takeIf { Settings.shared.listenTogetherEnabled }?.let {
         action(MetrolistIcons.Outlined.Group, stringResource(Res.string.listen_together), onDismiss, it)
     }
-
-@Composable
-fun equalizerMenuAction(
-    onOpen: () -> Unit,
-    showDescription: Boolean = true,
-): PlayerMenuAction =
-    PlayerMenuAction(
-        MetrolistIcons.Outlined.BarChart,
-        stringResource(Res.string.equalizer),
-        if (showDescription) stringResource(Res.string.adjust_audio_equalizer) else null,
-        onClick = onOpen,
-    )
 
 @Composable
 fun tempoPitchMenuAction(

@@ -59,7 +59,6 @@ enum class SettingsPageId {
     DEVICE_CONNECT,
     REMOTE_API,
     LISTEN_TOGETHER,
-    EQUALIZER,
 }
 
 enum class SettingsChangeEffect {
@@ -118,7 +117,6 @@ data class SharedSettingsHost(
     val onSeedColorSelected: (Long) -> Unit = {},
     val lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
     val playbackSpeedEnabled: Boolean = true,
-    val isAudioProcessingAvailable: Boolean = true,
     val playbackSpeedOverride: Float? = null,
     val playbackSpeedDescription: String? = null,
     val homeSections: List<SettingsHomeSection> = emptyList(),
@@ -133,7 +131,6 @@ data class SharedSettingsHost(
     // Pages that support a pull-to-refresh gesture; the callback runs that page's refresh action.
     val refreshablePages: Set<SettingsPageId> = emptySet(),
     val onPageRefresh: (SettingsPageId) -> Unit = {},
-    val rememberMetroEqProfilePicker: (@Composable (onPicked: (fileName: String, content: String) -> Unit) -> () -> Unit)? = null,
 )
 
 enum class SettingsControl {

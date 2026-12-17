@@ -110,17 +110,6 @@ fun rememberMetrolistSettingsRegistry(
                         )
                     }
 
-                    SettingsPageId.EQUALIZER -> {
-                        listOf(
-                            Res.string.metroeq_presets,
-                            Res.string.metroeq_profiles,
-                            Res.string.equalizer_create_custom,
-                            Res.string.import_profile,
-                            Res.string.eq_wizard,
-                            Res.string.import_from_file,
-                        )
-                    }
-
                     SettingsPageId.DEVTOOLS -> {
                         buildList {
                             if (host.platform != SettingsPlatform.IOS) {
@@ -157,13 +146,6 @@ fun rememberMetrolistSettingsRegistry(
         }
     }
 
-    customPage(
-        SettingsPageId.EQUALIZER,
-        stringResource(Res.string.metroeq),
-        stringResource(Res.string.settings_equalizer_overview),
-        MetrolistIcons.Outlined.BarChart,
-        SettingsTone.PURPLE,
-    )
     customPage(
         SettingsPageId.STORAGE,
         stringResource(Res.string.storage),

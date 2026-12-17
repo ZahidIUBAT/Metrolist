@@ -252,14 +252,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.loudnessLevel = LoudnessLevel.valueOf(it)
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
-            if (SettingsPageId.EQUALIZER in host.availablePages) {
-                navigation(
-                    "equalizer",
-                    stringResource(Res.string.metroeq),
-                    SettingsPageId.EQUALIZER,
-                    description = stringResource(Res.string.settings_equalizer_overview),
-                )
-            }
             switch(
                 id = "crossfadeEnabled",
                 title = stringResource(Res.string.crossfade),
