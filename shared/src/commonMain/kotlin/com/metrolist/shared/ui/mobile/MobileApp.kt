@@ -1450,7 +1450,6 @@ fun MobileApp(
                                                 resetDescription = stringResource(Res.string.app_font_reset_description),
                                                 onImportResult = { appRevision++ },
                                             ),
-,
                                         pageContent = { page, _, _ ->
                                             when (page) {
                                                 SettingsPageId.DEVTOOLS -> {
