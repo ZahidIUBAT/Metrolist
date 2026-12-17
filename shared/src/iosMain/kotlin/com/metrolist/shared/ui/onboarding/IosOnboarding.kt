@@ -53,7 +53,6 @@ import com.metrolist.shared.generated.resources.restore_from_backup
 import com.metrolist.shared.generated.resources.side_menu_welcome
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.utils.isCrashReportingAvailable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,7 +61,6 @@ internal fun IosOnboarding(onComplete: (sendCrashReports: Boolean, login: Boolea
     val pages =
         buildList {
             add(OnboardingPage.WELCOME)
-            if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
             add(OnboardingPage.FINISH)
         }
     var pageIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -78,7 +76,6 @@ internal fun IosOnboarding(onComplete: (sendCrashReports: Boolean, login: Boolea
                         stringResource(
                             when (page) {
                                 OnboardingPage.WELCOME -> Res.string.side_menu_welcome
-                                OnboardingPage.CRASH_REPORTS -> Res.string.onboarding_crash_reports_title
                                 else -> Res.string.onboarding_finish_title
                             },
                         ),
@@ -86,14 +83,12 @@ internal fun IosOnboarding(onComplete: (sendCrashReports: Boolean, login: Boolea
                         stringResource(
                             when (page) {
                                 OnboardingPage.WELCOME -> Res.string.onboarding_welcome_privacy_description
-                                OnboardingPage.CRASH_REPORTS -> Res.string.onboarding_crash_reports_description
                                 else -> Res.string.onboarding_finish_description
                             },
                         ),
                     icon =
                         when (page) {
                             OnboardingPage.WELCOME -> MetrolistIcons.Outlined.MusicNote
-                            OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
                             else -> MetrolistIcons.Filled.Check
                         },
                     step = pageIndex + 1,
@@ -102,11 +97,9 @@ internal fun IosOnboarding(onComplete: (sendCrashReports: Boolean, login: Boolea
                         stringResource(
                             when (page) {
                                 OnboardingPage.WELCOME -> Res.string.onboarding_begin_setup
-                                OnboardingPage.CRASH_REPORTS -> Res.string.yes
                                 else -> Res.string.finish
                             },
                         ),
-                    secondaryLabel = if (page == OnboardingPage.CRASH_REPORTS) stringResource(Res.string.no) else null,
                     isWorking = false,
                     error = null,
                     backLabel = stringResource(Res.string.back),
@@ -116,25 +109,12 @@ internal fun IosOnboarding(onComplete: (sendCrashReports: Boolean, login: Boolea
                                 pageIndex++
                             }
 
-                            OnboardingPage.CRASH_REPORTS -> {
-                                consent = true
-                                pageIndex++
-                            }
-
                             else -> {
                                 onComplete(consent, false, false)
                             }
                         }
                     },
-                    onSecondary =
-                        if (page == OnboardingPage.CRASH_REPORTS) {
-                            {
-                                consent = false
-                                pageIndex++
-                            }
-                        } else {
-                            null
-                        },
+                    onSecondary = null,
                     onBack = if (pageIndex > 0) ({ pageIndex-- }) else null,
                 ),
             welcomeContent = { modifier ->

@@ -85,7 +85,6 @@ fun ConnectedDevicesContent(
     onEnableDeviceConnect: (() -> Unit)? = null,
     onTransferTo: (String) -> Unit = {},
     permissionRequired: Boolean = false,
-    onOpenIntegrations: (() -> Unit)? = null,
     closeButtonModifier: Modifier = Modifier,
 ) {
     val activeCast = castState.device.takeIf { Settings.shared.castEnabled && castState.status != CastConnectionStatus.DISCONNECTED }
@@ -248,12 +247,11 @@ fun ConnectedDevicesContent(
             Text(
                 stringResource(Res.string.device_connect_pair_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (onOpenIntegrations != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .then(onOpenIntegrations?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
                         .padding(vertical = 4.dp),
             )
         }

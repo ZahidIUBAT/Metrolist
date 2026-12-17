@@ -100,7 +100,6 @@ enum class OnboardingPage {
     WELCOME,
     MIGRATION,
     MIGRATION_COMPLETE,
-    CRASH_REPORTS,
     NOTIFICATIONS,
     LANGUAGE_LYRICS,
     PLAYBACK,
@@ -260,14 +259,6 @@ private fun OnboardingPageLayout(
                                 )
                                 val details =
                                     when (pageContent.page) {
-                                        OnboardingPage.CRASH_REPORTS -> {
-                                            listOf(
-                                                MetrolistIcons.Outlined.Tune to stringResource(Res.string.onboarding_sentry_opt_in),
-                                                MetrolistIcons.Outlined.Info to stringResource(Res.string.onboarding_sentry_diagnostics),
-                                                MetrolistIcons.Rounded.Lock to stringResource(Res.string.onboarding_sentry_private),
-                                            )
-                                        }
-
                                         OnboardingPage.NOTIFICATIONS -> {
                                             listOf(
                                                 MetrolistIcons.Outlined.PlayArrow to
@@ -297,7 +288,7 @@ private fun OnboardingPageLayout(
                                         }
                                     }
                                 }
-                                if (pageContent.page == OnboardingPage.CRASH_REPORTS || pageWelcome) {
+                                if (pageWelcome) {
                                     Spacer(Modifier.height(16.dp))
                                     PrivacyLink()
                                 }

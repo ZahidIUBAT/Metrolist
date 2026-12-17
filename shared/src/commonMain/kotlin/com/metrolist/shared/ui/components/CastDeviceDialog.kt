@@ -73,7 +73,6 @@ fun CastDeviceDialog(
     onEnableDeviceConnect: (() -> Unit)? = null,
     onTransferTo: (String) -> Unit = {},
     onVolumeChange: ((Float) -> Unit)? = null,
-    onOpenIntegrations: (() -> Unit)? = null,
     onAddManualDevice: ((String) -> Unit)? = null,
     castNotice: String? = null,
 ) {
@@ -112,7 +111,6 @@ fun CastDeviceDialog(
                     syncState = syncState,
                     onEnableDeviceConnect = onEnableDeviceConnect,
                     onTransferTo = onTransferTo,
-                    onOpenIntegrations = onOpenIntegrations,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (Settings.shared.castEnabled && onAddManualDevice != null) {

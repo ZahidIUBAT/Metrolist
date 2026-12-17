@@ -101,17 +101,6 @@ fun rememberMetrolistSettingsRegistry(
                         )
                     }
 
-                    SettingsPageId.ANDROID_AUTO -> {
-                        listOf(
-                            Res.string.android_auto_templates,
-                            Res.string.android_auto_pinned_playlists,
-                            Res.string.android_auto_pinned_playlist_mode,
-                            Res.string.android_auto_song_playback_mode,
-                            Res.string.android_auto_voice_search_name_conflict,
-                            Res.string.android_auto_quick_add_playlist,
-                        )
-                    }
-
                     SettingsPageId.UPDATES -> {
                         listOf(
                             Res.string.updates_auto_check,
@@ -137,7 +126,6 @@ fun rememberMetrolistSettingsRegistry(
                             if (host.platform != SettingsPlatform.IOS) {
                                 addAll(
                                     listOf(
-                                        Res.string.crash_logs,
                                         Res.string.device_connect_title,
                                     ),
                                 )
@@ -161,19 +149,6 @@ fun rememberMetrolistSettingsRegistry(
                         }
                     }
 
-                    SettingsPageId.ABOUT -> {
-                        listOf(
-                            Res.string.credits_creator_section,
-                            Res.string.credits_collaborators_section,
-                            Res.string.brand_github,
-                            Res.string.brand_discord,
-                            Res.string.brand_telegram,
-                            Res.string.credits_license_name,
-                            Res.string.sponsor_developer,
-                            Res.string.open_website,
-                        )
-                    }
-
                     else -> {
                         emptyList()
                     }
@@ -188,13 +163,6 @@ fun rememberMetrolistSettingsRegistry(
         stringResource(Res.string.settings_equalizer_overview),
         MetrolistIcons.Outlined.BarChart,
         SettingsTone.PURPLE,
-    )
-    customPage(
-        SettingsPageId.ANDROID_AUTO,
-        stringResource(Res.string.android_auto_title),
-        stringResource(Res.string.settings_android_auto_overview),
-        MetrolistIcons.Outlined.Settings,
-        SettingsTone.ORANGE,
     )
     customPage(
         SettingsPageId.STORAGE,
@@ -222,13 +190,6 @@ fun rememberMetrolistSettingsRegistry(
         stringResource(Res.string.devtools_title),
         stringResource(Res.string.settings_devtools_overview),
         MetrolistIcons.Outlined.Settings,
-        SettingsTone.NEUTRAL,
-    )
-    customPage(
-        SettingsPageId.ABOUT,
-        stringResource(Res.string.settings_about_title),
-        stringResource(Res.string.settings_about_overview),
-        MetrolistIcons.Outlined.Info,
         SettingsTone.NEUTRAL,
     )
     customPage(
@@ -275,9 +236,7 @@ fun rememberMetrolistSettingsRegistry(
         stringResource(Res.string.settings_application_about),
         *listOf(
             SettingsPageId.UPDATES,
-            SettingsPageId.ANDROID_AUTO,
             SettingsPageId.SUPPORTED_LINKS,
-            SettingsPageId.ABOUT,
             SettingsPageId.DEVTOOLS,
         ).filter { it in host.availablePages }
             .toTypedArray(),

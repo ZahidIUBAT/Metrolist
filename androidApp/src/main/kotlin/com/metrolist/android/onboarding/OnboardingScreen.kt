@@ -24,9 +24,7 @@ import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.locale.rememberAppLanguageChoices
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
-import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_google
-import com.metrolist.shared.generated.resources.brand_lastfm
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.finish
 import com.metrolist.shared.generated.resources.no
@@ -57,7 +55,6 @@ import com.metrolist.shared.generated.resources.side_menu_welcome
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import com.metrolist.shared.ui.onboarding.OnboardingPage
 import com.metrolist.shared.ui.onboarding.OnboardingPageContent
 import com.metrolist.shared.ui.onboarding.OnboardingPreferences
@@ -65,14 +62,13 @@ import com.metrolist.shared.ui.settings.SettingsHostChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
-import com.metrolist.shared.utils.isCrashReportingAvailable
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun OnboardingScreen(
     migration: LegacyInstallMigration,
-    onComplete: (sendCrashReports: Boolean, destination: OnboardingDestination) -> Unit,
+    onComplete: (destination: OnboardingDestination) -> Unit,
     hasLegacyInstallationOverride: Boolean? = null,
 ) {
     val languages = rememberAppLanguageChoices()
@@ -88,7 +84,6 @@ internal fun OnboardingScreen(
                 add(OnboardingPage.WELCOME)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION_COMPLETE)
-                if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.NOTIFICATIONS)
                 add(OnboardingPage.LANGUAGE_LYRICS)
                 add(OnboardingPage.PLAYBACK)
@@ -96,7 +91,6 @@ internal fun OnboardingScreen(
             }
         }
     var currentPageName by rememberSaveable { mutableStateOf(OnboardingPage.WELCOME.name) }
-    var sendCrashReports by rememberSaveable { mutableStateOf(false) }
     var startingFresh by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -110,7 +104,7 @@ internal fun OnboardingScreen(
         if (currentIndex < pages.lastIndex) {
             currentPageName = pages[currentIndex + 1].name
         } else {
-            onComplete(sendCrashReports, OnboardingDestination.HOME)
+            onComplete(OnboardingDestination.HOME)
         }
     }
 
@@ -141,7 +135,7 @@ internal fun OnboardingScreen(
                     libraryStartedFresh = true
                     error = null
                     currentPageName =
-                        if (isCrashReportingAvailable()) OnboardingPage.CRASH_REPORTS.name else OnboardingPage.NOTIFICATIONS.name
+                        OnboardingPage.NOTIFICATIONS.name
                 } else {
                     nextPage()
                 }
@@ -175,7 +169,6 @@ internal fun OnboardingScreen(
                     OnboardingPage.WELCOME -> MetrolistIcons.Outlined.MusicNote
                     OnboardingPage.MIGRATION -> MetrolistIcons.Outlined.LibraryMusic
                     OnboardingPage.MIGRATION_COMPLETE -> MetrolistIcons.Filled.Check
-                    OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
                     OnboardingPage.NOTIFICATIONS -> MetrolistIcons.Outlined.NotificationsNone
                     OnboardingPage.LANGUAGE_LYRICS -> MetrolistIcons.Outlined.Language
                     OnboardingPage.PLAYBACK -> MetrolistIcons.Outlined.PlayArrow
@@ -195,10 +188,6 @@ internal fun OnboardingScreen(
 
                     OnboardingPage.MIGRATION_COMPLETE -> {
                         stringResource(Res.string.continue_action)
-                    }
-
-                    OnboardingPage.CRASH_REPORTS -> {
-                        stringResource(Res.string.yes)
                     }
 
                     OnboardingPage.NOTIFICATIONS -> {
@@ -225,10 +214,6 @@ internal fun OnboardingScreen(
 
                     OnboardingPage.MIGRATION_COMPLETE -> {
                         null
-                    }
-
-                    OnboardingPage.CRASH_REPORTS -> {
-                        stringResource(Res.string.no)
                     }
 
                     OnboardingPage.NOTIFICATIONS -> {
@@ -260,11 +245,6 @@ internal fun OnboardingScreen(
                         nextPage()
                     }
 
-                    OnboardingPage.CRASH_REPORTS -> {
-                        sendCrashReports = true
-                        nextPage()
-                    }
-
                     OnboardingPage.NOTIFICATIONS -> {
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                             Settings.shared.updateNotifications = true
@@ -279,7 +259,7 @@ internal fun OnboardingScreen(
                     }
 
                     OnboardingPage.FINISH -> {
-                        onComplete(sendCrashReports, OnboardingDestination.HOME)
+                        onComplete(OnboardingDestination.HOME)
                     }
                 }
             },
@@ -304,15 +284,6 @@ internal fun OnboardingScreen(
 
                     OnboardingPage.MIGRATION_COMPLETE -> {
                         null
-                    }
-
-                    OnboardingPage.CRASH_REPORTS -> {
-                        (
-                            {
-                                sendCrashReports = false
-                                nextPage()
-                            }
-                        )
                     }
 
                     OnboardingPage.NOTIFICATIONS -> {
@@ -375,8 +346,8 @@ internal fun OnboardingScreen(
                 } else {
                     emptyList()
                 },
-            onLogin = { onComplete(sendCrashReports, OnboardingDestination.LOGIN) },
-            onRestore = { onComplete(sendCrashReports, OnboardingDestination.BACKUP_RESTORE) },
+            onLogin = { onComplete(OnboardingDestination.LOGIN) },
+            onRestore = { onComplete(OnboardingDestination.BACKUP_RESTORE) },
         )
     }
 }
@@ -388,7 +359,6 @@ private fun OnboardingPage.title(): String =
             OnboardingPage.WELCOME -> Res.string.side_menu_welcome
             OnboardingPage.MIGRATION -> Res.string.onboarding_migration_title
             OnboardingPage.MIGRATION_COMPLETE -> Res.string.onboarding_migration_complete_title
-            OnboardingPage.CRASH_REPORTS -> Res.string.onboarding_crash_reports_title
             OnboardingPage.NOTIFICATIONS -> Res.string.onboarding_notifications_title
             OnboardingPage.LANGUAGE_LYRICS -> Res.string.settings_localization
             OnboardingPage.PLAYBACK -> Res.string.settings_playback
@@ -403,7 +373,6 @@ private fun OnboardingPage.description(): String =
             OnboardingPage.WELCOME -> Res.string.onboarding_welcome_description
             OnboardingPage.MIGRATION -> Res.string.onboarding_migration_description
             OnboardingPage.MIGRATION_COMPLETE -> Res.string.onboarding_migration_complete_description
-            OnboardingPage.CRASH_REPORTS -> Res.string.onboarding_crash_reports_description
             OnboardingPage.NOTIFICATIONS -> Res.string.onboarding_notifications_description
             OnboardingPage.LANGUAGE_LYRICS -> Res.string.onboarding_language_lyrics_description
             OnboardingPage.PLAYBACK -> Res.string.onboarding_playback_description
@@ -414,8 +383,6 @@ private fun OnboardingPage.description(): String =
 @Composable
 private fun savedAccounts(): List<OnboardingAccount> {
     val google = stringResource(Res.string.brand_google)
-    val lastFm = stringResource(Res.string.brand_lastfm)
-    val discord = stringResource(Res.string.brand_discord)
     return buildList {
         if (
             Settings.shared.accountName.isNotBlank() ||
@@ -429,31 +396,6 @@ private fun savedAccounts(): List<OnboardingAccount> {
                     imageUrl = Settings.shared.accountThumbnail.ifBlank { null },
                     fallbackIcon = MetrolistIcons.Outlined.AccountCircle,
                     fetchGoogleImage = true,
-                ),
-            )
-        }
-        if (Settings.shared.lastFmUsername.isNotBlank() || Settings.shared.lastFmSession.isNotBlank()) {
-            add(
-                OnboardingAccount(
-                    service = lastFm,
-                    displayName = Settings.shared.lastFmUsername.ifBlank { lastFm },
-                    imageUrl = null,
-                    fallbackIcon = MetrolistIconsBrand.LastFm,
-                    fetchLastFmImage = true,
-                ),
-            )
-        }
-        if (
-            Settings.shared.discordName.isNotBlank() ||
-            Settings.shared.discordUsername.isNotBlank() ||
-            Settings.shared.discordAvatar.isNotBlank()
-        ) {
-            add(
-                OnboardingAccount(
-                    service = discord,
-                    displayName = Settings.shared.discordName.ifBlank { Settings.shared.discordUsername },
-                    imageUrl = Settings.shared.discordAvatar.ifBlank { null },
-                    fallbackIcon = MetrolistIconsBrand.Discord,
                 ),
             )
         }

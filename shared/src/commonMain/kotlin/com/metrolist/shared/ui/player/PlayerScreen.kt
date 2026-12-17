@@ -911,7 +911,6 @@ fun PlayerScreen(
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToListenTogether: () -> Unit = {},
-    onNavigateToIntegrations: () -> Unit = {},
     onOpenLyricsSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
     requestPlayPauseFocus: Boolean = false,
@@ -3392,10 +3391,6 @@ fun PlayerScreen(
                         PlayerControlColors {
                             platform.DeviceConnectSheet(
                                 onDismiss = { showDeviceConnectSheet = false },
-                                onNavigateToIntegrations = {
-                                    showDeviceConnectSheet = false
-                                    onNavigateToIntegrations()
-                                },
                             )
                         }
                     }

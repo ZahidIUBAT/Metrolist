@@ -40,7 +40,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun PlayerDeviceConnectSheet(
     onDismissRequest: () -> Unit,
-    onNavigateToIntegrations: () -> Unit,
 ) {
     val playerConnection = LocalPlayerConnection.current
     val castState = playerConnection?.castState?.collectAsState()?.value ?: CastState()
@@ -100,7 +99,6 @@ fun PlayerDeviceConnectSheet(
             onTransferTo = manager.remote::transferTo,
             onClose = onDismissRequest,
             permissionRequired = !permissionGranted && requiredPermission != null,
-            onOpenIntegrations = onNavigateToIntegrations,
         )
     }
 }

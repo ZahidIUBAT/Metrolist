@@ -110,7 +110,6 @@ interface PlayerPlatform {
     @Composable
     fun DeviceConnectSheet(
         onDismiss: () -> Unit,
-        onNavigateToIntegrations: () -> Unit,
     )
 
     @Composable

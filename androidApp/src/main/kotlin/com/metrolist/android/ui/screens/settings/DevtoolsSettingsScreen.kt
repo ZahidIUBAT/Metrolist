@@ -31,12 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.android.ui.component.Material3SettingsGroup
 import com.metrolist.android.ui.component.Material3SettingsItem
-import com.metrolist.android.utils.CrashHandler
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientManifest
 import com.metrolist.shared.generated.resources.Res
@@ -78,7 +76,6 @@ fun DevtoolsSettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToPlaybackBenchmark: () -> Unit,
 ) {
-    val crashContext = LocalContext.current
     var showDisableConfirmation by remember { mutableStateOf(false) }
     val storedClientId = Settings.shared.devtoolsPlaybackClient
     val initialClientId =
@@ -124,24 +121,9 @@ fun DevtoolsSettingsScreen(
         title = stringResource(Res.string.devtools_title),
         onNavigateBack = onNavigateBack,
     ) {
-        TextButton(
-            onClick = {
-                crashContext.startActivity(CrashHandler.logsIntent(crashContext))
-            },
-            shapes = ButtonDefaults.shapes(),
-        ) {
-            Text(stringResource(Res.string.crash_logs))
-        }
-        Text(
-            stringResource(Res.string.settings_crash_reports_summary),
-            modifier = Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         DevtoolsMasterCard(
             onTurnOff = { showDisableConfirmation = true },
         )
-        PlaybackEventLogSection()
         PlaybackBenchmarkEntry(onOpen = onNavigateToPlaybackBenchmark)
         ClientCapabilityLegend()
         ClientRadioGroup(

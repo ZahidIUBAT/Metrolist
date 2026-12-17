@@ -31,11 +31,8 @@ internal sealed interface MobileRoute {
 
     data object History : MobileRoute
 
-    data object Statistics : MobileRoute
 
-    data object Wrapped : MobileRoute
 
-    data object Integrations : MobileRoute
 
     data class ListenTogether(
         val initialRoomCode: String? = null,
@@ -48,7 +45,6 @@ internal sealed interface MobileRoute {
 
     data object TokenLogin : MobileRoute
 
-    data object About : MobileRoute
 
     data class Album(
         val id: String,
@@ -246,11 +242,9 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
         }
 
         "statistics" -> {
-            MobileDeepLink.Destination(MobileRoute.Statistics)
         }
 
         "integrations" -> {
-            MobileDeepLink.Destination(MobileRoute.Integrations)
         }
 
         "listen-together" -> {
@@ -262,7 +256,6 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
         }
 
         "about" -> {
-            MobileDeepLink.Destination(MobileRoute.About)
         }
 
         "login" -> {
@@ -355,13 +348,9 @@ internal val MobileRoute.motionScreen: Screen
             MobileRoute.EasterEgg -> Screen.EasterEgg
             is MobileRoute.Settings -> Screen.Settings
             MobileRoute.History -> Screen.History
-            MobileRoute.Statistics -> Screen.Statistics
-            MobileRoute.Wrapped -> Screen.Wrapped
-            MobileRoute.Integrations -> Screen.Integrations
             is MobileRoute.ListenTogether -> Screen.ListenTogether
             is MobileRoute.Login -> if (isSwitchingChannel) Screen.SwitchChannel else Screen.Login
             MobileRoute.TokenLogin -> Screen.TokenLogin
-            MobileRoute.About -> Screen.About
             is MobileRoute.Album -> Screen.Album(id)
             is MobileRoute.Artist -> Screen.Artist(id)
             is MobileRoute.AboutArtist -> Screen.AboutArtist(artist.id, artist.title, artist)

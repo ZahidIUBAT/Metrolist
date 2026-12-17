@@ -23,10 +23,6 @@
     <uses-feature
         android:name="android.hardware.location.gps"
         android:required="false" />
-    <uses-feature
-        android:name="android.hardware.type.automotive"
-        android:required="false" />
-
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -37,7 +33,6 @@
         android:name="android.permission.FOREGROUND_SERVICE"
         tools:ignore="ForegroundServicesPolicy" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="androidx.car.app.MEDIA_TEMPLATES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
@@ -65,13 +60,8 @@
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <queries>
-        <provider android:authorities="androidx.car.app.connection" />
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="discord" />
         </intent>
         <intent>
             <action android:name="android.media.action.DISPLAY_AUDIO_EFFECT_CONTROL_PANEL" />
@@ -92,16 +82,6 @@
         android:networkSecurityConfig="@xml/network_security_config"
         tools:targetApi="tiramisu"
         android:theme="@style/Theme.Metrolist.Starting">
-        <!-- Android Auto also loads the templated media UI; Android Automotive OS keeps the media browser. -->
-        <meta-data
-            android:name="com.google.android.gms.car.application"
-            android:resource="@xml/android_auto_app_desc" />
-        <meta-data
-            android:name="androidx.car.app.minCarApiLevel"
-            android:value="8" />
-        <meta-data
-            android:name="androidx.car.app.TintableAttributionIcon"
-            android:resource="@drawable/ic_launcher_monochrome" />
         <!-- Media clients need exported artwork URIs; the provider checks callers and serves only approved artwork. -->
         <provider
             android:name="com.metrolist.android.playback.MediaArtworkProvider"
@@ -117,10 +97,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_provider_paths" />
         </provider>
-        <meta-data
-            android:name="com.android.automotive"
-            android:resource="@xml/automotive_app_desc" />
-
         <activity
             android:name="com.metrolist.android.MainActivity"
             android:exported="true"
@@ -217,15 +193,6 @@
                 <data android:scheme="vnd.youtube" />
                 <data android:scheme="vnd.youtube.launch" />
                 <data android:scheme="metrolist" />
-            </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="metrolist-auth" />
-                <data android:host="discord" />
-                <data android:pathPrefix="/callback" />
             </intent-filter>
 
             <intent-filter>
@@ -672,16 +639,6 @@
             </intent-filter>
         </service>
 
-        <service
-            android:name="com.metrolist.android.car.MetrolistCarAppService"
-            android:exported="true"
-            tools:ignore="ExportedService">
-            <intent-filter>
-                <action android:name="androidx.car.app.CarAppService" />
-                <category android:name="androidx.car.app.category.MEDIA" />
-            </intent-filter>
-        </service>
-
         <receiver
             android:name="com.metrolist.android.listentogether.ListenTogetherNotificationReceiver"
             android:exported="false" />
@@ -690,10 +647,6 @@
             android:name="com.metrolist.android.playback.DownloadNotificationReceiver"
             android:exported="false" />
 
-        <receiver
-            android:name="com.metrolist.android.update.CrashUpdateInstallReceiver"
-            android:process=":crash"
-            android:exported="false" />
         <receiver
             android:name="com.metrolist.android.update.UpdateInstallReceiver"
             android:exported="false">
@@ -811,19 +764,6 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:process=":crash" />
-
-        <activity
-            android:name=".ui.screens.CrashLogsActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:theme="@android:style/Theme.NoDisplay"
-            android:process=":crash">
-            <intent-filter>
-                <action android:name="com.metrolist.music.action.CRASH_LOGS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
 
         <receiver
             android:name="androidx.media3.session.MediaButtonReceiver"

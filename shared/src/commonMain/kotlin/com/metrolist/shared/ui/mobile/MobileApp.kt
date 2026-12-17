@@ -145,7 +145,6 @@ import com.metrolist.shared.generated.resources.downloaded
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.error_unknown
-import com.metrolist.shared.generated.resources.export_logs
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.home_load_failed
@@ -193,7 +192,6 @@ import com.metrolist.shared.playlist.renameStoredPlaylist
 import com.metrolist.shared.playlist.updateStoredPlaylist
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.repository.LyricsRepository
-import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
@@ -260,7 +258,6 @@ import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.collectWhilePlayerActive
-import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
@@ -273,29 +270,23 @@ import com.metrolist.shared.ui.settings.DevtoolsEnabledSwitch
 import com.metrolist.shared.ui.settings.IntegrationPlaybackState
 import com.metrolist.shared.ui.settings.IosPlayerVisibilityEffect
 import com.metrolist.shared.ui.settings.LocalSettingsPageBottomPadding
-import com.metrolist.shared.ui.settings.PlaybackEventLogSection
 import com.metrolist.shared.ui.settings.PlayerLyricsSettingsPreview
 import com.metrolist.shared.ui.settings.SettingsChangeEffect
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.settings.SettingsHostChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
-import com.metrolist.shared.ui.settings.SharedIntegrationsHost
-import com.metrolist.shared.ui.settings.SharedIntegrationsScreen
 import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.applyIosAppLanguage
 import com.metrolist.shared.ui.settings.rememberIosAppIconActions
 import com.metrolist.shared.ui.settings.rememberIosFontActions
-import com.metrolist.shared.ui.settings.rememberIosLogExportAction
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.ui.utils.setText
-import com.metrolist.shared.ui.wrapped.WrappedHomeCard
-import com.metrolist.shared.ui.wrapped.WrappedScreen
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.openUrl
 import com.metrolist.shared.utils.parseYouTubeUrl
@@ -305,7 +296,6 @@ import com.metrolist.shared.viewmodels.LibraryViewModel
 import com.metrolist.shared.viewmodels.PlayerPlatformServices
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.viewmodels.SearchViewModel
-import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -342,7 +332,6 @@ fun MobileApp(
     listenTogetherManager: ListenTogetherManager,
     playerServices: PlayerPlatformServices,
     lyricsShareAction: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
-    onExportStatistics: suspend (ImageBitmap) -> Boolean,
     onPickPlaylistCover: suspend () -> ByteArray?,
     onSavePlaylistCover: suspend (PlaylistItem, ByteArray?, Boolean) -> Result<Unit>,
     touchExplorationEnabled: Boolean,
@@ -525,7 +514,6 @@ fun MobileApp(
     val videoLookup =
         remember(scope) {
             MobileVideoLookup(scope, { latestVideoResolver.value(it) }) {
-                if (routeStack.lastOrNull()?.route == MobileRoute.Wrapped) routeStack.removeAt(routeStack.lastIndex)
                 showPlayer = true
             }
         }
@@ -713,7 +701,6 @@ fun MobileApp(
     LaunchedEffect(oauthCallbackUrls) {
         oauthCallbackUrls.collect { callback ->
             val link = resolveMobileDeepLink(callback)
-            if (account.handleDiscordCallback(callback)) return@collect
             if (link != null) {
                 when (link) {
                     is MobileDeepLink.Tab -> {
@@ -733,7 +720,6 @@ fun MobileApp(
                     }
 
                     MobileDeepLink.Player -> {
-                        if (routeStack.lastOrNull()?.route == MobileRoute.Wrapped) back()
                         setPlayerVisible(true)
                     }
                 }
@@ -769,14 +755,6 @@ fun MobileApp(
                     }
                 }
             }
-        }
-    }
-
-    val discordSession = account.pendingSession
-    LaunchedEffect(discordSession) {
-        if (discordSession != null) {
-            delay(120_000L.milliseconds)
-            account.expire(discordSession)
         }
     }
 
@@ -1017,8 +995,6 @@ fun MobileApp(
                                                 onTokenLogin = { open(MobileRoute.TokenLogin) },
                                                 onSwitchChannel = { open(MobileRoute.Login(isSwitchingChannel = true)) },
                                                 onNavigateToHistory = { open(MobileRoute.History) },
-                                                onNavigateToStatistics = { open(MobileRoute.Statistics) },
-                                                onNavigateToIntegrations = { open(MobileRoute.Integrations) },
                                                 onNavigateToSettings = { open(MobileRoute.Settings()) },
                                                 onLogout = { complete ->
                                                     scope.launch {
@@ -1029,8 +1005,6 @@ fun MobileApp(
                                                         complete()
                                                     }
                                                 },
-                                                showStatistics = true,
-                                                showIntegrations = true,
                                             )
                                         }
                                     }
@@ -1051,7 +1025,7 @@ fun MobileApp(
                     },
                     bottomBar = {
                         // The floating bar's height sits under the mini player slot; lists scroll behind both.
-                        if (playbackState.currentSong == null || currentRoute == MobileRoute.Wrapped) {
+                        if (playbackState.currentSong == null) {
                             Spacer(Modifier.fillMaxWidth().height(floatingContentInset))
                         } else {
                             val isFloatingMiniPlayer =
@@ -1237,12 +1211,6 @@ fun MobileApp(
                                                             )
                                                         }
                                                     }
-                                                    item(key = "wrapped_card") {
-                                                        WrappedHomeCard(
-                                                            onClick = { open(MobileRoute.Wrapped) },
-                                                            onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
-                                                        )
-                                                    }
                                                 },
                                             )
                                         }
@@ -1396,36 +1364,6 @@ fun MobileApp(
                                 )
                             }
 
-                            MobileRoute.Wrapped -> {
-                                WrappedScreen(
-                                    database = database,
-                                    playbackController = playbackController,
-                                    onBack = ::back,
-                                    onExport = onExportStatistics,
-                                    exportLabel = stringResource(Res.string.share),
-                                    bottomContentPadding = playerContentPadding,
-                                    showBackButton = true,
-                                    onHomeCardRetired = { scope.launch { snackbarHostState.showSnackbar(it) } },
-                                )
-                            }
-
-                            MobileRoute.Statistics -> {
-                                MobileStatisticsScreen(
-                                    onError = onSwipeFeedback,
-                                    bottomContentPadding = playerContentPadding,
-                                    onExport = onExportStatistics,
-                                    onItemMenu = { menuItem = MobileMenuSelection(it) },
-                                    database = database,
-                                    playbackController = playbackController,
-                                    onBack = ::back,
-                                    onBrowse = { open(MobileRoute.Browse(it)) },
-                                    onAlbumClick = { id, title -> open(MobileRoute.Album(id, title)) },
-                                    onArtistClick = { id, name -> open(MobileRoute.Artist(id, name)) },
-                                    modifier = Modifier.fillMaxSize().padding(routePadding),
-                                    onOpenWrapped = { open(MobileRoute.Wrapped) },
-                                )
-                            }
-
                             is MobileRoute.ListenTogether -> {
                                 MobileListenTogetherScreen(
                                     manager = listenTogetherManager,
@@ -1436,42 +1374,6 @@ fun MobileApp(
                                     onShareText = playerServices::shareText,
                                     onMessage = onSwipeFeedback,
                                     bottomInset = padding.calculateBottomPadding(),
-                                )
-                            }
-
-                            MobileRoute.Integrations -> {
-                                val integrationPlayback by playbackController.state.collectAsState()
-                                SharedIntegrationsScreen(
-                                    host =
-                                        SharedIntegrationsHost(
-                                            platform = SettingsPlatform.IOS,
-                                            onClose = ::back,
-                                            bottomContentPadding = padding.calculateBottomPadding(),
-                                            discordLoginInProgress = account.loginInProgress,
-                                            playback =
-                                                integrationPlayback.currentSong?.let { song ->
-                                                    IntegrationPlaybackState(
-                                                        song = song,
-                                                        positionMs = integrationPlayback.positionMs,
-                                                        durationMs = integrationPlayback.durationMs,
-                                                        isPlaying = integrationPlayback.isPlaying,
-                                                        isLoading = integrationPlayback.isLoading,
-                                                    )
-                                                },
-                                            onMessage = onSwipeFeedback,
-                                            listenTogetherManager = listenTogetherManager,
-                                            deviceConnect = deviceConnectSettingsHost,
-                                            onCopyText = { _, text -> scope.launch { clipboard.setText(text) } },
-                                            onShareText = playerServices::shareText,
-                                            onStartDiscordLogin = { session ->
-                                                account.startDiscordLogin(session)
-                                                tryOpenUrl(session.authorizeUrl) { opened ->
-                                                    if (!opened) account.failDiscordLogin(session)
-                                                }
-                                            },
-                                            onOpenUrl = ::openUrl,
-                                        ),
-                                    modifier = Modifier.fillMaxSize(),
                                 )
                             }
 
@@ -1525,16 +1427,12 @@ fun MobileApp(
                                                         SettingsPageId.BLOCKED_SONGS,
                                                         SettingsPageId.STORAGE,
                                                         SettingsPageId.BACKUP_RESTORE,
-                                                        SettingsPageId.ABOUT,
-                                                        SettingsPageId.DISCORD,
-                                                        SettingsPageId.SCROBBLING,
                                                     ),
                                                 )
                                                 if (Settings.shared.devtoolsUnlocked) {
                                                     add(SettingsPageId.DEVTOOLS)
                                                 }
                                             },
-                                        externalPages = setOf(SettingsPageId.ABOUT),
                                         storageSummary =
                                             if (storageTotalBytes != null && storageFreeBytes != null) {
                                                 stringResource(
@@ -1553,13 +1451,7 @@ fun MobileApp(
                                                 resetDescription = stringResource(Res.string.app_font_reset_description),
                                                 onImportResult = { appRevision++ },
                                             ),
-                                        privacyDiagnosticActions =
-                                            listOf(
-                                                rememberIosLogExportAction(
-                                                    title = stringResource(Res.string.export_logs),
-                                                    description = stringResource(Res.string.settings_diagnostic_logging_description),
-                                                ),
-                                            ),
+,
                                         pageContent = { page, _, _ ->
                                             when (page) {
                                                 SettingsPageId.DEVTOOLS -> {
@@ -1577,20 +1469,6 @@ fun MobileApp(
                                                                 Settings.shared.setDevtoolsEnabled(it)
                                                             },
                                                         )
-                                                        if (devtoolsEnabled) {
-                                                            PlaybackEventLogSection(
-                                                                formatTimestamp = { Instant.fromEpochMilliseconds(it).toString() },
-                                                                onCopy = {
-                                                                    scope.launch {
-                                                                        clipboard.setText(
-                                                                            withContext(Dispatchers.IO) { PlaybackEventLog.exportText() },
-                                                                        )
-                                                                    }
-                                                                },
-                                                                onClear = PlaybackEventLog::clear,
-                                                                modifier = Modifier.padding(bottom = 24.dp),
-                                                            )
-                                                        }
                                                     }
                                                 }
 
@@ -1605,7 +1483,6 @@ fun MobileApp(
                                                 }
                                             }
                                         },
-                                        onOpenPage = { page -> if (page == SettingsPageId.ABOUT) open(MobileRoute.About) },
                                         hostChoices =
                                             mapOf(
                                                 SettingsHostChoice.APP_ICON to appIcons.choices,
@@ -1715,21 +1592,6 @@ fun MobileApp(
                                         libraryViewModel.refresh()
                                     },
                                     bottomContentPadding = padding.calculateBottomPadding(),
-                                )
-                            }
-
-                            MobileRoute.About -> {
-                                AboutScreen(
-                                    logo = painterResource(Res.drawable.logo),
-                                    appName = stringResource(Res.string.app_name),
-                                    onNavigateBack = ::back,
-                                    bottomInset = padding.calculateBottomPadding(),
-                                    onDevtoolsUnlocked = {
-                                        Settings.shared.devtoolsUnlocked = true
-                                        appRevision++
-                                    },
-                                    onPlayFavoriteSong = ::playVideo,
-                                    modifier = Modifier.fillMaxSize(),
                                 )
                             }
 
@@ -2036,33 +1898,6 @@ fun MobileApp(
                     },
                 )
             }
-            PopupVisibility(
-                visible =
-                    ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
-                        !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
-            ) {
-                AlertDialog(
-                    onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
-                    title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
-                    text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                ScrobbleSessions.dismissLastFmExpiredNotice()
-                                open(MobileRoute.Settings(initialPage = SettingsPageId.SCROBBLING))
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(Res.string.action_login))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.action_not_now))
-                        }
-                    },
-                )
-            }
 
             SupportPrompt()
 
@@ -2109,7 +1944,7 @@ fun MobileApp(
                 )
             }
 
-            if (playbackState.currentSong != null && miniPlayerBounds != null && currentRoute != MobileRoute.Wrapped) {
+            if (playbackState.currentSong != null && miniPlayerBounds != null) {
                 var playerRootOffset by remember { mutableStateOf(Offset.Zero) }
                 BoxWithConstraints(
                     Modifier.fillMaxSize().onGloballyPositioned { playerRootOffset = it.positionInRoot() },
@@ -2299,10 +2134,6 @@ fun MobileApp(
                                 onNavigateToListenTogether = {
                                     showPlayer = false
                                     open(MobileRoute.ListenTogether())
-                                },
-                                onNavigateToIntegrations = {
-                                    showPlayer = false
-                                    open(MobileRoute.Integrations)
                                 },
                                 onNavigateToArtist = { artistId ->
                                     showPlayer = false

@@ -566,7 +566,6 @@ private fun MetrolistIOSContent() {
             }
             key(appGeneration) {
                 MobileApp(
-                    onExportStatistics = { IosNativeFiles.shareImage(presenter, it) },
                     onPickPlaylistCover = { pickIosPlaylistCover(presenter) },
                     onSavePlaylistCover = { playlist, bytes, uploadToYouTube ->
                         try {
