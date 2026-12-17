@@ -6,6 +6,7 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,7 +43,19 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.random.Random
 
-private val SupportedDeveloperHandles = listOf("nyxiereal", "mostafaalagamy", "l6t9", "adrielGGmotion")
+private data class SupportDeveloper(
+    val name: String,
+    val sponsorUrl: String,
+    val avatarUrl: String,
+)
+
+private val SupportedDevelopers =
+    listOf(
+        SupportDeveloper("Mo Agamy", "https://buymeacoffee.com/mostafaalagamy", "https://github.com/mostafaalagamy.png"),
+        SupportDeveloper("Nyx", "https://github.com/sponsors/nyxiereal", "https://github.com/nyxiereal.png"),
+        SupportDeveloper("Lamp", "https://github.com/sponsors/l6t9", "https://github.com/l6t9.png"),
+        SupportDeveloper("Adriel O'Connel", "https://github.com/sponsors/adrielGGmotion", "https://github.com/adrielGGmotion.png"),
+    )
 private val SupportPromptLaunchRange = 8..20
 
 internal object SupportPromptSchedule {
@@ -88,13 +101,7 @@ fun SupportPrompt() {
     }
 
     val uriHandler = LocalUriHandler.current
-    val developers =
-        remember {
-            SupportedDeveloperHandles
-                .mapNotNull { handle ->
-                    AboutContributors.all.firstOrNull { it.githubHandle == handle && it.sponsorUrl != null }
-                }.shuffled()
-        }
+    val developers = remember { SupportedDevelopers.shuffled() }
     PopupVisibility(visible = visible) {
         AlertDialog(
             onDismissRequest = ::dismiss,
@@ -105,7 +112,7 @@ fun SupportPrompt() {
                     Row(modifier = Modifier.fillMaxWidth()) {
                         val sponsorLabel = stringResource(Res.string.sponsor_developer)
                         developers.forEach { developer ->
-                            val shape = contributorShape(developer)
+                            val shape = CircleShape
                             Column(
                                 modifier =
                                     Modifier

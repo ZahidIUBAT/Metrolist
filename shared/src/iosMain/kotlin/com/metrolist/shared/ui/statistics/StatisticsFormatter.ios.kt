@@ -56,4 +56,3 @@ internal actual class StatisticsFormatter actual constructor(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-internal actual fun statisticsFirstDayOfWeek(): DayOfWeek = DayOfWeek.entries[(NSCalendar.currentCalendar.firstWeekday.toInt() + 5) % 7]

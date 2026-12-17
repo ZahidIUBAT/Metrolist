@@ -31,4 +31,3 @@ internal actual class StatisticsFormatter actual constructor(
     actual fun hour(value: Int): String = hours.format(LocalTime.of(value, 0))
 }
 
-internal actual fun statisticsFirstDayOfWeek(): DayOfWeek = DayOfWeek.entries[WeekFields.of(Locale.getDefault()).firstDayOfWeek.value - 1]
