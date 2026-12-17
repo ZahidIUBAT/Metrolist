@@ -48,7 +48,6 @@ data class PlaybackUiState(
     val castState: CastState = CastState(),
     val castDevices: List<CastDevice> = emptyList(),
     val bufferedPositionMs: Long = 0L,
-    val isAudioProcessingAvailable: Boolean = true,
     val playbackSpeed: Float = 1f,
     val playbackResource: PlaybackResource? = null,
     val playbackPitch: Float = 1f,

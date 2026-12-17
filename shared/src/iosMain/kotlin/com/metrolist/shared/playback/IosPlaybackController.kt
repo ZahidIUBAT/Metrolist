@@ -724,7 +724,6 @@ internal class IosPlaybackController(
                 queue = queueState.entries.map { it.song },
                 queueEntries = queueState.entries,
                 currentQueueIndex = queueState.currentIndex,
-                isAudioProcessingAvailable = canUseIosAudioProcessingTap(resource, resource?.url.orEmpty()),
                 playbackResource = resource,
             )
         }.combine(
@@ -825,7 +824,6 @@ internal class IosPlaybackController(
                 isLoading = if (castOwnsPlayback) pendingPlayback.value?.isLoading == true || cast.isBuffering else base.isLoading,
                 durationMs = if (cast.isConnected && pendingPlayback.value == null) cast.durationMs else base.durationMs,
                 playbackSpeed = if (castOwnsPlayback) 1f else base.playbackSpeed,
-                isAudioProcessingAvailable = base.isAudioProcessingAvailable && !castOwnsPlayback,
                 isPitchProcessingAvailable = base.isPitchProcessingAvailable && !castOwnsPlayback,
             )
         }.combine(castManager.devices) { base, devices -> base.copy(castDevices = devices) }
@@ -909,7 +907,6 @@ internal class IosPlaybackController(
                     playbackPitch = remote.pitch ?: local.playbackPitch,
                     isPitchProcessingAvailable = deviceConnectRemote?.targetSupportsPlaybackPitch == true,
                     playbackResource = null,
-                    isAudioProcessingAvailable = false,
                     queueChips = emptyList(),
                     suggestedTracks = emptyList(),
                     canExtendQueue = remote.canExtendQueue,
