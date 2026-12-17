@@ -383,7 +383,6 @@ class ExoPlaybackPlayer(
     context: Context,
     private val onPlaybackCommand: () -> Unit = {},
     private val isVideoTransitionPending: () -> Boolean = { false },
-    private val isCasting: () -> Boolean = { false },
     private val sabrPlaybackCache: SabrPlaybackCache = SabrPlaybackCache(),
 ) : AndroidPlaybackPlayer {
     private val context = context.applicationContext
@@ -1484,12 +1483,11 @@ class ExoPlaybackPlayer(
         startPositionMs: Long,
         preparePlayback: Boolean,
         recommendationsSongsOnly: Boolean,
-        castAutoplay: Boolean?,
     ) {
         cancelNextInternal()
         queue.setQueue(songs, startIndex, recommendationsSongsOnly)
         if (preparePlayback) {
-            request(queue.currentSong(), startPositionMs, resumePlayback = startPlaying, castAutoplay = castAutoplay)
+            request(queue.currentSong(), startPositionMs, resumePlayback = startPlaying)
         } else {
             val current = queue.currentSong()
             currentSongValue = current
@@ -3619,7 +3617,6 @@ class ExoPlaybackPlayer(
         positionMs: Long = 0L,
         resumePlayback: Boolean = true,
         backward: Boolean = false,
-        castAutoplay: Boolean? = null,
     ) {
         song ?: return
         finishFadingOut()
@@ -3654,7 +3651,7 @@ class ExoPlaybackPlayer(
         _loadError.value = null
         if (stoppedInstance > 0L) playbackReporter.onPlaybackStopped(stoppedInstance, stoppedPosition)
         queuePlaybackRequestsState.tryEmit(
-            QueuePlaybackRequest(requestCounter, song, startPositionMs, resumePlayback, backward, castAutoplay),
+            QueuePlaybackRequest(requestCounter, song, startPositionMs, resumePlayback, backward),
         )
     }
 
@@ -3866,7 +3863,7 @@ class ExoPlaybackPlayer(
                 state = outputRecoveryState,
                 signal = signal,
                 eligible =
-                    controllerClock == null && !isCasting() && !isVideoTransitionPending() && audioOutputEnabled && exo.volume > 0f &&
+                    controllerClock == null && !isVideoTransitionPending() && audioOutputEnabled && exo.volume > 0f &&
                         currentInstance > 0L && currentResource != null && exo.isPlaying &&
                         !playbackTransitions.pending.value && !nextStarted && transitionGain == 1f &&
                         streamFailureState.subscriptionCount.value > 0,

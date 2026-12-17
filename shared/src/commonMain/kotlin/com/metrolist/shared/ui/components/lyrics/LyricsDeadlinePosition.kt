@@ -65,21 +65,19 @@ internal fun deadlineLyricsPositions(
     deadlines: List<Long>,
     initial: LyricsDeadlinePosition,
     isPlaying: Boolean,
-    isCasting: Boolean,
     playbackSpeed: Float,
     timingOffsetMs: Int,
     visibility: StateFlow<Boolean>,
     isBuffering: Boolean = false,
     timeSource: TimeSource = TimeSource.Monotonic,
     anchor: LyricsPlaybackAnchor =
-        LyricsPlaybackAnchor(initial.positionMs, isPlaying && !isBuffering, if (isCasting) 1f else playbackSpeed, timeSource),
+        LyricsPlaybackAnchor(initial.positionMs, isPlaying && !isBuffering, playbackSpeed, timeSource),
     positionReader: (() -> Long)? = null,
 ): Flow<LyricsDeadlinePosition> =
     channelFlow {
-        val effectiveReader = if (isCasting) null else positionReader
-        val effectiveSpeed = if (isCasting) 1f else playbackSpeed
-        val discontinuityToleranceMs =
-            if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
+        val effectiveReader = positionReader
+        val effectiveSpeed = playbackSpeed
+        val discontinuityToleranceMs = DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
         val shouldInterpolate = isPlaying && !isBuffering
         var published = initial
         visibility.collectLatest { shown ->
@@ -157,7 +155,6 @@ internal fun rememberDeadlineLyricsPositionState(
     isPlaying: Boolean,
     songId: String?,
     timingOffsetMs: Int,
-    isCasting: Boolean,
     enabled: Boolean,
     isBuffering: Boolean = false,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
@@ -167,9 +164,7 @@ internal fun rememberDeadlineLyricsPositionState(
     val position =
         remember(songId, positionFlow, enabled) {
             val initial =
-                if (enabled && visibility.value &&
-                    !isCasting
-                ) {
+                if (enabled && visibility.value) {
                     positionReader?.invoke() ?: positionFlow.value
                 } else {
                     positionFlow.value
@@ -181,7 +176,7 @@ internal fun rememberDeadlineLyricsPositionState(
             LyricsPlaybackAnchor(
                 positionFlow.value.coerceAtLeast(0L),
                 isPlaying && !isBuffering,
-                if (isCasting) 1f else playbackSpeed,
+                playbackSpeed,
                 TimeSource.Monotonic,
             )
         }
@@ -195,7 +190,6 @@ internal fun rememberDeadlineLyricsPositionState(
         isBuffering,
         songId,
         timingOffsetMs,
-        isCasting,
         playbackSpeed,
         visibility,
         hasLiveReader,
@@ -214,13 +208,12 @@ internal fun rememberDeadlineLyricsPositionState(
             deadlines,
             position.value,
             isPlaying,
-            isCasting,
             playbackSpeed,
             timingOffsetMs,
             visibility,
             isBuffering = isBuffering,
             anchor = anchor,
-            positionReader = if (hasLiveReader && !isCasting) ({ readPosition?.invoke() ?: positionFlow.value }) else null,
+            positionReader = if (hasLiveReader) ({ readPosition?.invoke() ?: positionFlow.value }) else null,
         ).collect { position.value = it }
     }
     return position
@@ -246,7 +239,6 @@ fun rememberCaptionLyricsPositionState(
     isPlaying: Boolean,
     songId: String?,
     timingOffsetMs: Int,
-    isCasting: Boolean,
     currentPositionFlow: StateFlow<Long>? = null,
     positionReader: (() -> Long)? = null,
     currentPosition: Long = 0L,
@@ -275,7 +267,6 @@ fun rememberCaptionLyricsPositionState(
                 positionReader = positionReader,
                 isPlaying = isPlaying,
                 songId = songId,
-                isCasting = isCasting,
                 isBuffering = isBuffering,
                 enabled = clockEnabled,
             )
@@ -291,7 +282,6 @@ fun rememberCaptionLyricsPositionState(
             isPlaying = isPlaying,
             songId = songId,
             timingOffsetMs = effectiveOffsetMs,
-            isCasting = isCasting,
             enabled = clockEnabled,
             isBuffering = isBuffering,
             playbackSpeed = playbackSpeed,

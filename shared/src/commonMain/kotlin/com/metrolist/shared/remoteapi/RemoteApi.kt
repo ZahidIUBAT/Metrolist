@@ -384,12 +384,11 @@ class RemoteApi(
 
     private suspend fun nowPlaying(): JsonElement {
         val state = currentPlaybackState()
-        val cast = state.castState.takeIf { it.isConnected }
-        val durationMs = cast?.durationMs ?: state.durationMs
+        val durationMs = state.durationMs
         return buildJsonObject {
             state.currentSong?.let { put("song", it.toJson()) }
-            put("is_playing", cast?.isPlaying ?: state.isPlaying)
-            put("position_seconds", (cast?.positionMs ?: state.positionMs) / 1000)
+            put("is_playing", state.isPlaying)
+            put("position_seconds", state.positionMs / 1000)
             if (durationMs > 0) put("duration_seconds", durationMs / 1000)
             put("queue_length", state.queue.size)
             put("queue_index", state.currentQueueIndex)

@@ -58,7 +58,6 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.cast_permission_required
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.remove_from_queue
@@ -95,7 +94,6 @@ class AndroidPlayerPlatform(
     private val listenTogetherManager: ListenTogetherManager?,
 ) : PlayerPlatform {
     override val supportsVideoPlayback = true
-    override val supportsCasting = true
 
     @Composable
     override fun isListenTogetherGuest(): Boolean {
@@ -151,32 +149,6 @@ class AndroidPlayerPlatform(
                     } ?: 0f
                 },
             )
-        }
-    }
-
-    @Composable
-    override fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit {
-        val castPermissionRequiredText = stringResource(Res.string.cast_permission_required)
-
-        val context = LocalContext.current
-        val permissionLauncher =
-            rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                if (granted && Settings.shared.castEnabled) {
-                    onShowCastDialog()
-                } else {
-                    Toast.makeText(context, castPermissionRequiredText, Toast.LENGTH_SHORT).show()
-                }
-            }
-        return launch@{
-            if (!Settings.shared.castEnabled) return@launch
-            if (
-                Build.VERSION.SDK_INT < 37 ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
-            ) {
-                onShowCastDialog()
-            } else {
-                permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
-            }
         }
     }
 

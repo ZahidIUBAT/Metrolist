@@ -32,7 +32,6 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
-import com.metrolist.android.cast.AndroidMdnsCastDiscovery
 import com.metrolist.android.constants.MediaSessionConstants
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
@@ -53,11 +52,6 @@ import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.lastfm.LastFM
-import com.metrolist.shared.cast.CastDevice
-import com.metrolist.shared.cast.CastError
-import com.metrolist.shared.cast.CastMedia
-import com.metrolist.shared.cast.JvmCastManager
-import com.metrolist.shared.cast.shouldHandleCastPlaybackEnd
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
@@ -356,94 +350,6 @@ internal fun shouldResolveMusicTrackCounterpart(
     wantVideo: Boolean,
     videoPlaybackEnabled: Boolean,
 ): Boolean = sourceIsVideoSong && !wantVideo && videoPlaybackEnabled
-
-internal enum class CastQueueReplacementResult {
-    REMOTE,
-    LOCAL,
-    STALE,
-}
-
-internal class CastDisconnectSuppression {
-    private var explicitDisconnectInProgress = false
-    private var explicitDisconnectPending = false
-    private var replacementPending = false
-
-    fun beginExplicitDisconnect() {
-        explicitDisconnectInProgress = true
-        explicitDisconnectPending = false
-    }
-
-    fun finishExplicitDisconnect(disconnected: Boolean) {
-        if (!explicitDisconnectInProgress) return
-        explicitDisconnectInProgress = false
-        explicitDisconnectPending = disconnected
-    }
-
-    fun beginReplacement() {
-        replacementPending = true
-    }
-
-    fun cancelReplacement() {
-        replacementPending = false
-    }
-
-    fun finishReplacement(disconnected: Boolean) {
-        if (!replacementPending) return
-        replacementPending = false
-        if (disconnected) explicitDisconnectPending = true
-    }
-
-    fun onConnectionState(isConnected: Boolean): Boolean {
-        if (isConnected) {
-            if (!explicitDisconnectInProgress && !replacementPending) explicitDisconnectPending = false
-            return false
-        }
-        val suppress = explicitDisconnectInProgress || explicitDisconnectPending || replacementPending
-        explicitDisconnectInProgress = false
-        explicitDisconnectPending = false
-        replacementPending = false
-        return suppress
-    }
-}
-
-internal suspend fun routeCastQueueReplacement(
-    suppression: CastDisconnectSuppression,
-    isCurrentRequest: () -> Boolean,
-    isConnected: () -> Boolean,
-    replace: suspend () -> Boolean,
-    disconnect: suspend () -> Unit,
-    onFailure: (Exception) -> Unit = {},
-): CastQueueReplacementResult {
-    if (!isCurrentRequest()) return CastQueueReplacementResult.STALE
-    suppression.beginReplacement()
-    val replaced =
-        try {
-            replace()
-        } catch (error: CancellationException) {
-            suppression.cancelReplacement()
-            throw error
-        } catch (error: Exception) {
-            onFailure(error)
-            false
-        }
-    val connected = isConnected()
-    suppression.finishReplacement(disconnected = !connected)
-    if (!isCurrentRequest()) return CastQueueReplacementResult.STALE
-    if (replaced && connected) return CastQueueReplacementResult.REMOTE
-    if (connected) {
-        suppression.beginExplicitDisconnect()
-        try {
-            disconnect()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            onFailure(error)
-        } finally {
-            suppression.finishExplicitDisconnect(disconnected = !isConnected())
-        }
-    }
-    return if (isCurrentRequest()) CastQueueReplacementResult.LOCAL else CastQueueReplacementResult.STALE
-}
 
 internal fun shouldActivateQueueVideoMode(
     videoRequested: Boolean,

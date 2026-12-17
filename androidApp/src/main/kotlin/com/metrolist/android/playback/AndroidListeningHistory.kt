@@ -2,7 +2,6 @@ package com.metrolist.android.playback
 
 import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.ListeningHistoryClock
 import com.metrolist.shared.settings.Settings
@@ -21,7 +20,6 @@ import kotlinx.coroutines.withContext
 
 internal class AndroidListeningHistory(
     private val player: AndroidPlaybackPlayer,
-    private val castState: StateFlow<CastState>,
     private val scope: CoroutineScope,
     private val recordPlay: suspend (SongItem, Long) -> Unit,
     private val nowMs: () -> Long = SystemClock::elapsedRealtime,
@@ -63,7 +61,7 @@ internal class AndroidListeningHistory(
             listeningSongId = song?.id
             lastListeningSong = song
             listeningClock.reset()
-            listeningIsPlaying = isPlaybackActive(player, castState)
+            listeningIsPlaying = isPlaybackActive(player)
             listeningClock.update(listeningIsPlaying, Settings.shared.pauseListenHistory)
         }
     }
@@ -75,7 +73,6 @@ internal class AndroidListeningHistory(
         scope.launch {
             observeAndroidScrobbles(
                 player,
-                castState,
                 continuesPlayback = { it != null && it == continuedRequestId },
                 onState = ::onPlaybackState,
             )

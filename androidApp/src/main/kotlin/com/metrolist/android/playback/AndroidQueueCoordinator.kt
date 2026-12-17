@@ -9,8 +9,6 @@ import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PersistRadioQueueChip
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.shouldLoadPlaylistPage
-import com.metrolist.shared.cast.CastState
-import com.metrolist.shared.cast.forQueueEntry
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.deviceconnect.DcRepeatMode
@@ -64,8 +62,6 @@ internal class AndroidQueueCoordinator(
     private val onSave: () -> Unit,
     private val onSessionReset: () -> Unit,
     private val onVideoSelected: (SongItem) -> Unit = {},
-    private val castState: () -> CastState = { CastState() },
-    private val onRemotePlay: () -> Unit = {},
 ) {
     companion object {
         private const val TAG = "MusicService"
@@ -246,12 +242,11 @@ internal class AndroidQueueCoordinator(
         val persistedQueue = queue.copy(currentIndex = currentIndex)
         val radioSeedPending = radioSeedLockedSessionId == queueSessionId
 
-        val remote = castState().takeIf { it.isConnected }?.forQueueEntry(player.queueState.value)
-        val playing = remote?.isPlaying ?: player.isPlaying.value
+        val playing = player.isPlaying.value
         return PersistPlayerState(
             playWhenReady = playing,
             currentMediaItemIndex = currentIndex,
-            currentPosition = remote?.positionMs ?: player.getRealtimePositionMs(),
+            currentPosition = player.getRealtimePositionMs(),
             queueSnapshot = persistedQueue,
             playbackState = if (playing) 3 else 1,
             repeatMode = if (radioSeedPending) Player.REPEAT_MODE_OFF else repeatMode.value,
@@ -460,7 +455,6 @@ internal class AndroidQueueCoordinator(
         startPlaying: Boolean = true,
         startVideo: Boolean = false,
         radioQueue: Boolean = false,
-        castAutoplay: Boolean? = null,
     ) {
         val (playableSongs, adjustedStartIndex) =
             filteredQueueSelection(songs, startIndex, BlockedContent.snapshot()::isBlocked) ?: return
@@ -496,7 +490,6 @@ internal class AndroidQueueCoordinator(
                 preparePlayback = true,
                 startPositionMs = startPositionMs,
                 recommendationsSongsOnly = songsOnly,
-                castAutoplay = castAutoplay,
             )
             if (shuffleEnabled) player.toggleShuffle(preserveHistory = shuffleModeEnabled != true)
             _shuffleModeEnabled.value = player.isShuffleEnabled
@@ -610,10 +603,6 @@ internal class AndroidQueueCoordinator(
         if (seed.isUnavailable || BlockedContent.isBlocked(seed)) return
         val title = context.getString(R.string.song_mix_title, seed.title)
         val current = player.currentSong.value?.takeIf { it.id == seed.id }
-        val remote =
-            castState()
-                .takeIf { it.isConnected && it.queueEntry != null }
-                ?.forQueueEntry(player.queueState.value)
         if (AndroidDeviceConnect.intercept(
                 DcPlaybackCommand(
                     DcPlaybackAction.REPLACE_QUEUE,
@@ -622,7 +611,7 @@ internal class AndroidQueueCoordinator(
                     title = title,
                     finite = false,
                     explicitRadioQueue = true,
-                    positionMs = if (current != null) remote?.positionMs ?: player.getRealtimePositionMs() else 0L,
+                    positionMs = if (current != null) player.getRealtimePositionMs() else 0L,
                     preserveCurrentTrack = true,
                     repeatMode = remoteRepeatMode,
                 ),
@@ -635,24 +624,17 @@ internal class AndroidQueueCoordinator(
             }
             return
         }
-        val preserveCurrent = current != null && (remote != null || player.isReady) && !player.playbackTransitionPending.value
+        val preserveCurrent = current != null && player.isReady && !player.playbackTransitionPending.value
         if (preserveCurrent) {
             replaceQueueSession(listOf(requireNotNull(current)), 0, title, finite = false, radioQueue = true) {
-                if (remote != null) {
-                    val state = player.queueState.value
-                    player.removeQueueItems(state.entries.indices.filterTo(mutableSetOf()) { it != state.currentIndex })
-                    if (!Settings.shared.persistentShuffleAcrossQueues && player.isShuffleEnabled) player.toggleShuffle()
-                    if (startPlaying && !remote.isPlaying) onRemotePlay()
-                } else {
-                    val queue = MusicQueue().apply { setQueue(listOf(current)) }
-                    if (Settings.shared.persistentShuffleAcrossQueues &&
-                        player.isShuffleEnabled
-                    ) {
-                        queue.toggleShuffle(legacyShuffle = Settings.shared.useLegacyShuffle)
-                    }
-                    player.restoreQueue(queue.snapshot())
-                    if (startPlaying && !castState().isConnected && !player.wantsPlayback) player.resume()
+                val queue = MusicQueue().apply { setQueue(listOf(current)) }
+                if (Settings.shared.persistentShuffleAcrossQueues &&
+                    player.isShuffleEnabled
+                ) {
+                    queue.toggleShuffle(legacyShuffle = Settings.shared.useLegacyShuffle)
                 }
+                player.restoreQueue(queue.snapshot())
+                if (startPlaying && !player.wantsPlayback) player.resume()
                 _shuffleModeEnabled.value = player.isShuffleEnabled
             }
         } else {
