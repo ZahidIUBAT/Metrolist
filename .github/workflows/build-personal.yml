@@ -50,7 +50,14 @@ jobs:
 
       - name: Install Android SDK packages
         shell: bash
-        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+        run: |
+          set -euo pipefail
+          android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+          # The hosted image does not ship the pinned NDK; opusDecoder needs it at configuration time.
+          ndk_version="$(sed -n 's/^androidNdk = "\(.*\)"$/\1/p' gradle/libs.versions.toml)"
+          test -n "$ndk_version" || { echo "androidNdk version not found in libs.versions.toml" >&2; exit 1; }
+          android --sdk="$ANDROID_HOME" --no-metrics sdk install "ndk;$ndk_version" < <(yes)
+          ls "$ANDROID_HOME/ndk"
 
       - name: Prepare Android signing
         id: signing
@@ -79,10 +86,31 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          java -version
+          set +e
           ./gradlew :androidApp:assembleFossRelease \
-            --no-configuration-cache --no-daemon --max-workers="$(nproc)" \
+            --no-configuration-cache --no-daemon --max-workers="$(nproc)" --stacktrace \
             -Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8 \
-            -x :androidApp:lintVitalFossRelease
+            -x :androidApp:lintVitalFossRelease 2>&1 | tee build-foss.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Gradle failure tail"
+            tail -n 60 build-foss.log
+            echo "::endgroup::"
+            msg="$(tail -n 15 build-foss.log | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'NR>1{printf "%%0A"} {printf "%s", $0}')"
+            echo "::error title=Gradle build failed::$msg"
+            exit "$status"
+          fi
+
+      - name: Upload Gradle log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: gradle-foss-log
+          path: build-foss.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Collect and verify APK
         shell: bash
