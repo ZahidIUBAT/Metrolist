@@ -129,11 +129,11 @@ object IosNowPlayingWidget {
             scope.launch {
                 var written: WidgetSnapshot? = null
                 // Local playback ends with the app, but the widget would keep advancing the stored track until its end.
-                // A cast receiver or a followed Device Connect host keeps playing.
+                // A followed Device Connect host keeps playing.
                 val center = NSNotificationCenter.defaultCenter
                 val terminationObserver =
                     center.addObserverForName(UIApplicationWillTerminateNotification, null, NSOperationQueue.mainQueue) {
-                        if (controller.castOwnsPlayback || controller.isFollowingDeviceConnect.value) {
+                        if (controller.isFollowingDeviceConnect.value) {
                             return@addObserverForName
                         }
                         written?.stopped(controller.currentPositionMs())?.let { paused ->
