@@ -102,13 +102,6 @@ sealed class Screen : NavKey {
 
     @Serializable
 
-    @Serializable
-
-    @Serializable
-
-    @Serializable
-
-    @Serializable
     data object ListenTogether : Screen()
 
     @Serializable
@@ -128,7 +121,6 @@ sealed class Screen : NavKey {
 
     @Serializable
 
-    @Serializable
     data object Storage : Screen()
 
     @Serializable
