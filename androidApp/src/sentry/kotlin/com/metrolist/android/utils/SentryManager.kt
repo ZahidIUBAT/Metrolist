@@ -58,7 +58,7 @@ object SentryManager {
             options.environment = "production"
             options.isAttachServerName = false
             options.isEnableUncaughtExceptionHandler = true
-            options.isEnableAutoSessionTracking = true
+            options.isEnableAutoSessionTracking = false
             options.isAnrEnabled = true
             options.isAttachAnrThreadDump = false
             options.isTombstoneEnabled = true
