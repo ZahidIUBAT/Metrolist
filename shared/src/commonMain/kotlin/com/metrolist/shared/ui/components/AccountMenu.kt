@@ -65,30 +65,24 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.account_login_with_token
 import com.metrolist.shared.generated.resources.account_login_with_token_hint
 import com.metrolist.shared.generated.resources.account_logout_confirm
 import com.metrolist.shared.generated.resources.account_logout_message
-import com.metrolist.shared.generated.resources.account_menu_license
-import com.metrolist.shared.generated.resources.account_menu_title
 import com.metrolist.shared.generated.resources.account_sign_in
 import com.metrolist.shared.generated.resources.account_user_icon
 import com.metrolist.shared.generated.resources.action_logout
 import com.metrolist.shared.generated.resources.cancel
-import com.metrolist.shared.generated.resources.integrations
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.settings
-import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.switch_youtube_channel
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.settings.SettingsNavigationRow
-import com.metrolist.shared.ui.utils.rememberCopyAppDiagnostics
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -107,14 +101,10 @@ fun AccountMenu(
     onSignIn: () -> Unit,
     onTokenLogin: () -> Unit,
     onSwitchChannel: () -> Unit,
-    onNavigateToStatistics: (() -> Unit)? = null,
-    onNavigateToIntegrations: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onLogout: (onSuccess: () -> Unit) -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
-    showStatistics: Boolean = true,
-    showIntegrations: Boolean = true,
     alignToAnchorEnd: Boolean = false,
     menuMaxWidth: Dp = 360.dp,
     initialFocusRequester: FocusRequester? = null,
@@ -185,14 +175,10 @@ fun AccountMenu(
                 onSignIn = onSignIn,
                 onTokenLogin = onTokenLogin,
                 onSwitchChannel = onSwitchChannel,
-                onNavigateToStatistics = onNavigateToStatistics,
-                onNavigateToIntegrations = onNavigateToIntegrations,
                 onNavigateToSettings = onNavigateToSettings,
                 onNavigateToHistory = onNavigateToHistory,
                 onLogout = { onLogout(animateDismiss) },
                 isLoggingOut = isLoggingOut,
-                showStatistics = showStatistics,
-                showIntegrations = showIntegrations,
                 modifier = Modifier.padding(14.dp),
                 initialFocusRequester = initialFocusRequester,
                 focusModifier = focusModifier,
@@ -223,14 +209,10 @@ internal fun AccountMenuContent(
     onSignIn: () -> Unit,
     onTokenLogin: () -> Unit,
     onSwitchChannel: () -> Unit,
-    onNavigateToStatistics: (() -> Unit)? = null,
-    onNavigateToIntegrations: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onLogout: () -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
-    showStatistics: Boolean = true,
-    showIntegrations: Boolean = true,
     modifier: Modifier = Modifier,
     initialFocusRequester: FocusRequester? = null,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
@@ -239,8 +221,6 @@ internal fun AccountMenuContent(
     val colorScheme = MaterialTheme.colorScheme
     var showLogoutDialog by remember { mutableStateOf(false) }
     val showHistory = onNavigateToHistory != null
-    val statisticsVisible = showStatistics && onNavigateToStatistics != null
-    val copyDiagnostics = rememberCopyAppDiagnostics(isSignedIn = isSignedIn)
 
     Column(
         modifier = Modifier.verticalScrollWithDrag(rememberScrollState()).then(modifier),
@@ -296,64 +276,32 @@ internal fun AccountMenuContent(
             }
         }
 
-        if (showHistory || statisticsVisible) {
+        if (showHistory) {
             AccountMenuGroup(Modifier.expressiveEntrance(2)) {
-                if (showHistory) {
-                    SettingsNavigationRow(
-                        title = stringResource(Res.string.menu_history),
-                        icon = MetrolistIcons.Filled.MusicHistory,
-                        iconSize = 28.dp,
-                        iconTint = colorScheme.primary,
-                        trailingContent = null,
-                        first = true,
-                        last = !statisticsVisible,
-                        onClick = {
-                            onDismiss(onNavigateToHistory)
-                        },
-                        focusModifier = focusModifier,
-                    )
-                }
-                if (statisticsVisible) {
-                    SettingsNavigationRow(
-                        title = stringResource(Res.string.statistics),
-                        icon = MetrolistIcons.Filled.SsidChart,
-                        iconSize = 28.dp,
-                        iconTint = colorScheme.primary,
-                        trailingContent = null,
-                        first = !showHistory,
-                        last = true,
-                        onClick = {
-                            onDismiss(onNavigateToStatistics)
-                        },
-                        focusModifier = focusModifier,
-                    )
-                }
-            }
-        }
-
-        AccountMenuGroup(Modifier.expressiveEntrance(3)) {
-            if (showIntegrations) {
                 SettingsNavigationRow(
-                    title = stringResource(Res.string.integrations),
-                    icon = MetrolistIcons.Outlined.Api,
+                    title = stringResource(Res.string.menu_history),
+                    icon = MetrolistIcons.Filled.MusicHistory,
                     iconSize = 28.dp,
                     iconTint = colorScheme.primary,
                     trailingContent = null,
                     first = true,
-                    last = false,
+                    last = true,
                     onClick = {
-                        onDismiss(onNavigateToIntegrations)
+                        onDismiss(onNavigateToHistory)
                     },
                     focusModifier = focusModifier,
                 )
             }
+        }
+
+        AccountMenuGroup(Modifier.expressiveEntrance(3)) {
             SettingsNavigationRow(
                 title = stringResource(Res.string.settings),
                 icon = MetrolistIcons.Outlined.Settings,
                 iconSize = 28.dp,
                 iconTint = colorScheme.primary,
                 trailingContent = null,
-                first = !showIntegrations,
+                first = true,
                 last = true,
                 onClick = {
                     onDismiss(onNavigateToSettings)
@@ -363,26 +311,6 @@ internal fun AccountMenuContent(
         }
 
         afterMenuContent?.invoke(this, onDismiss)
-
-        Column(
-            modifier = Modifier.fillMaxWidth().expressiveEntrance(4).padding(top = 4.dp, bottom = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                stringResource(Res.string.account_menu_title, BuildConfig.APP_VERSION),
-                modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = copyDiagnostics).padding(12.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = colorScheme.primary,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                stringResource(Res.string.account_menu_license),
-                style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
     }
 
     PopupVisibility(visible = showLogoutDialog) {

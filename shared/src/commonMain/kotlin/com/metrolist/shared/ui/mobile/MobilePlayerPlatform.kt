@@ -405,7 +405,6 @@ internal class MobilePlayerPlatform(
     @Composable
     override fun DeviceConnectSheet(
         onDismiss: () -> Unit,
-        onNavigateToIntegrations: () -> Unit,
     ) {
         val controller = LocalPlaybackController.current
         val manager = deviceConnect
@@ -439,10 +438,6 @@ internal class MobilePlayerPlatform(
             syncState = sync,
             onEnableDeviceConnect = manager?.let { deviceManager -> { scope.launch { deviceManager.enable(Unit) } } },
             onTransferTo = { id -> manager?.remote?.transferTo(id) },
-            onOpenIntegrations = {
-                onDismiss()
-                onNavigateToIntegrations()
-            },
         )
     }
 

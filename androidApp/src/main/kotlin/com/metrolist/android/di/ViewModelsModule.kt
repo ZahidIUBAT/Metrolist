@@ -15,7 +15,6 @@ import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.PlaybackViewModel
 import com.metrolist.android.viewmodels.PlaylistViewModel
 import com.metrolist.android.viewmodels.SearchViewModel
-import com.metrolist.android.viewmodels.StatsViewModel
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -32,7 +31,6 @@ val viewModelsModule =
     module {
         singleOf(::PlayHistoryRepository)
 
-        viewModel { StatsViewModel(get<PlayHistoryRepository>()) }
 
         viewModel { params ->
             AlbumViewModel(

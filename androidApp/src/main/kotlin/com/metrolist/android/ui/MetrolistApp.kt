@@ -202,7 +202,6 @@ import com.metrolist.android.ui.screens.DownloadsScreen
 import com.metrolist.android.ui.screens.HistoryScreen
 import com.metrolist.android.ui.screens.HomeScreen
 import com.metrolist.android.ui.screens.HomeSectionScreen
-import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
@@ -211,9 +210,6 @@ import com.metrolist.android.ui.screens.RecognitionHistoryScreen
 import com.metrolist.android.ui.screens.RecognitionScreen
 import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
-import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
-import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
-import com.metrolist.android.ui.screens.settings.AndroidWrappedScreen
 import com.metrolist.android.ui.screens.settings.BackupRestoreScreen
 import com.metrolist.android.ui.screens.settings.DevtoolsSettingsScreen
 import com.metrolist.android.ui.screens.settings.ListenTogetherBlockedUsersScreen
@@ -225,7 +221,6 @@ import com.metrolist.android.ui.screens.settings.PlaybackBenchmarkSettingsScreen
 import com.metrolist.android.ui.screens.settings.PlaylistImportScreen
 import com.metrolist.android.ui.screens.settings.ReleaseNotesSheet
 import com.metrolist.android.ui.screens.settings.StatsDetailScreen
-import com.metrolist.android.ui.screens.settings.StatsScreen
 import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
 import com.metrolist.android.ui.screens.settings.UpdateDetailsScreen
 import com.metrolist.android.ui.screens.settings.UpdatesScreen
@@ -298,7 +293,6 @@ import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.remoteapi.RemoteApiHost
-import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
@@ -394,7 +388,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import coil3.compose.AsyncImage as CoilAsyncImage
-import com.metrolist.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 
@@ -543,33 +536,6 @@ fun MetrolistApp(
                 },
                 dismissButton = {
                     TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.action_not_now))
-                    }
-                },
-            )
-        }
-        PopupVisibility(
-            visible =
-                ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
-                    !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
-        ) {
-            AlertDialog(
-                onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
-                title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
-                text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            ScrobbleSessions.dismissLastFmExpiredNotice()
-                            navigator.navigate(Screen.LastFm)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.action_login))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.action_not_now))
                     }
                 },
@@ -1019,8 +985,6 @@ fun MetrolistApp(
                             onNavigateToSwitchChannel = {
                                 navigator.navigate(Screen.SwitchChannel)
                             },
-                            onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
-                            onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                             onLogout = {
                                 coroutineScope.launch {
@@ -1264,10 +1228,6 @@ fun MetrolistApp(
 
                             IncomingDestination.Recognition -> {
                                 navigator.navigate(Screen.Recognition)
-                            }
-
-                            IncomingDestination.LastFm -> {
-                                navigator.navigate(Screen.LastFm)
                             }
 
                             IncomingDestination.Player -> {
@@ -1986,10 +1946,6 @@ fun MetrolistApp(
                                     playerBottomSheetState.collapseSoft()
                                     navigator.navigate(Screen.ListenTogether)
                                 },
-                                onNavigateToIntegrations = {
-                                    playerBottomSheetState.collapseSoft()
-                                    navigator.navigate(Screen.Integrations)
-                                },
                             )
                         }
                     }
@@ -2299,7 +2255,6 @@ sealed class IncomingDestination {
 
     object Recognition : IncomingDestination()
 
-    object LastFm : IncomingDestination()
 
     object Player : IncomingDestination()
 
@@ -2550,7 +2505,6 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToRecognition = { navigator.navigate(Screen.Recognition) },
-                onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)
@@ -2727,21 +2681,6 @@ fun getEntryProvider(
             }
         }
 
-        entry<Screen.Integrations>(metadata = navTabMetadata) {
-            IntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-            )
-        }
-
-        entry<Screen.Discord>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.DISCORD,
-            )
-        }
-
         entry<Screen.Playlist>(metadata = navTabMetadata + detailViewModelMetadata) { playlist ->
             val builtin = BuiltinPlaylist.fromId(playlist.id)
             val collectionType = builtin?.collectionType
@@ -2790,13 +2729,6 @@ fun getEntryProvider(
             )
         }
 
-        entry<Screen.About>(metadata = navTabMetadata) {
-            AndroidAboutScreen(
-                onNavigateBack = { navigator.goBack() },
-                onDevtoolsUnlocked = { navigator.navigate(Screen.Devtools) },
-            )
-        }
-
         entry<Screen.Updates>(metadata = navTabMetadata) {
             UpdatesScreen(
                 onNavigateBack = { navigator.goBack() },
@@ -2806,22 +2738,6 @@ fun getEntryProvider(
 
         entry<Screen.UpdateDetails>(metadata = navTabMetadata) {
             UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.LastFm>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.SCROBBLING,
-            )
-        }
-
-        entry<Screen.ListenBrainz>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.SCROBBLING,
-            )
         }
 
         entry<Screen.ListenTogether>(metadata = navTabMetadata) {
@@ -2861,10 +2777,6 @@ fun getEntryProvider(
             PlaylistImportScreen(onNavigateBack = { navigator.goBack() })
         }
 
-        entry<Screen.AndroidAuto>(metadata = navTabMetadata) {
-            AndroidAutoScreen(onNavigateBack = { navigator.goBack() })
-        }
-
         entry<Screen.Settings>(metadata = navTabMetadata) {
             SettingsScreen(
                 onNavigateBack = {
@@ -2889,38 +2801,6 @@ fun getEntryProvider(
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
                 onNavigateToArtist = { navigator.navigate(Screen.Artist(it)) },
-            )
-        }
-
-        entry<Screen.Statistics>(metadata = navTabMetadata) {
-            StatsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onOpenAlbum = { navigator.navigateFrom(Screen.Statistics, Screen.Album(it)) },
-                onOpenArtist = { navigator.navigateFrom(Screen.Statistics, Screen.Artist(it)) },
-                onOpenDetail = {
-                    detail,
-                    period,
-                    dateRange,
-                    mode,
-                    ->
-                    navigator.navigate(Screen.StatisticsDetail(detail, period, dateRange, mode))
-                },
-            )
-        }
-
-        entry<Screen.Wrapped>(metadata = navTabMetadata) {
-            AndroidWrappedScreen(onBack = { navigator.goBack() })
-        }
-
-        entry<Screen.StatisticsDetail>(metadata = navTabMetadata) { detail ->
-            StatsDetailScreen(
-                detail = detail.detail,
-                period = detail.period,
-                dateRange = detail.dateRange,
-                mode = detail.mode,
-                onNavigateBack = { navigator.goBack() },
-                onOpenAlbum = { navigator.navigateFrom(detail, Screen.Album(it)) },
-                onOpenArtist = { navigator.navigateFrom(detail, Screen.Artist(it)) },
             )
         }
 

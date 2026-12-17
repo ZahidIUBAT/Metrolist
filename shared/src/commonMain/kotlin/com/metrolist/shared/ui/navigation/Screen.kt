@@ -4,8 +4,6 @@ import androidx.navigation3.runtime.NavKey
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.ui.settings.SettingsPageId
-import com.metrolist.shared.ui.statistics.StatisticsDateRange
-import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import kotlinx.serialization.Serializable
 import com.metrolist.shared.model.HomeSection as HomeSectionData
 
@@ -37,20 +35,6 @@ sealed class Screen : NavKey {
     data class SettingsPage(
         val page: SettingsPageId,
         val launchId: Long = 0L,
-    ) : Screen()
-
-    @Serializable
-    data object Statistics : Screen()
-
-    @Serializable
-    data object Wrapped : Screen()
-
-    @Serializable
-    data class StatisticsDetail(
-        val detail: String,
-        val period: String,
-        val dateRange: StatisticsDateRange? = null,
-        val mode: StatisticsPeriodMode = StatisticsPeriodMode.CONTINUOUS,
     ) : Screen()
 
     @Serializable
@@ -117,16 +101,12 @@ sealed class Screen : NavKey {
     ) : Screen()
 
     @Serializable
-    data object Integrations : Screen()
 
     @Serializable
-    data object Discord : Screen()
 
     @Serializable
-    data object LastFm : Screen()
 
     @Serializable
-    data object ListenBrainz : Screen()
 
     @Serializable
     data object ListenTogether : Screen()
@@ -147,7 +127,6 @@ sealed class Screen : NavKey {
     data object History : Screen()
 
     @Serializable
-    data object AndroidAuto : Screen()
 
     @Serializable
     data object Storage : Screen()
@@ -168,9 +147,6 @@ sealed class Screen : NavKey {
     data object UpdateDetails : Screen()
 
     @Serializable
-    data object About : Screen()
-
-    @Serializable
     data object Devtools : Screen()
 
     @Serializable
@@ -188,7 +164,6 @@ val Screen.navigationId: String?
             Screen.Home -> NavigationId.HOME
             Screen.Library -> NavigationId.LIBRARY
             Screen.History -> NavigationId.HISTORY
-            Screen.Statistics -> NavigationId.STATISTICS
             Screen.ListenTogether -> NavigationId.LISTEN_TOGETHER
             else -> null
         }
@@ -198,7 +173,6 @@ fun screenForNavigationId(id: String): Screen? =
         NavigationId.HOME -> Screen.Home
         NavigationId.LIBRARY -> Screen.Library
         NavigationId.HISTORY -> Screen.History
-        NavigationId.STATISTICS -> Screen.Statistics
         NavigationId.LISTEN_TOGETHER -> Screen.ListenTogether
         else -> null
     }
