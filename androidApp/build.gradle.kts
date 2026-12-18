@@ -535,6 +535,7 @@ dependencies {
     implementation(libs.ktor.client.websockets)
     implementation(libs.okhttp)
     implementation(libs.splashscreen)
+    implementation(libs.androidx.profileinstaller)
 
     if (includeCrashReporting) {
         standardReleaseImplementation(libs.sentry.android.ndk)
