@@ -96,7 +96,6 @@ import com.metrolist.desktop.ui.components.deviceConnectSideSheetWidth
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.desktop_navigation_together
 import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.edit_sidebar
 import com.metrolist.shared.generated.resources.filter_library
@@ -158,7 +157,6 @@ private fun refreshActionFor(route: Screen): (() -> Unit)? =
         }
 
         Screen.History,
-        Screen.Statistics,
         -> {
             { LayoutUtils.refreshCurrentPage(route) }
         }
@@ -174,7 +172,6 @@ private fun navIcons(navId: String): Pair<ImageVector, ImageVector> =
         NavigationId.LIBRARY -> MetrolistIcons.Outlined.LibraryMusic to MetrolistIcons.Default.LibraryMusic
         NavigationId.HISTORY -> MetrolistIcons.Outlined.MusicHistory to MetrolistIcons.Filled.MusicHistory
         NavigationId.STATISTICS -> MetrolistIcons.Outlined.SsidChart to MetrolistIcons.Filled.SsidChart
-        NavigationId.LISTEN_TOGETHER -> MetrolistIcons.Outlined.Group to MetrolistIcons.Filled.Groups
         else -> MetrolistIcons.Default.QuestionMark to MetrolistIcons.Default.QuestionMark
     }
 
@@ -201,7 +198,6 @@ private fun DesktopNavigationScaffold(
     val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
     val allItems =
         LibraryState.sidebarNavItems.mapNotNull { item ->
-            if (item.id == NavigationId.LISTEN_TOGETHER && !Settings.shared.listenTogetherEnabled) return@mapNotNull null
             val icons = navIcons(item.id)
             val labelResource =
                 when (item.id) {
@@ -209,7 +205,6 @@ private fun DesktopNavigationScaffold(
                     NavigationId.LIBRARY -> Res.string.filter_library
                     NavigationId.HISTORY -> Res.string.menu_history
                     NavigationId.STATISTICS -> Res.string.statistics
-                    NavigationId.LISTEN_TOGETHER -> Res.string.desktop_navigation_together
                     else -> return@mapNotNull null
                 }
             AdaptiveNavigationItem(

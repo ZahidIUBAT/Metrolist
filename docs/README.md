@@ -23,7 +23,6 @@ Read these when working on the corresponding feature. They are not prerequisites
 | Android service binding and startup | [Android startup](android-startup.md) |
 | Device pairing and remote playback | [Device Connect](device-connect.md) |
 | Script and AI assistant access, JSON endpoints and the MCP adapter | [Remote API](remote-api.md) |
-| Shared rooms, codecs and invitation links | [Listen Together](listen-together.md) |
 | Playback failures and automatic error skipping | [Playback errors](playback.md) |
 | Audio processing and equalizer profiles | [Audio processing](audio-processing.md) |
 | iOS casting and LAN streaming | [iOS casting](ios-casting.md) |

@@ -96,7 +96,6 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.db.MusicDatabase
@@ -414,7 +413,6 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     val playerBufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val playerDuration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
-    val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
 
     val isLive = playerIsLiveStream()
     val currentSongId = PlayerState.currentTrackOccurrenceId
@@ -447,7 +445,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
         }
     }
 
-    val canSeek = !isListenTogetherGuest && !isLive
+    val canSeek = !isLive
 
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 2.dp),
@@ -552,7 +550,6 @@ fun StandardBottomPlayer(
     val isCasting by castConnection.collectAsState(PlayerState.castManager.state.value.isConnected)
     val deviceConnectState by DesktopDeviceConnect.manager.remote.state
         .collectAsState()
-    val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val playerMenu = rememberCursorContextMenuState()
     var showSleepDialog by remember { mutableStateOf(false) }
     var showDetailsDialog by remember { mutableStateOf(false) }
@@ -735,11 +732,10 @@ fun StandardBottomPlayer(
                             iconSize = 18.dp,
                         )
 
-                        if (!isListenTogetherGuest) {
-                            Spacer(Modifier.width(8.dp))
-                            CompactPlayPauseButton(colorScheme)
-                        }
 
+                        Spacer(Modifier.width(8.dp))
+                        CompactPlayPauseButton(colorScheme)
+                    
                         Spacer(Modifier.width(8.dp))
 
                         Box {
@@ -979,7 +975,6 @@ fun StandardBottomPlayer(
 
                     if (swapControls) {
                         StandardBottomPlayerControls(
-                            isListenTogetherGuest = isListenTogetherGuest,
                             swapControls = true,
                             isCompact = isCompact,
                             isMedium = isMedium,
@@ -995,7 +990,6 @@ fun StandardBottomPlayer(
                         songInfoSection(Modifier.weight(1f), false)
                         Spacer(Modifier.width(sectionGap))
                         StandardBottomPlayerControls(
-                            isListenTogetherGuest = isListenTogetherGuest,
                             swapControls = false,
                             isCompact = isCompact,
                             isMedium = isMedium,
@@ -1027,9 +1021,9 @@ fun StandardBottomPlayer(
                             showMiniplayer = PlayerState.showMiniplayer,
                             onFullscreenClick = toggleWindowFullscreen,
                             isFullscreen = PlayerState.isFullscreen,
-                            onShuffleClick = if (!isListenTogetherGuest) ({ PlayerState.toggleShuffle() }) else null,
+                            onShuffleClick = { PlayerState.toggleShuffle() },
                             isShuffled = PlayerState.shuffleEnabled,
-                            onRepeatClick = if (!isListenTogetherGuest) ({ PlayerState.cycleRepeatMode() }) else null,
+                            onRepeatClick = { PlayerState.cycleRepeatMode() },
                             repeatMode = PlayerState.repeatMode,
                             onVideoClick =
                                 if (shouldShowVideoButton()) {
@@ -1038,12 +1032,7 @@ fun StandardBottomPlayer(
                                     null
                                 },
                             isVideoActive = UiState.showVideoViewer,
-                            onCastClick =
-                                if (!isListenTogetherGuest) {
-                                    { showCastDialog = true }
-                                } else {
-                                    null
-                                },
+                            onCastClick = { showCastDialog = true },
                             isCasting = isCasting,
                             onDeviceConnectClick = UiState::toggleDeviceConnectPanel,
                             isDeviceConnectActive =
@@ -1105,7 +1094,6 @@ private fun CompactPlayPauseButton(colorScheme: ColorScheme) {
 
 @Composable
 private fun StandardBottomPlayerControls(
-    isListenTogetherGuest: Boolean,
     swapControls: Boolean,
     isCompact: Boolean,
     isMedium: Boolean,
@@ -1119,79 +1107,77 @@ private fun StandardBottomPlayerControls(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (swapControls) Arrangement.Start else Arrangement.Center,
     ) {
-        if (!isListenTogetherGuest) {
-            val isPlaying = PlayerState.isPlaying
-            val isLoading = PlayerState.isPlaybackLoading
-            val onSkipPrevious: (() -> Unit)? =
-                if (PlayerState.canSkipPrevious) {
-                    { PlayerState.skipPrevious() }
-                } else {
-                    null
-                }
-            if (Settings.shared.playerType == PlayerType.VINTAGE ||
-                Settings.shared.playerType == PlayerType.CLASSIC
-            ) {
-                VintagePlayerControls(
-                    text =
-                        VintagePlayerControlsText(
-                            previous = stringResource(Res.string.previous),
-                            play = stringResource(Res.string.play),
-                            pause = stringResource(Res.string.pause),
-                            next = stringResource(Res.string.next),
-                        ),
-                    isPlaying = isPlaying,
-                    isLoading = isLoading,
-                    onSkipPrevious = onSkipPrevious,
-                    onTogglePlay = { PlayerState.togglePlay() },
-                    onSkipNext = { PlayerState.skipNext() },
-                    sideButtonColor = MaterialTheme.colorScheme.onSurface,
-                    buttonSize = if (isCompact) 52.dp else 60.dp,
-                    playButtonSize = if (isCompact) 56.dp else 64.dp,
-                    iconSize = if (isCompact) 40.dp else 48.dp,
-                    playIconSize = if (isCompact) 46.dp else 56.dp,
-                    spacing = if (isCompact) 12.dp else 20.dp,
-                    modifier =
-                        Modifier.widthIn(
-                            max =
-                                when {
-                                    isMedium -> 260.dp
-                                    else -> 320.dp
-                                },
-                        ),
-                )
+
+        val isPlaying = PlayerState.isPlaying
+        val isLoading = PlayerState.isPlaybackLoading
+        val onSkipPrevious: (() -> Unit)? =
+            if (PlayerState.canSkipPrevious) {
+                { PlayerState.skipPrevious() }
             } else {
-                PlayerPrimaryControls(
-                    isPlaying = isPlaying,
-                    isLoading = isLoading,
-                    playText = stringResource(Res.string.play),
-                    pauseText = stringResource(Res.string.pause),
-                    onSkipPrevious = onSkipPrevious,
-                    onTogglePlay = { PlayerState.togglePlay() },
-                    onSkipNext = { PlayerState.skipNext() },
-                    modifier =
-                        Modifier.widthIn(
-                            max =
-                                when {
-                                    isMedium -> 220.dp
-                                    else -> 280.dp
-                                },
-                        ),
-                    buttonHeight = controlsButtonHeight,
-                    showLabels = isWide,
-                    sideButtonContainerColor = colorScheme.surfaceContainerHighest,
-                    sideButtonContentColor = colorScheme.onSurfaceVariant,
-                    centerButtonContainerColor = colorScheme.primaryContainer,
-                    centerButtonContentColor = colorScheme.onPrimaryContainer,
-                    useRoundedRect = Settings.shared.useRoundedRectPlayButton,
-                )
+                null
             }
+        if (Settings.shared.playerType == PlayerType.VINTAGE ||
+            Settings.shared.playerType == PlayerType.CLASSIC
+        ) {
+            VintagePlayerControls(
+                text =
+                    VintagePlayerControlsText(
+                        previous = stringResource(Res.string.previous),
+                        play = stringResource(Res.string.play),
+                        pause = stringResource(Res.string.pause),
+                        next = stringResource(Res.string.next),
+                    ),
+                isPlaying = isPlaying,
+                isLoading = isLoading,
+                onSkipPrevious = onSkipPrevious,
+                onTogglePlay = { PlayerState.togglePlay() },
+                onSkipNext = { PlayerState.skipNext() },
+                sideButtonColor = MaterialTheme.colorScheme.onSurface,
+                buttonSize = if (isCompact) 52.dp else 60.dp,
+                playButtonSize = if (isCompact) 56.dp else 64.dp,
+                iconSize = if (isCompact) 40.dp else 48.dp,
+                playIconSize = if (isCompact) 46.dp else 56.dp,
+                spacing = if (isCompact) 12.dp else 20.dp,
+                modifier =
+                    Modifier.widthIn(
+                        max =
+                            when {
+                                isMedium -> 260.dp
+                                else -> 320.dp
+                            },
+                    ),
+            )
+        } else {
+            PlayerPrimaryControls(
+                isPlaying = isPlaying,
+                isLoading = isLoading,
+                playText = stringResource(Res.string.play),
+                pauseText = stringResource(Res.string.pause),
+                onSkipPrevious = onSkipPrevious,
+                onTogglePlay = { PlayerState.togglePlay() },
+                onSkipNext = { PlayerState.skipNext() },
+                modifier =
+                    Modifier.widthIn(
+                        max =
+                            when {
+                                isMedium -> 220.dp
+                                else -> 280.dp
+                            },
+                    ),
+                buttonHeight = controlsButtonHeight,
+                showLabels = isWide,
+                sideButtonContainerColor = colorScheme.surfaceContainerHighest,
+                sideButtonContentColor = colorScheme.onSurfaceVariant,
+                centerButtonContainerColor = colorScheme.primaryContainer,
+                centerButtonContentColor = colorScheme.onPrimaryContainer,
+                useRoundedRect = Settings.shared.useRoundedRectPlayButton,
+            )
         }
-    }
+        }
 }
 
 internal fun shouldShowVideoButton(): Boolean {
     val track = PlayerState.currentTrack
-    if (PlayerState.isListenTogetherGuest()) return false
     if (Settings.shared.hideVideoSongs || !Settings.shared.musicVideoPlaybackEnabled) return false
     if (track == null) return false
     if (track.id.startsWith("local_")) return false

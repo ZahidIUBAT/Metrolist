@@ -26,7 +26,7 @@ In `Metrolist`, never hardcode UI strings, never bump `appVersion`, and add test
 # Metrolist Android
 ./gradlew :androidApp:assembleDebug :androidApp:lintDebug :androidApp:testDebugUnitTest :shared:testAndroidHostTest :androidApp:ktlintCheck
 # Metrolist desktop and shared
-./gradlew :desktopApp:build :shared:desktopTest :shared:ktlintCheck :listenTogetherProto:ktlintCheck
+./gradlew :desktopApp:build :shared:desktopTest :shared:ktlintCheck
 # innertubex
 ./gradlew ktlintFormat && ./gradlew allTests ktlintCheck apiCheck assemble publishToMavenLocal
 ```

@@ -145,14 +145,13 @@ object IosNowPlayingWidget {
                     combine(
                         combine(
                             controller.presentationState,
-                            controller.guestLockedFlow,
                             SongMetadataState.revision,
                             combine(player.playbackCommands, player.automaticSeeks) { command, autoSeek -> command to autoSeek },
                             combine(
                                 player.currentPosition.map { it > 3_000L }.distinctUntilChanged(),
                                 snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
                             ) { canRestart, autoLoad -> canRestart to autoLoad },
-                        ) { presentation, _, _, _, _ -> presentation },
+                        ) { presentation, _, _, _ -> presentation },
                         artworkWithPalette,
                         SongLikeState.likedSongIdsForDisplay,
                     ) { presentation, (art, palette), likedIds ->
@@ -210,8 +209,7 @@ private fun PlaybackUiState.toSnapshot(
         durationMs = durationMs.takeIf { it > 0L } ?: song?.duration?.times(1_000L) ?: 0L,
         rate = if (isPlaying && !isLoading) playbackSpeed else 0f,
         updatedAtMs = Clock.System.now().toEpochMilliseconds(),
-        // Listen Together guests cannot control playback.
-        canPlayPause = song != null && !controller.guestLocked,
+        canPlayPause = song != null,
         canSkipNext = controller.canSkipNext,
         canSkipPrevious = controller.canSkipPrevious,
         canLike = song != null,

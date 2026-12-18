@@ -31,7 +31,6 @@ import org.jetbrains.compose.resources.stringResource
 fun songSelectionMenuModel(
     songs: List<SongItem>,
     onDismiss: () -> Unit,
-    isGuest: Boolean = false,
     downloadState: MediaDownloadState = MediaDownloadState.NOT_DOWNLOADED,
     onPlay: (() -> Unit)? = null,
     onShuffle: (() -> Unit)? = null,
@@ -68,14 +67,14 @@ fun songSelectionMenuModel(
                     onClick = it,
                 )
             },
-            onPlay?.takeUnless { isGuest }?.let {
+            onPlay?.let {
                 action(MetrolistIcons.Rounded.PlayArrow, playLabel, onDismiss, it, prominent = true)
             },
         )
 
     val primaryActions =
         listOfNotNull(
-            onShuffle?.takeUnless { isGuest }?.let {
+            onShuffle?.let {
                 action(MetrolistIcons.Outlined.Shuffle, shuffleLabel, onDismiss, it)
             },
             onAddToPlaylist?.let {
@@ -85,7 +84,7 @@ fun songSelectionMenuModel(
 
     val actionGroups =
         listOf(
-            if (isGuest) emptyList() else queueActions(onDismiss, onPlayNext, onAddToQueue),
+            queueActions(onDismiss, onPlayNext, onAddToQueue),
             listOfNotNull(
                 downloadAction(downloadState, 0, false, onDismiss, onDownload),
                 onRemove?.let {

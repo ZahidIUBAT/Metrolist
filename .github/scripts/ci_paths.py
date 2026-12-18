@@ -56,7 +56,7 @@ def classify(paths):
             "scripts/build_windows_", "scripts/desktop_smoke", "scripts/test_desktop_smoke", "scripts/test_dmg_packaging",
         )) or path == "scripts/gen_icons.py":
             selected.update(("desktop", "repository"))
-        elif path.startswith(("shared/src/jvmShared", "shared/src/jvmTest", "listenTogetherProto/", "metroproto")):
+        elif path.startswith(("shared/src/jvmShared", "shared/src/jvmTest", "metroproto")):
             selected.update(("android", "desktop"))
         elif path.startswith("aur/"):
             selected.add("repository")

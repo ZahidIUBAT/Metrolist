@@ -60,7 +60,6 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
@@ -417,15 +416,14 @@ fun PlayerSecondaryButtons(
                 .distinctUntilChanged()
         }
     val isCasting by castConnection.collectAsState(PlayerState.castManager.state.value.isConnected)
-    val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
     DesktopPlayerConnectedButtonGroup(
         modifier = modifier,
         sectioned = sectioned && !isClassic,
         touchTarget = 40.dp,
-        onShuffleClick = if (!isListenTogetherGuest) ({ PlayerState.toggleShuffle() }) else null,
+        onShuffleClick = { PlayerState.toggleShuffle() },
         isShuffled = PlayerState.shuffleEnabled,
-        onRepeatClick = if (!isListenTogetherGuest && !isClassic) ({ PlayerState.cycleRepeatMode() }) else null,
+        onRepeatClick = if (!isClassic) ({ PlayerState.cycleRepeatMode() }) else null,
         repeatMode = PlayerState.repeatMode,
         volume = PlayerState.volume,
         onVolumeChange = { PlayerState.setVolumeLevel(it) },
@@ -452,7 +450,7 @@ fun PlayerSecondaryButtons(
                 null
             },
         isSubtitleActive = PlayerState.isSubtitleActive,
-        onCastClick = if (!isListenTogetherGuest) ({ dialogs.showCast = true }) else null,
+        onCastClick = { dialogs.showCast = true },
         isCasting = isCasting,
         onFullscreenClick = toggleWindowFullscreen,
         isFullscreen = PlayerState.isFullscreen || UiState.isNativeFullscreen,
@@ -469,7 +467,6 @@ fun PlayerCoreContent(
 ) {
     val playerMenu = rememberCursorContextMenuState()
     val dialogs = remember { PlayerDialogState() }
-    val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
     val artworkRatio = playerArtworkRatio(currentTrack)
 
@@ -502,7 +499,7 @@ fun PlayerCoreContent(
                 currentTrack,
                 textColor,
                 actions =
-                    if (isClassic && !isListenTogetherGuest) {
+                    if (isClassic) {
                         { ClassicPlayerHeaderActions(playerMenu, dialogs) }
                     } else {
                         null
@@ -513,25 +510,24 @@ fun PlayerCoreContent(
 
             PlayerProgressSection()
 
-            if (!isListenTogetherGuest) {
-                Spacer(Modifier.height(14.dp * scale))
 
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    PlayerTransportControls(
-                        buttonHeight = (65.dp * scale).coerceAtLeast(52.dp),
-                        modifier =
-                            if (isClassic) {
-                                Modifier.fillMaxWidth()
-                            } else {
-                                Modifier.width(298.dp * scale.coerceAtLeast(0.8f))
-                            },
-                    )
-                }
+            Spacer(Modifier.height(14.dp * scale))
+
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                PlayerTransportControls(
+                    buttonHeight = (65.dp * scale).coerceAtLeast(52.dp),
+                    modifier =
+                        if (isClassic) {
+                            Modifier.fillMaxWidth()
+                        } else {
+                            Modifier.width(298.dp * scale.coerceAtLeast(0.8f))
+                        },
+                )
             }
-
+        
             Spacer(Modifier.height((if (isClassic) 20.dp else 42.dp) * scale))
 
             Row(
@@ -540,7 +536,7 @@ fun PlayerCoreContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, Modifier.weight(1f))
-                if (!isClassic || isListenTogetherGuest) PlayerMoreMenu(playerMenu, dialogs)
+                if (!isClassic) PlayerMoreMenu(playerMenu, dialogs)
             }
             if (isClassic) ClassicPlayerBottomBar(dialogs)
         }
@@ -585,7 +581,6 @@ fun PlayerProgressSection() {
     val bufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val duration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
-    val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val playbackPositionDescription = stringResource(Res.string.cd_playback_position)
 
     val isLive = playerIsLiveStream()
@@ -636,7 +631,7 @@ fun PlayerProgressSection() {
         label = "PlayerProgressDurationColor",
     )
 
-    val canSeek = !isListenTogetherGuest && !isLive
+    val canSeek = !isLive
     val metroTransitionState = remember { MetroProgressTransitionState() }
     val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
 

@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
@@ -180,14 +179,9 @@ internal fun ClassicPlayerBottomBar(dialogs: PlayerDialogState) {
         sleepTimerRemaining = remaining,
         isSleepTimerEnabled = timerEnabled,
         onQueueClick = UiState::togglePersistentPlayerDrawer,
-        onSleepTimerClick =
-            if (!ListenTogetherState.isListenTogetherGuest()) {
-                {
-                    if (PlayerState.sleepTimerEnabled) PlayerState.clearSleepTimer() else dialogs.showSleep = true
-                }
-            } else {
-                null
-            },
+        onSleepTimerClick = {
+            if (PlayerState.sleepTimerEnabled) PlayerState.clearSleepTimer() else dialogs.showSleep = true
+        },
         sleepTimerDescription = timerDescription,
         onLyricsClick = { LyricsState.toggleLyricsDrawer() },
         iconColor = MaterialTheme.colorScheme.primary,

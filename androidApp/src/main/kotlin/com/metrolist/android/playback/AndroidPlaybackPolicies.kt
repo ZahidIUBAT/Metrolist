@@ -34,7 +34,6 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.android.constants.MediaSessionConstants
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PersistRadioQueueChip
 import com.metrolist.android.models.PlaybackPersistenceWriter
@@ -327,8 +326,7 @@ internal fun canSwapToAudioCounterpart(
     videoPlaybackEnabled: Boolean,
     networkConnected: Boolean,
     remotePlaybackActive: Boolean = false,
-    guestPlaybackLocked: Boolean = false,
-): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !guestPlaybackLocked
+): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive
 
 internal fun isQueuePlaybackModeCurrent(
     song: SongItem,
@@ -520,14 +518,12 @@ class AutomotivePlaybackRequestGate internal constructor(
 
     @Synchronized
     internal fun start(
-        isGuestPlaybackLocked: Boolean,
         reservedGeneration: Long? = null,
     ): Long {
         val requestGeneration = reservedGeneration ?: PlaybackSelections.reserve()
         if (requestGeneration <= generation) throw CancellationException()
         generation = requestGeneration
         pendingApplication = null
-        if (isGuestPlaybackLocked) throw CancellationException()
         return PlaybackSelections.select(requestGeneration)
     }
 
@@ -712,31 +708,6 @@ internal fun PersistPlayerState.restoredPlaybackState(
     val restoredQueue = queue.snapshot()
     return copy(currentPosition = currentPosition.takeIf { currentSurvives } ?: 0L) to restoredQueue
 }
-
-@UnstableApi
-internal fun isGuestRestrictedPlayerCommand(command: Int): Boolean =
-    when (command) {
-        Player.COMMAND_PLAY_PAUSE,
-        Player.COMMAND_STOP,
-        Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
-        Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
-        Player.COMMAND_SEEK_BACK,
-        Player.COMMAND_SEEK_FORWARD,
-        Player.COMMAND_SEEK_TO_MEDIA_ITEM,
-        Player.COMMAND_SEEK_TO_NEXT,
-        Player.COMMAND_SEEK_TO_PREVIOUS,
-        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-        Player.COMMAND_SET_SHUFFLE_MODE,
-        Player.COMMAND_SET_REPEAT_MODE,
-        Player.COMMAND_SET_SPEED_AND_PITCH,
-        Player.COMMAND_CHANGE_MEDIA_ITEMS,
-        Player.COMMAND_SET_MEDIA_ITEM,
-        Player.COMMAND_PREPARE,
-        -> true
-
-        else -> false
-    }
 
 internal fun automotivePlayerCommands(): Player.Commands =
     MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS

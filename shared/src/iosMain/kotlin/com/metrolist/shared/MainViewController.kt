@@ -60,15 +60,7 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.backup_filename_prefix
 import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.playlist_imports_title
-import com.metrolist.shared.listentogether.IosListenTogetherPlayback
-import com.metrolist.shared.listentogether.ListenTogetherLogLevel
-import com.metrolist.shared.listentogether.ListenTogetherLogger
-import com.metrolist.shared.listentogether.ListenTogetherManager
-import com.metrolist.shared.listentogether.ListenTogetherPresentationText
-import com.metrolist.shared.listentogether.ListenTogetherTrackResolver
-import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.canEdit
-import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.playback.IosMemoryPressure
 import com.metrolist.shared.playback.IosPlaybackController
 import com.metrolist.shared.playback.IosPlayerPlatformServices
@@ -91,7 +83,6 @@ import com.metrolist.shared.state.contentCountryCodes
 import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.storage.ResizableImageDiskCache
 import com.metrolist.shared.ui.crash.CrashLogsScreen
-import com.metrolist.shared.ui.listentogether.listenTogetherPresentationMessages
 import com.metrolist.shared.ui.mobile.IosLoginScreen
 import com.metrolist.shared.ui.mobile.MobileApp
 import com.metrolist.shared.ui.mobile.iosLyricsShareAction
@@ -131,7 +122,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -141,10 +131,6 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSCachesDirectory
-import platform.Foundation.NSDate
-import platform.Foundation.NSDateFormatter
-import platform.Foundation.NSDateFormatterMediumStyle
-import platform.Foundation.NSDateFormatterNoStyle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSLocale
 import platform.Foundation.NSLocaleCountryCode
@@ -159,15 +145,12 @@ import platform.Foundation.NSUUID
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.countryCode
 import platform.Foundation.currentLocale
-import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.localeIdentifier
 import platform.Foundation.preferredLanguages
 import platform.UIKit.UIApplicationDidReceiveMemoryWarningNotification
 import platform.UIKit.UIViewController
 import platform.darwin.NSObjectProtocol
 import kotlin.coroutines.resume
-import kotlin.time.Clock
-import kotlin.time.TimeSource
 
 private const val MAX_PLAYLIST_IMPORT_BYTES = 16L * 1024L * 1024L
 
@@ -242,69 +225,18 @@ private fun MetrolistIOSContent() {
         IosWidgets.bind(playbackController, player, database, appScope)
         onDispose { IosWidgets.unbind() }
     }
-    val listenTogetherClient = remember(appScope) { createHttpClient() }
-    val listenTogetherMessages by rememberUpdatedState(listenTogetherPresentationMessages())
-    val listenTogetherManager =
-        remember(playbackController, appScope, listenTogetherClient) {
-            val monotonicOrigin = TimeSource.Monotonic.markNow()
-            val timestampFormatter =
-                NSDateFormatter().apply {
-                    timeStyle = NSDateFormatterMediumStyle
-                    dateStyle = NSDateFormatterNoStyle
-                }
-            ListenTogetherManager(
-                callerScope = appScope,
-                httpClient = listenTogetherClient,
-                playback = IosListenTogetherPlayback(playbackController, player, appScope),
-                resolver =
-                    ListenTogetherTrackResolver { track ->
-                        try {
-                            GlobalYouTubeRepository.instance.getSongMetadata(track.id) ?: track.toSongItem()
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (_: Exception) {
-                            track.toSongItem()
-                        }
-                    },
-                monotonicClockMs = { monotonicOrigin.elapsedNow().inWholeMilliseconds },
-                wallClockMs = { Clock.System.now().toEpochMilliseconds() },
-                timestampFormatter = { timestampFormatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(it / 1000.0)) },
-                presentationText = ListenTogetherPresentationText { listenTogetherMessages.getValue(it) },
-                logger =
-                    ListenTogetherLogger { level, message ->
-                        when (level) {
-                            ListenTogetherLogLevel.DEBUG -> Logger.d("ListenTogether", message)
-                            ListenTogetherLogLevel.INFO -> Logger.i("ListenTogether", message)
-                            ListenTogetherLogLevel.WARNING -> Logger.w("ListenTogether", message)
-                            ListenTogetherLogLevel.ERROR -> Logger.e("ListenTogether", message)
-                        }
-                    },
-            ).also(playbackController::bindListenTogether)
-        }
     val deviceConnectManager =
-        remember(playbackController, listenTogetherManager) {
+        remember(playbackController) {
             DeviceConnectManager(
                 settings = Settings.shared,
                 identityProvider = AccountIdentity::snapshot,
                 localInfoProvider = { buildLocalDeviceInfo(DeviceConnectDeviceType.IOS) },
                 dispatcher = Dispatchers.Main,
             ).also { manager ->
-                manager.remote.transferBlocked = { listenTogetherManager.hasActiveOrPendingRoom }
                 playbackController.bindDeviceConnect(manager.remote)
             }
         }
     LaunchedEffect(deviceConnectManager) { deviceConnectManager.restoreIfEnabled(Unit) }
-    LaunchedEffect(deviceConnectManager, listenTogetherManager) {
-        combine(
-            listenTogetherManager.isInRoom,
-            listenTogetherManager.roomRequestPending,
-            listenTogetherManager.persistedRoomSession,
-        ) { active, pending, persisted ->
-            active || pending || persisted
-        }.collect { active ->
-            if (active) deviceConnectManager.remote.stopAndAwait(clearPeers = false)
-        }
-    }
     val backupManager = remember { IosBackupRestoreManager() }
     var backupStatus by remember { mutableStateOf<BackupRestoreStatus?>(null) }
     var backupFailure by remember { mutableStateOf<Throwable?>(null) }
@@ -318,8 +250,6 @@ private fun MetrolistIOSContent() {
                 try {
                     deviceConnectManager.release()
                 } finally {
-                    listenTogetherManager.close()
-                    listenTogetherClient.close()
                     downloadManager.close()
                     playbackController.releaseMusicVideoSurfacePlayer()
                     appJob.cancel()
@@ -356,9 +286,6 @@ private fun MetrolistIOSContent() {
 
         var shutdownFailure: Throwable? = null
         runCatching { deviceConnectManager.release() }.onFailure { shutdownFailure = it }
-        runCatching { listenTogetherManager.leaveRoomAndWait() }.onFailure { shutdownFailure = it }
-        listenTogetherManager.close()
-        listenTogetherClient.close()
         runCatching { downloadManager.pauseAll() }.onFailure { shutdownFailure = it }
         downloadManager.close()
         player.stop()
@@ -615,7 +542,6 @@ private fun MetrolistIOSContent() {
                     database = database,
                     initialSettingsPage = initialSettingsPage,
                     playbackController = playbackController,
-                    listenTogetherManager = listenTogetherManager,
                     deviceConnectManager = deviceConnectManager,
                     playerServices = playerServices,
                     lyricsShareAction = { iosLyricsShareAction(it, presenter) },

@@ -18,16 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -45,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -59,7 +55,6 @@ import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.details
 import com.metrolist.shared.generated.resources.display_gaps_between_sections
 import com.metrolist.shared.generated.resources.edit
-import com.metrolist.shared.generated.resources.edit_lyrics
 import com.metrolist.shared.generated.resources.edit_song_description
 import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.generated.resources.exit_fullscreen
@@ -78,7 +73,6 @@ import com.metrolist.shared.generated.resources.no_track_playing
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.romanize_track
-import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.select_to_cancel
 import com.metrolist.shared.generated.resources.show_interval_indicator
@@ -91,7 +85,6 @@ import com.metrolist.shared.generated.resources.stopping_after_current_song
 import com.metrolist.shared.generated.resources.stopping_at_end_of_playlist
 import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.view_song_info
-import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
@@ -119,7 +112,6 @@ import com.metrolist.shared.ui.menu.dislikeMenuAction
 import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
-import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.utils.ShareUrls
@@ -532,12 +524,6 @@ fun PlayerMenuPanel(
             rememberDeleteUploadAction(it, remember { GlobalContext.get().get<MusicDatabase>() }, onDismiss)
         }
     val artistAction = artistNavigationMenuAction(currentTrack?.artists.orEmpty(), ArtistState::fetchArtistData, onDismiss)
-    val listenTogetherManager = ListenTogetherState.listenTogetherManager
-    val isInListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
-    val listenTogetherRole by listenTogetherManager.role.collectAsState()
-    val isListenTogetherGuest =
-        PlayerState.isListenTogetherGuest() ||
-            (isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST)
     var showTempoPitch by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
     if (showEqualizer) {
@@ -559,7 +545,7 @@ fun PlayerMenuPanel(
                     pitch,
                     PlayerState::setPlaybackSpeed,
                     PlayerState::setPlaybackPitch,
-                    speedEnabled = !isInListenTogetherRoom,
+                    speedEnabled = true,
                     varispeed = varispeed,
                     onDone = { showTempoPitch = false },
                 )
@@ -587,7 +573,6 @@ fun PlayerMenuPanel(
         primaryActions =
             songPrimaryActions(
                 onDismiss = onDismiss,
-                isGuest = isListenTogetherGuest,
                 playbackEnabled = currentTrack?.isUnavailable == false,
                 onStartRadio = currentTrack?.let { track -> { playback.startRadio(track) } },
                 onAddToPlaylist =
@@ -647,7 +632,7 @@ fun PlayerMenuPanel(
                             onDismiss()
                         }
                     },
-                    (onShowSleepTimerDialog != null || sleepActive).takeIf { it && !isListenTogetherGuest }?.let {
+                    (onShowSleepTimerDialog != null || sleepActive).takeIf { it }?.let {
                         PlayerMenuAction(
                             MetrolistIcons.Outlined.Bedtime,
                             when {
@@ -681,11 +666,6 @@ fun PlayerMenuPanel(
                         }
                     },
                     currentTrack?.let { track -> songDownloadAction(track, onDismiss) },
-                ),
-                listOfNotNull(
-                    currentTrack?.takeIf { isListenTogetherGuest }?.let { track ->
-                        suggestToHostMenuAction(onDismiss) { ListenTogetherState.suggestTrack(track) }
-                    },
                 ),
                 listOfNotNull(
                     onToggleQueue?.let { toggle ->

@@ -32,7 +32,6 @@ fun SongSelectionControls(
     onPlay: (() -> Unit)? = null,
     onShuffle: (() -> Unit)? = null,
     downloadState: MediaDownloadState = MediaDownloadState.NOT_DOWNLOADED,
-    isGuest: Boolean = false,
     removeLabel: String? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -52,7 +51,6 @@ fun SongSelectionControls(
                 songSelectionMenuModel(
                     songs = selectedSongs,
                     onDismiss = dismiss,
-                    isGuest = isGuest,
                     downloadState = downloadState,
                     onPlay = onPlay,
                     onShuffle = onShuffle,

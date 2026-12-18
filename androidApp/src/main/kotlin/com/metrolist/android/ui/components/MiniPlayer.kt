@@ -109,7 +109,6 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
-import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.player.MusicVideoSurface
@@ -121,15 +120,12 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.loading
-import com.metrolist.shared.generated.resources.mute
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.subscribed_to_artist
 import com.metrolist.shared.generated.resources.unknown_artist
-import com.metrolist.shared.generated.resources.unmute
-import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
@@ -199,12 +195,6 @@ fun MiniPlayer(
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
     val isPlaying by playerConnection.isPlaying.collectAsState(initial = false)
     val volume by playerConnection.volume.collectAsState(initial = 1f)
-    val listenTogetherManager = LocalListenTogetherManager.current
-    val listenTogetherRole by listenTogetherManager?.role?.collectAsState()
-        ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
-    val isInListenTogetherRoom by listenTogetherManager?.isInRoom?.collectAsState()
-        ?: remember { mutableStateOf(false) }
-    val isListenTogetherGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     val isMuted = volume <= 0.01f
     val isPlaybackLoading by playerConnection.isPlaybackLoading.collectAsState(initial = false)
     val playbackResource by playerConnection.currentPlaybackResource.collectAsState(initial = null)
@@ -373,8 +363,8 @@ fun MiniPlayer(
                     },
                     onResetDragOffset = ::resetDragOffset,
                     swipeThreshold = swipeThreshold,
-                    canSkipNext = canSwipeNext && !isListenTogetherGuest,
-                    canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
+                    canSkipNext = canSwipeNext,
+                    canSkipPrevious = canSkipPrevious,
                     onSkipNext = { playerConnection.skipToNextTrack() },
                     onSkipPrevious = { playerConnection.skipToPreviousTrack() },
                 ),
@@ -399,11 +389,7 @@ fun MiniPlayer(
                 active = miniPlayerActive,
                 onTogglePlay = {
                     hapticManager.perform(HapticEvent.PRESS)
-                    if (isListenTogetherGuest) {
-                        playerConnection.setVolume(if (volume > 0.01f) 0f else 1f)
-                    } else {
-                        playerConnection.togglePlayPause()
-                    }
+                    playerConnection.togglePlayPause()
                 },
                 onSkipNext = {
                     hapticManager.perform(HapticEvent.PRESS)
@@ -419,8 +405,8 @@ fun MiniPlayer(
                     hapticManager.perform(HapticEvent.PRESS)
                     onExpand()
                 },
-                canSkipNext = canSkipNext && !isListenTogetherGuest,
-                canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
+                canSkipNext = canSkipNext,
+                canSkipPrevious = canSkipPrevious,
                 playbackEnabled = true,
                 swipeThresholdPx = swipeThreshold,
                 isVisible = true,
@@ -433,20 +419,8 @@ fun MiniPlayer(
                     hapticManager.perform(HapticEvent.PRESS)
                     onDpadExpand()
                 },
-                playbackActionLabel =
-                    if (isListenTogetherGuest) {
-                        stringResource(
-                            if (isMuted) Res.string.unmute else Res.string.mute,
-                        )
-                    } else {
-                        null
-                    },
-                playbackActionIcon =
-                    if (isListenTogetherGuest) {
-                        if (isMuted) MetrolistIcons.AutoMirrored.Filled.VolumeOff else MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                    } else {
-                        null
-                    },
+                playbackActionLabel = null,
+                playbackActionIcon = null,
                 swipeEnabled = false,
                 progress = { progress.value },
                 progressAvailable = !isLive && duration > 0L,
@@ -499,21 +473,16 @@ fun MiniPlayer(
                 onDpadExpand()
             },
             onTogglePlayPause = {
-                hapticManager.toggle(if (isListenTogetherGuest) isMuted else !isPlaying)
-                if (isListenTogetherGuest) {
-                    playerConnection.setVolume(if (volume > 0.01f) 0f else 1f)
-                } else {
-                    playerConnection.togglePlayPause()
-                }
+                hapticManager.toggle(!isPlaying)
+                playerConnection.togglePlayPause()
             },
-            canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
+            canSkipPrevious = canSkipPrevious,
             onSkipPrevious = { playerConnection.skipToPrevious() },
-            canSkipNext = canSkipNext && !isListenTogetherGuest,
+            canSkipNext = canSkipNext,
             onSkipNext = {
                 hapticManager.perform(HapticEvent.PRESS)
                 playerConnection.skipToNext()
             },
-            isListenTogetherGuest = isListenTogetherGuest,
             isMuted = isMuted,
             onLike = { songId ->
                 hapticManager.toggle(!SongLikeState.isLiked(songId))
@@ -635,7 +604,6 @@ internal fun MiniPlayerCard(
     onTogglePlayPause: () -> Unit,
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
-    isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     onLike: (songId: String) -> Unit,
     videoPlayer: androidx.media3.common.Player?,
@@ -855,7 +823,6 @@ internal fun MiniPlayerCard(
                 onTogglePlayPause = onTogglePlayPause,
                 canSkipNext = canSkipNext,
                 onSkipNext = onSkipNext,
-                isListenTogetherGuest = isListenTogetherGuest,
                 isMuted = isMuted,
                 onLike = onLike,
                 onAddToPlaylist = { addToPlaylist(listOf(currentSong)) },
@@ -938,7 +905,6 @@ private fun MiniPlayerContent(
     onTogglePlayPause: () -> Unit,
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
-    isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     onLike: (songId: String) -> Unit,
     onAddToPlaylist: () -> Unit,
@@ -953,7 +919,6 @@ private fun MiniPlayerContent(
             song = currentSong,
             isPlaying = isPlaying,
             isLoading = isPlaybackLoading,
-            isGuest = isListenTogetherGuest,
             isMuted = isMuted,
             active = active,
             onTogglePlayPause = onTogglePlayPause,
@@ -1012,7 +977,6 @@ private fun MiniPlayerContent(
             secondaryContentColor = secondaryContentColor,
             buttonBorderColor = buttonBorderColor,
             onTogglePlayPause = onTogglePlayPause,
-            isListenTogetherGuest = isListenTogetherGuest,
             isMuted = isMuted,
             onLike = onLike,
             onAddToPlaylist = onAddToPlaylist,
@@ -1039,7 +1003,6 @@ private fun MiniPlayerContent(
             onTogglePlayPause = onTogglePlayPause,
             canSkipNext = canSkipNext,
             onSkipNext = onSkipNext,
-            isListenTogetherGuest = isListenTogetherGuest,
             isMuted = isMuted,
             videoPlayer = videoPlayer,
             showVideo = showVideo,
@@ -1065,7 +1028,6 @@ private fun ModernMiniPlayerContent(
     secondaryContentColor: Color,
     buttonBorderColor: Color,
     onTogglePlayPause: () -> Unit,
-    isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     onLike: (songId: String) -> Unit,
     onAddToPlaylist: () -> Unit,
@@ -1095,7 +1057,6 @@ private fun ModernMiniPlayerContent(
             artworkCrossfadeProgress = artworkCrossfadeProgress,
             videoPlayer = videoPlayer,
             showVideo = showVideo,
-            isListenTogetherGuest = isListenTogetherGuest,
             isMuted = isMuted,
             primaryColor = primaryColor,
             outlineColor = buttonBorderColor,
@@ -1171,7 +1132,6 @@ private fun VintageMiniPlayerContent(
     onTogglePlayPause: () -> Unit,
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
-    isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
@@ -1258,16 +1218,12 @@ private fun VintageMiniPlayerContent(
                 Icon(
                     imageVector =
                         when {
-                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
                             isPlaying -> MetrolistIcons.Rounded.Pause
                             else -> MetrolistIcons.Rounded.PlayArrow
                         },
                     contentDescription =
                         stringResource(
                             when {
-                                isListenTogetherGuest && isMuted -> Res.string.unmute
-                                isListenTogetherGuest -> Res.string.mute
                                 isPlaying -> Res.string.pause
                                 else -> Res.string.play
                             },
@@ -1303,7 +1259,6 @@ private fun VintageMiniPlayerContent(
 @Composable
 private fun PlayButtonWithProgress(
     isPlaying: Boolean,
-    isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     isLoading: Boolean,
     progress: () -> Float,
@@ -1320,8 +1275,6 @@ private fun PlayButtonWithProgress(
     val actionLabel =
         stringResource(
             when {
-                isListenTogetherGuest && isMuted -> Res.string.unmute
-                isListenTogetherGuest -> Res.string.mute
                 isPlaying -> Res.string.pause
                 else -> Res.string.play
             },
@@ -1396,7 +1349,7 @@ private fun PlayButtonWithProgress(
                     modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f), CircleShape),
                 )
                 ContainedLoadingIndicator(Modifier.size(32.dp))
-            } else if (isListenTogetherGuest || !isPlaying) {
+            } else if (!isPlaying) {
                 Box(
                     modifier =
                         Modifier
@@ -1404,16 +1357,7 @@ private fun PlayButtonWithProgress(
                             .background(Color.Black.copy(alpha = 0.4f), CircleShape),
                 )
                 Icon(
-                    imageVector =
-                        if (isListenTogetherGuest) {
-                            if (isMuted) {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                            } else {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            }
-                        } else {
-                            MetrolistIcons.Outlined.PlayArrow
-                        },
+                    imageVector = MetrolistIcons.Outlined.PlayArrow,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(20.dp),

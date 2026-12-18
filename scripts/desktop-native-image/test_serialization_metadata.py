@@ -99,7 +99,7 @@ class SerializationMetadataTest(unittest.TestCase):
             self.assertEqual(json.loads((output / 'reachability-metadata.json').read_text()), result)
 
     def test_protobuf_lite_messages_register_fields_and_allocation(self):
-        message = 'com/metrolist/music/listentogether/proto/Listentogether$Envelope'
+        message = 'com/metrolist/music/example/proto/Example$Envelope'
         builder = message + '$Builder'
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

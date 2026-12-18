@@ -146,8 +146,6 @@ import com.metrolist.shared.constants.LikedSongsOrderAccountKey
 import com.metrolist.shared.constants.LikedSongsOrderCustomizedKey
 import com.metrolist.shared.constants.LikedSongsRecencyJsonKey
 import com.metrolist.shared.constants.ListenBrainzApiUrlKey
-import com.metrolist.shared.constants.ListenTogetherEnabledKey
-import com.metrolist.shared.constants.ListenTogetherServerMetadataKey
 import com.metrolist.shared.constants.LoudnessLevelKey
 import com.metrolist.shared.constants.LyricsActiveByRealTimingKey
 import com.metrolist.shared.constants.LyricsAlwaysShowBackgroundLinesKey
@@ -780,16 +778,6 @@ class Settings(
     var pendingScrobblesJson by preference("[]")
     var corruptPendingScrobblesJson by preference("")
     var systemInDarkTheme by preference(false)
-    var listenTogetherEnabled by preference(ListenTogetherEnabledKey, true)
-    var listenTogetherDesktopSession by preference("")
-    var listenTogetherUsername by preference("")
-    var listenTogetherServerUrl by preference(DEFAULT_LISTEN_TOGETHER_SERVER_URL)
-    var listenTogetherCustomServers by preference("")
-    var listenTogetherServerMetadata by preference(ListenTogetherServerMetadataKey, "{}")
-    var listenTogetherAutoApproveJoinRequests by preference(false)
-    var listenTogetherAutoApproveSongSuggestions by preference(false)
-    var listenTogetherSyncHostVolume by preference(true)
-    var listenTogetherBlockedUsers by preference("")
 
     var deviceConnectEnabled by preference(false)
     var deviceConnectDeviceId by preference("")
@@ -1073,7 +1061,6 @@ class Settings(
             NavItem(NavigationId.LIBRARY),
             NavItem(NavigationId.HISTORY),
             NavItem(NavigationId.STATISTICS),
-            NavItem(NavigationId.LISTEN_TOGETHER),
         ).joinToString(",") { "${it.id}:${it.visible}" },
     )
     var desktopQueuePaneWidth by preference(DesktopQueuePaneWidthKey, 360f)
@@ -1556,7 +1543,6 @@ class Settings(
                 )
         private val backupExcludedKeys = nonPortableKeys - backupCredentialKeys
         private const val PORTABLE_SETTINGS_VERSION = 1
-        const val DEFAULT_LISTEN_TOGETHER_SERVER_URL = "wss://metroserverx.meowery.eu/ws"
         const val DEFAULT_FARADAY_PLAYER_CONFIG_URL =
             "https://raw.githubusercontent.com/MetrolistGroup/faraday/master/registry/player_configs.json"
 

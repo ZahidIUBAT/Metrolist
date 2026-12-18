@@ -180,7 +180,6 @@ fun songMediaMenuModel(
     onDismiss: () -> Unit,
     isLiked: Boolean = false,
     isDisliked: Boolean = false,
-    isGuest: Boolean = false,
     isPinned: Boolean = false,
     downloadState: MediaDownloadState = MediaDownloadState.NOT_DOWNLOADED,
     downloadProgress: Int = 0,
@@ -191,7 +190,6 @@ fun songMediaMenuModel(
     onAddToPlaylist: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
     onAltShare: (() -> Unit)? = null,
-    onSuggestToHost: (() -> Unit)? = null,
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
@@ -210,7 +208,7 @@ fun songMediaMenuModel(
     isPlayerMenu: Boolean = false,
     entryActions: List<PlayerMenuAction> = emptyList(),
     deleteUploadAction: PlayerMenuAction? = null,
-    showLibraryAction: Boolean = !isGuest,
+    showLibraryAction: Boolean = true,
 ): MediaMenuModel {
     val unlikeLabel = stringResource(Res.string.unlike)
     val libraryAction =
@@ -264,7 +262,6 @@ fun songMediaMenuModel(
         songPrimaryActions(
             playbackEnabled = !song.isUnavailable,
             onDismiss = onDismiss,
-            isGuest = isGuest,
             onStartRadio = onStartRadio,
             onAddToPlaylist = onAddToPlaylist,
             onShare = onShare,
@@ -283,15 +280,8 @@ fun songMediaMenuModel(
         songMenuActionGroups(
             isPlayerMenu = isPlayerMenu,
             queue =
-                if (isGuest) {
-                    listOfNotNull(
-                        onSuggestToHost?.let {
-                            suggestToHostMenuAction(onDismiss, it)
-                        },
-                    )
-                } else {
-                    queueActions(onDismiss, onPlayNext, onAddToQueue)
-                }.map { it.copy(enabled = it.enabled && !song.isUnavailable) },
+                queueActions(onDismiss, onPlayNext, onAddToQueue)
+                    .map { it.copy(enabled = it.enabled && !song.isUnavailable) },
             removal =
                 entryActions +
                     listOfNotNull(

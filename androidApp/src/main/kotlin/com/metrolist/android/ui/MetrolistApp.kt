@@ -54,7 +54,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -140,7 +139,6 @@ import androidx.compose.ui.zIndex
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -161,7 +159,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.metrolist.android.App
 import com.metrolist.android.BuildConfig
-import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalPlayerExpanded
 import com.metrolist.android.LocalPlayerExpandedOrExpanding
@@ -170,10 +167,8 @@ import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.MainActivity
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.playback.AndroidPlaybackController
-import com.metrolist.android.playback.ListenTogetherPlaybackRequest
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
@@ -212,11 +207,6 @@ import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
 import com.metrolist.android.ui.screens.settings.BackupRestoreScreen
 import com.metrolist.android.ui.screens.settings.DevtoolsSettingsScreen
-import com.metrolist.android.ui.screens.settings.ListenTogetherBlockedUsersScreen
-import com.metrolist.android.ui.screens.settings.ListenTogetherLogsScreen
-import com.metrolist.android.ui.screens.settings.ListenTogetherScreen
-import com.metrolist.android.ui.screens.settings.ListenTogetherServerScreen
-import com.metrolist.android.ui.screens.settings.ListenTogetherSettingsScreen
 import com.metrolist.android.ui.screens.settings.PlaybackBenchmarkSettingsScreen
 import com.metrolist.android.ui.screens.settings.PlaylistImportScreen
 import com.metrolist.android.ui.screens.settings.ReleaseNotesSheet
@@ -250,7 +240,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.back
-import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.continue_playback_message
 import com.metrolist.shared.generated.resources.continue_playback_title
 import com.metrolist.shared.generated.resources.devtools_title
@@ -260,11 +249,6 @@ import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
-import com.metrolist.shared.generated.resources.listen_together
-import com.metrolist.shared.generated.resources.listen_together_guest_choice_message
-import com.metrolist.shared.generated.resources.listen_together_guest_choice_title
-import com.metrolist.shared.generated.resources.listen_together_guest_queue
-import com.metrolist.shared.generated.resources.listen_together_guest_solo
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.menu_stop
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
@@ -282,7 +266,6 @@ import com.metrolist.shared.generated.resources.updates_pending_parenthetical
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
-import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SearchFilter
@@ -321,7 +304,6 @@ import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
 import com.metrolist.shared.ui.menu.LocalContextMenuAnchor
@@ -362,7 +344,6 @@ import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.utils.BlockScreenshots
-import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import com.metrolist.shared.utils.parseYouTubePodcastId
 import com.metrolist.shared.utils.parseYouTubeStartPositionMs
 import com.metrolist.shared.utils.parseYouTubeUrl
@@ -541,7 +522,6 @@ fun MetrolistApp(
             )
         }
         var pendingSearchQuery by remember { mutableStateOf<String?>(null) }
-        var pendingRoomCode by rememberSaveable { mutableStateOf<String?>(null) }
         var pendingCancelAllDownloads by rememberSaveable { mutableStateOf(false) }
         var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
@@ -679,26 +659,9 @@ fun MetrolistApp(
 
         val playerConnection = playbackViewModel.playerConnection
         val playbackController = remember(playerConnection) { AndroidPlaybackController(playerConnection, coroutineScope) }
-        var listenTogetherManager by remember(playerConnection) {
-            mutableStateOf(AndroidListenTogetherManager.currentManager)
-        }
-        LaunchedEffect(playerConnection, currentRoute) {
-            if (listenTogetherManager != null || Settings.shared.listenTogetherDesktopSession.isNotBlank() ||
-                currentRoute in
-                setOf(
-                    Screen.ListenTogether,
-                    Screen.ListenTogetherSettings,
-                    Screen.ListenTogetherServer,
-                    Screen.ListenTogetherBlockedUsers,
-                    Screen.ListenTogetherLogs,
-                )
-            ) {
-                listenTogetherManager = AndroidListenTogetherManager.initialize(context, playerConnection)
-            }
-        }
         val playerPlatform =
-            remember(context, playerConnection, listenTogetherManager) {
-                AndroidPlayerPlatform(context.findActivity(), playerConnection, listenTogetherManager)
+            remember(context, playerConnection) {
+                AndroidPlayerPlatform(context.findActivity(), playerConnection)
             }
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
@@ -715,9 +678,6 @@ fun MetrolistApp(
         UnavailableSongSnackbar(snackbarHostState)
         YouTubeSyncSnackbar(snackbarHostState)
         LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
-        listenTogetherManager?.let { manager ->
-            ListenTogetherGlobalEvents(manager) { snackbarHostState.showSnackbar(it) }
-        }
         PlaylistSaveFeedback(snackbarHostState)
         val addToPlaylist = rememberSongsPlaylistAdder(database)
         val downloadRequests by downloadManager.requests.collectAsState()
@@ -941,7 +901,6 @@ fun MetrolistApp(
             LocalPlayerConnection provides playerConnection,
             LocalPlayerSession provides playerConnection,
             LocalPlayerPlatform provides playerPlatform,
-            LocalListenTogetherManager provides listenTogetherManager,
             LocalIsTv provides isAndroidTv,
             LocalUseDesktopUi provides useDesktopUi,
             LocalContextMenuAnchor provides menuAnchor,
@@ -1050,7 +1009,6 @@ fun MetrolistApp(
                         }
                     }
                 }
-                ListenTogetherPlaybackRequestHandler(playerConnection)
                 BoxWithConstraints(
                     Modifier
                         .weight(1f)
@@ -1077,7 +1035,7 @@ fun MetrolistApp(
                     ContentUndoHintsSnackbar(snackbarHostState) { page ->
                         coroutineScope.launch {
                             if (hasMedia) playerBottomSheetState.collapseSoft()
-                            navigator.navigate(page.settingsPage?.let { Screen.SettingsPage(it) } ?: Screen.ListenTogetherBlockedUsers)
+                            page.settingsPage?.let { navigator.navigate(Screen.SettingsPage(it)) }
                         }
                     }
                     val calculateFloatingActionsBottomInset by rememberUpdatedState {
@@ -1114,11 +1072,6 @@ fun MetrolistApp(
                     LifecycleStartEffect(libraryViewModel, libraryActive) {
                         libraryViewModel.shared.setActive(libraryActive)
                         onStopOrDispose { libraryViewModel.shared.setActive(false) }
-                    }
-                    val listenTogetherVisible = currentRoute == Screen.ListenTogether && !isPlayerExpandedOrExpanding
-                    LifecycleResumeEffect(listenTogetherVisible) {
-                        AndroidListenTogetherManager.setScreenVisible(listenTogetherVisible)
-                        onPauseOrDispose { AndroidListenTogetherManager.setScreenVisible(false) }
                     }
 
                     val isPlayerExpanded = playerBottomSheetState.isExpanded
@@ -1166,12 +1119,6 @@ fun MetrolistApp(
                             return@LaunchedEffect
                         }
                         val destination = intent.toIncomingDestination()
-                        if (!Settings.shared.listenTogetherEnabled &&
-                            (destination is IncomingDestination.ListenTogether || destination == IncomingDestination.ListenTogetherRoom)
-                        ) {
-                            onIncomingIntentConsumed(intent)
-                            return@LaunchedEffect
-                        }
                         if (destination != null && destination !is IncomingDestination.Search) {
                             pendingSearchQuery = null
                         }
@@ -1199,11 +1146,6 @@ fun MetrolistApp(
                             IncomingDestination.CancelAllDownloads -> {
                                 pendingCancelAllDownloads = true
                                 navigator.navigate(Screen.Downloads)
-                            }
-
-                            IncomingDestination.ListenTogetherRoom -> {
-                                pendingRoomCode = null
-                                navigator.navigate(Screen.ListenTogether)
                             }
 
                             is IncomingDestination.Updates -> {
@@ -1278,13 +1220,6 @@ fun MetrolistApp(
 
                             is IncomingDestination.Browse -> {
                                 navigator.navigate(Screen.Browse(destination.id, destination.params, destination.title))
-                            }
-
-                            is IncomingDestination.ListenTogether -> {
-                                pendingRoomCode = destination.roomCode
-                                pendingOpenPlayer = false
-                                if (hasMedia) playerBottomSheetState.collapseSoft()
-                                navigator.navigate(Screen.ListenTogether)
                             }
 
                             is IncomingDestination.PlaylistImport -> {
@@ -1552,24 +1487,6 @@ fun MetrolistApp(
                                                             )
                                                         }
                                                     }
-                                                    if (Settings.shared.listenTogetherEnabled && Screen.ListenTogether !in railScreens) {
-                                                        TopBarIconButton(
-                                                            floating = useFloatingTopBar,
-                                                            onClick = { navigator.navigate(Screen.ListenTogether) },
-                                                            modifier =
-                                                                Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
-                                                                    bringIntoView = false,
-                                                                ),
-                                                        ) {
-                                                            Icon(
-                                                                MetrolistIcons.Outlined.Group,
-                                                                contentDescription = stringResource(Res.string.listen_together),
-                                                                modifier = Modifier.size(24.dp),
-                                                            )
-                                                        }
-                                                    }
                                                     if (!hasDesktopCaption) {
                                                         appAccountButton(if (useFloatingTopBar) Modifier.floatingBarCircle() else Modifier)
                                                     }
@@ -1673,7 +1590,6 @@ fun MetrolistApp(
                                                                 coroutineScope,
                                                                 { pendingSearchQuery },
                                                                 { pendingSearchQuery = null },
-                                                                { pendingRoomCode },
                                                                 { pendingCancelAllDownloads },
                                                                 { pendingCancelAllDownloads = false },
                                                                 floatingActionsBottomInset,
@@ -1941,10 +1857,6 @@ fun MetrolistApp(
                                     playerBottomSheetState.collapseSoft()
                                     navigator.navigate(Screen.Artist(artistId))
                                 },
-                                onNavigateToListenTogether = {
-                                    playerBottomSheetState.collapseSoft()
-                                    navigator.navigate(Screen.ListenTogether)
-                                },
                             )
                         }
                     }
@@ -2021,71 +1933,6 @@ fun MetrolistApp(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnection) {
-    var request by remember { mutableStateOf<ListenTogetherPlaybackRequest?>(null) }
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(playerConnection) {
-        playerConnection.listenTogetherPlaybackRequests.collect { request = it }
-    }
-
-    PopupContent(request) { pending ->
-        AlertDialog(
-            onDismissRequest = { request = null },
-            icon = {
-                Icon(
-                    imageVector = MetrolistIcons.Filled.Groups,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            title = { Text(stringResource(Res.string.listen_together_guest_choice_title)) },
-            text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        AndroidListenTogetherManager.suggestTrack(pending.song)
-                        request = null
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(Res.string.listen_together_guest_queue))
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { request = null }, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.cancel))
-                    }
-                    TextButton(
-                        onClick = {
-                            request = null
-                            scope.launch {
-                                if (AndroidListenTogetherManager.leaveRoomAndWait()) {
-                                    if (pending.queue.isNotEmpty()) {
-                                        playerConnection.playQueue(
-                                            pending.queue,
-                                            pending.startIndex,
-                                            pending.queueTitle,
-                                            shuffleModeEnabled = pending.shuffleModeEnabled,
-                                        )
-                                    } else {
-                                        playerConnection.playSong(pending.song, "")
-                                    }
-                                }
-                            }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.listen_together_guest_solo))
-                    }
-                }
-            },
-        )
     }
 }
 
@@ -2239,8 +2086,6 @@ sealed class IncomingDestination {
         val resultMessage: String?,
     ) : IncomingDestination()
 
-    object ListenTogetherRoom : IncomingDestination()
-
     data class Updates(
         val installError: String? = null,
         val attemptToken: String? = null,
@@ -2285,10 +2130,6 @@ sealed class IncomingDestination {
         val id: String,
         val params: String?,
         val title: String?,
-    ) : IncomingDestination()
-
-    data class ListenTogether(
-        val roomCode: String,
     ) : IncomingDestination()
 
     data class PlayVideo(
@@ -2348,10 +2189,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
             IncomingDestination.CancelAllDownloads
         }
 
-        MainActivity.ACTION_LISTEN_TOGETHER -> {
-            IncomingDestination.ListenTogetherRoom
-        }
-
         MainActivity.ACTION_UPDATES -> {
             IncomingDestination.Updates(
                 installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
@@ -2383,8 +2220,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
 private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
     parseYouTubePodcastId(rawUri)?.let { return IncomingDestination.Podcast(it) }
-    parseListenTogetherInvitation(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
-    extractListenTogetherRoomCode(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
     when (val parsed = parseYouTubeUrl(rawUri)) {
         is YouTubeUrlParser.ParsedUrl.Video -> {
             return IncomingDestination.PlayVideo(parsed.id, null, parseYouTubeStartPositionMs(rawUri))
@@ -2482,7 +2317,6 @@ fun getEntryProvider(
     // Getters: nav3 keeps a retained entry's content across provider changes, so entries must read the current value.
     pendingSearchQuery: () -> String?,
     onSearchQueryConsumed: () -> Unit,
-    pendingRoomCode: () -> String?,
     pendingCancelAllDownloads: () -> Boolean,
     onCancelAllDownloadsPromptShown: () -> Unit,
     floatingActionsBottomInset: State<Dp>,
@@ -2733,35 +2567,6 @@ fun getEntryProvider(
 
         entry<Screen.UpdateDetails>(metadata = navTabMetadata) {
             UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.ListenTogether>(metadata = navTabMetadata) {
-            ListenTogetherScreen(
-                initialRoomCode = pendingRoomCode(),
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToSettings = { navigator.navigate(Screen.ListenTogetherSettings) },
-            )
-        }
-
-        entry<Screen.ListenTogetherSettings>(metadata = navTabMetadata) {
-            ListenTogetherSettingsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToServer = { navigator.navigate(Screen.ListenTogetherServer) },
-                onNavigateToBlockedUsers = { navigator.navigate(Screen.ListenTogetherBlockedUsers) },
-                onNavigateToLogs = { navigator.navigate(Screen.ListenTogetherLogs) },
-            )
-        }
-
-        entry<Screen.ListenTogetherServer>(metadata = navTabMetadata) {
-            ListenTogetherServerScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.ListenTogetherBlockedUsers>(metadata = navTabMetadata) {
-            ListenTogetherBlockedUsersScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.ListenTogetherLogs>(metadata = navTabMetadata) {
-            ListenTogetherLogsScreen(onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.BackupRestore>(metadata = navTabMetadata) {

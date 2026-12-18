@@ -9,7 +9,7 @@ Run the commands for each platform your change affects. Changes to common code n
 ./gradlew :androidApp:assembleStandardDebug :androidApp:lintStandardDebug :androidApp:testStandardDebugUnitTest :shared:testAndroidHostTest :androidApp:ktlintCheck
 
 # Desktop and shared
-./gradlew :desktopApp:build :shared:desktopTest :shared:ktlintCheck :listenTogetherProto:ktlintCheck
+./gradlew :desktopApp:build :shared:desktopTest :shared:ktlintCheck
 
 # Shared iOS tests, on macOS with Xcode
 ./gradlew :shared:iosSimulatorArm64Test

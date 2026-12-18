@@ -100,21 +100,15 @@ internal fun automotivePlaybackErrorCode(error: Throwable?): Int {
 
 internal suspend fun addAutomotiveSongToQueue(
     mediaId: String?,
-    isPlaybackLocked: () -> Boolean,
     resolve: suspend (MediaItem) -> List<MediaItem>,
     append: (List<MediaItem>) -> Unit,
 ): SessionResult {
-    if (isPlaybackLocked()) return SessionResult(SessionError.ERROR_PERMISSION_DENIED)
     if (mediaId == null || AutomotiveMediaIds.songId(mediaId).isNullOrBlank()) {
         return SessionResult(SessionError.ERROR_BAD_VALUE)
     }
     return try {
         val items = resolve(MediaItem.Builder().setMediaId(mediaId).build())
         when {
-            isPlaybackLocked() -> {
-                SessionResult(SessionError.ERROR_PERMISSION_DENIED)
-            }
-
             items.isEmpty() -> {
                 SessionResult(SessionError.ERROR_BAD_VALUE)
             }
