@@ -152,7 +152,7 @@ class AndroidPlayerPlatform(
             activity?.requestedOrientation =
                 if (lockLandscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
-        DisposableEffect {
+        DisposableEffect(Unit) {
             onDispose {
                 activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             }
