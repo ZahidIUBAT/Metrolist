@@ -168,7 +168,7 @@ internal class MobilePlayerPlatform(
                             pitch = playbackState.playbackPitch,
                             onSpeedChange = controller::setPlaybackSpeed,
                             onPitchChange = if (playbackState.isPitchProcessingAvailable) controller::setPlaybackPitch else null,
-                            speedEnabled = !inRoom,
+                            speedEnabled = true,
                             varispeed = Settings.shared.varispeed,
                             onDone = {
                                 showTempoPitch = false
