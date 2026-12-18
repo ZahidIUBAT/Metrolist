@@ -283,8 +283,9 @@ class App :
         get<CoroutineScope>().launch { refreshInstalledWidgetsTheme() }
     }
 
-    private fun initializeApp(appStart: Long) {
-        checkAndroidDatabaseVersion(this)
+    private suspend fun initializeApp(appStart: Long) {
+        // Disk I/O off the main thread so the splash can render while startup continues.
+        withContext(Dispatchers.IO) { checkAndroidDatabaseVersion(this@App) }
         LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         playbackNetworkMonitor.start()
@@ -303,9 +304,11 @@ class App :
         }
 
         val koinStart = SystemClock.elapsedRealtime()
-        startKoin {
-            androidContext(this@App)
-            modules(coreModule, sharedModule, appModule)
+        withContext(Dispatchers.IO) {
+            startKoin {
+                androidContext(this@App)
+                modules(coreModule, sharedModule, appModule)
+            }
         }
         Timber.tag(TAG).d("Koin init complete elapsed=%dms", SystemClock.elapsedRealtime() - koinStart)
 
@@ -317,21 +320,23 @@ class App :
             BlockedContent.refreshAiSlopBlocklist()
         }
 
-        AppUpdateManager.ensureNotificationChannel(this)
-        val nm = NotificationManagerCompat.from(this)
-        nm.createNotificationChannel(
-            NotificationChannelCompat
-                .Builder(SongDownloadManager.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
-                .setName(getString(R.string.downloads))
-                .build(),
-        )
-        nm.createNotificationChannel(
-            NotificationChannelCompat
-                .Builder(SongDownloadManager.COMPLETION_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                .setName(getString(R.string.completed_downloads))
-                .build(),
-        )
-        AndroidPlaylistImportNotifier.ensureChannel(this)
+        withContext(Dispatchers.IO) {
+            AppUpdateManager.ensureNotificationChannel(this@App)
+            val nm = NotificationManagerCompat.from(this@App)
+            nm.createNotificationChannel(
+                NotificationChannelCompat
+                    .Builder(SongDownloadManager.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
+                    .setName(getString(R.string.downloads))
+                    .build(),
+            )
+            nm.createNotificationChannel(
+                NotificationChannelCompat
+                    .Builder(SongDownloadManager.COMPLETION_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                    .setName(getString(R.string.completed_downloads))
+                    .build(),
+            )
+            AndroidPlaylistImportNotifier.ensureChannel(this@App)
+        }
 
         Timber.tag(TAG).d("App onCreate complete elapsed=%dms", SystemClock.elapsedRealtime() - appStart)
     }
