@@ -170,9 +170,7 @@ fun MetrolistTheme(
             shapes = MetrolistShapes,
             motionScheme = motionScheme,
         ) {
-            MetrolistHapticsProvider {
-                content
-            }
+            MetrolistHapticsProvider(content = content)
         }
     }
 }

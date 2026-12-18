@@ -452,7 +452,7 @@ fun LoginScreen(
             AndroidView(
                 modifier =
                     Modifier
-                        .fillMaxSize()
+                        .fillMaxSize(),
                 factory = { webViewContext ->
                     WebView(webViewContext).apply {
                         webViewRef = this
