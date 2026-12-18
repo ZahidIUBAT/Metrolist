@@ -63,7 +63,6 @@ import com.metrolist.shared.generated.resources.share_lyrics
 import com.metrolist.shared.generated.resources.share_song_to_story
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
@@ -144,21 +143,18 @@ class AndroidPlayerPlatform(
         lockLandscape: Boolean,
         lightStatusBars: Boolean?,
     ) {
-        val isTv = LocalIsTv.current
         val hostView = LocalView.current
         LifecycleResumeEffect(hostView, lightStatusBars) {
             SystemBarAppearance.playerLightStatusBars = lightStatusBars
             onPauseOrDispose { SystemBarAppearance.playerLightStatusBars = null }
         }
-        LaunchedEffect(lockLandscape, isTv) {
-            if (!isTv) {
-                activity?.requestedOrientation =
-                    if (lockLandscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            }
+        LaunchedEffect(lockLandscape) {
+            activity?.requestedOrientation =
+                if (lockLandscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
-        DisposableEffect(isTv) {
+        DisposableEffect(Unit) {
             onDispose {
-                if (!isTv) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             }
         }
         DisposableEffect(hostView, hideSystemBars) {

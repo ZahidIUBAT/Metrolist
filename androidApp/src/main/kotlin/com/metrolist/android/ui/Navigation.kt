@@ -32,19 +32,16 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.menu_history
-import com.metrolist.shared.generated.resources.mysterious_fourth_tab
 import com.metrolist.shared.generated.resources.recognize_nearby_music
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -70,7 +67,6 @@ val Screen.labelRes: StringResource?
             Screen.Home -> Res.string.home
             Screen.Library -> Res.string.filter_library
             Screen.Search -> Res.string.search
-            Screen.EasterEgg -> Res.string.mysterious_fourth_tab
             Screen.Settings -> Res.string.settings
             Screen.History -> Res.string.menu_history
             else -> null
@@ -93,7 +89,6 @@ val Screen.iconFilled: ImageVector?
             Screen.Home -> MetrolistIcons.Filled.Home
             Screen.Library -> MetrolistIcons.Filled.LibraryMusic
             Screen.Search -> MetrolistIcons.Filled.Search
-            Screen.EasterEgg -> MetrolistIcons.Filled.QuestionMark
             Screen.Settings -> MetrolistIcons.Filled.Settings
             Screen.History -> MetrolistIcons.Filled.History
             else -> null
@@ -118,8 +113,7 @@ fun MetrolistNavigationScaffold(
     content: @Composable () -> Unit,
 ) {
     val useDesktopUi = LocalUseDesktopUi.current
-    val isTv = LocalIsTv.current
-    val useFloatingNavigation = floatingNavigation && !useDesktopUi && !isTv
+    val useFloatingNavigation = floatingNavigation && !useDesktopUi
     val screens =
         if (useDesktopUi) {
             (visibleSidebarScreens(Settings.shared.sidebarNavItems) + Screen.Search + Screen.Settings).distinct()
@@ -219,14 +213,7 @@ fun MetrolistNavigationScaffold(
                     scale = 1.04f,
                     bringIntoView = false,
                 ).then(
-                    if (usesNavigationRail && isTv) {
-                        Modifier.focusRequester(itemFocusRequesters[index]).focusProperties {
-                            up = itemFocusRequesters.getOrNull(index - 1) ?: FocusRequester.Cancel
-                            down = itemFocusRequesters.getOrNull(index + 1) ?: bottomExitFocusRequester
-                            left = if (layoutDirection == LayoutDirection.Ltr) FocusRequester.Cancel else contentFocusRequester
-                            right = if (layoutDirection == LayoutDirection.Ltr) contentFocusRequester else FocusRequester.Cancel
-                        }
-                    } else if (usesNavigationRail && index == screens.lastIndex) {
+                    if (usesNavigationRail && index == screens.lastIndex) {
                         Modifier.focusProperties { down = bottomExitFocusRequester }
                     } else {
                         Modifier
@@ -248,7 +235,7 @@ private fun floatingNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
-        if (isEmpty()) add(Screen.EasterEgg)
+        if (isEmpty()) add(Screen.Home)
     }
 
 private fun visibleNavigationItems(): List<Screen> =
@@ -256,7 +243,7 @@ private fun visibleNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
-        if (isEmpty()) add(Screen.EasterEgg)
+        if (isEmpty()) add(Screen.Home)
     }
 
 private fun Modifier.navigationLongPress(

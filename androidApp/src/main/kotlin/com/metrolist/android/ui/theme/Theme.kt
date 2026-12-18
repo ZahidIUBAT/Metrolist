@@ -35,10 +35,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.metrolist.android.extensions.findActivity
-import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.LocalIsTv
-import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
@@ -74,7 +71,6 @@ fun MetrolistTheme(
             }
         }
     }
-    val isTv = remember(context) { context.isAndroidTv() }
     val paletteStyle = Settings.shared.themePaletteStyle
 
     val useSystemDynamicColor = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -174,11 +170,7 @@ fun MetrolistTheme(
             shapes = MetrolistShapes,
             motionScheme = motionScheme,
         ) {
-            CompositionLocalProvider(LocalIsTv provides isTv) {
-                MetrolistHapticsProvider {
-                    FocusOutlineProvider(enabled = isTv, content = content)
-                }
-            }
+            MetrolistHapticsProvider(content = content)
         }
     }
 }

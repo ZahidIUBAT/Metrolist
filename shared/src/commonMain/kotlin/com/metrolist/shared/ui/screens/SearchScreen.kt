@@ -53,18 +53,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
@@ -79,7 +72,6 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -240,14 +232,12 @@ fun SearchBar(
     onHistoryItemClick: (String) -> Unit = {},
     onRemoveHistoryItem: (String) -> Unit = {},
 ) {
-    val isTv = LocalIsTv.current
     val textFieldState = rememberTextFieldState(initialText = query)
     val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
     val currentQuery by rememberUpdatedState(query)
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     var isFocused by remember { mutableStateOf(false) }
-    var tvKeyboardRequested by remember { mutableStateOf(false) }
     val submitSearch: (String) -> Unit = {
         onSearch(it)
         keyboardController?.hide()
@@ -274,7 +264,7 @@ fun SearchBar(
     ) {
         val isWide = maxWidth > 480.dp
 
-        if (!isWide && !isTv) {
+        if (!isWide) {
             val searchBarColors =
                 SearchBarDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -336,7 +326,7 @@ fun SearchBar(
                 shadowElevation = 0.dp,
             )
         } else {
-            val barHeight = if (isTv) 48.dp else 40.dp
+            val barHeight = 40.dp
             val iconSize = 18.dp
             val fontSize = 14.sp
 
@@ -385,45 +375,8 @@ fun SearchBar(
                                 .tvFocusHighlight(scale = 1f)
                                 .onFocusChanged {
                                     isFocused = it.isFocused
-                                    if (!it.isFocused) tvKeyboardRequested = false
-                                }.onInterceptKeyBeforeSoftKeyboard { event ->
-                                    if (isTv && tvKeyboardRequested && event.key == Key.Back) {
-                                        if (event.type == KeyEventType.KeyUp) {
-                                            keyboardController?.hide()
-                                            focusManager.clearFocus()
-                                            tvKeyboardRequested = false
-                                        }
-                                        true
-                                    } else {
-                                        false
-                                    }
-                                }.onPreviewKeyEvent { event ->
-                                    if (isTv && (event.key == Key.DirectionCenter || event.key == Key.Enter)) {
-                                        if (event.type == KeyEventType.KeyUp) {
-                                            tvKeyboardRequested = true
-                                            keyboardController?.show()
-                                        }
-                                        true
-                                    } else if (isTv) {
-                                        val direction =
-                                            when (event.key) {
-                                                Key.DirectionLeft -> FocusDirection.Left
-                                                Key.DirectionRight -> FocusDirection.Right
-                                                Key.DirectionUp -> FocusDirection.Up
-                                                Key.DirectionDown -> FocusDirection.Down
-                                                else -> null
-                                            }
-                                        if (direction != null) {
-                                            if (event.type == KeyEventType.KeyDown) focusManager.moveFocus(direction)
-                                            true
-                                        } else {
-                                            false
-                                        }
-                                    } else {
-                                        false
-                                    }
                                 },
-                        keyboardOptions = KeyboardOptions(showKeyboardOnFocus = !isTv || tvKeyboardRequested),
+                        keyboardOptions = KeyboardOptions(),
                         textStyle =
                             MaterialTheme.typography.bodyMedium.copy(
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -480,7 +433,7 @@ fun SearchBar(
         }
 
         DropdownMenu(
-            expanded = !isTv && isFocused && history.isNotEmpty() && query.isEmpty(),
+            expanded = isFocused && history.isNotEmpty() && query.isEmpty(),
             onDismissRequest = { isFocused = false },
             offset = DpOffset(0.dp, 4.dp),
             modifier =

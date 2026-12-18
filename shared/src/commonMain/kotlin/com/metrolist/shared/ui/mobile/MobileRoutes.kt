@@ -21,8 +21,6 @@ internal sealed interface MobileRoute {
 
     data object Library : MobileRoute
 
-    data object EasterEgg : MobileRoute
-
     data class Settings(
         val initialPage: SettingsPageId? = null,
         val launchId: Long = 0L,
@@ -304,7 +302,6 @@ internal val MobileRoute.motionScreen: Screen
             MobileRoute.Home -> Screen.Home
             MobileRoute.Search -> Screen.Search
             MobileRoute.Library -> Screen.Library
-            MobileRoute.EasterEgg -> Screen.EasterEgg
             is MobileRoute.Settings -> Screen.Settings
             MobileRoute.History -> Screen.History
             is MobileRoute.Login -> if (isSwitchingChannel) Screen.SwitchChannel else Screen.Login

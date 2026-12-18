@@ -46,17 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -89,7 +81,6 @@ import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.BlockScreenshots
@@ -425,7 +416,6 @@ fun TokenLoginScreen(
     }
 
     BlockScreenshots()
-    RequestTvFocus(showTokenFocus)
 
     Scaffold(
         modifier = Modifier.imePadding(),
@@ -635,12 +625,7 @@ private fun TokenLoginTextField(
     enabled: Boolean,
     isError: Boolean,
 ) {
-    val isTv = LocalIsTv.current
     val label = stringResource(Res.string.token_login_title)
-    var fieldFocused by remember { mutableStateOf(false) }
-    var keyboardRequested by remember { mutableStateOf(false) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focus = LocalFocusManager.current
     OutlinedTextField(
         state = state,
         enabled = enabled,
@@ -649,7 +634,6 @@ private fun TokenLoginTextField(
             KeyboardOptions(
                 keyboardType = KeyboardType.Password,
                 autoCorrectEnabled = false,
-                showKeyboardOnFocus = !isTv || keyboardRequested,
             ),
         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 12),
         textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
@@ -658,34 +642,7 @@ private fun TokenLoginTextField(
             Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = label }
-                .tvFocusHighlight()
-                .onFocusChanged {
-                    fieldFocused = it.isFocused
-                    if (!it.hasFocus) keyboardRequested = false
-                }.onPreviewKeyEvent { event ->
-                    if (!isTv || !fieldFocused) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.DirectionCenter, Key.Enter -> {
-                            if (event.type == KeyEventType.KeyUp) {
-                                keyboardRequested = true
-                                keyboard?.show()
-                            }
-                            true
-                        }
-
-                        Key.DirectionUp -> {
-                            event.type == KeyEventType.KeyDown && focus.moveFocus(FocusDirection.Up)
-                        }
-
-                        Key.DirectionDown -> {
-                            event.type == KeyEventType.KeyDown && focus.moveFocus(FocusDirection.Down)
-                        }
-
-                        else -> {
-                            false
-                        }
-                    }
-                },
+                .tvFocusHighlight(),
     )
 }
 

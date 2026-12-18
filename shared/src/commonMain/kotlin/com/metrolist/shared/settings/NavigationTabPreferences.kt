@@ -21,10 +21,6 @@ fun defaultOpenTabScreen(current: String): Screen =
             Screen.AutoPlaylist("downloaded")
         }
 
-        "MYSTERIOUS" -> {
-            Screen.EasterEgg
-        }
-
         else -> {
             when (defaultOpenTabRoot(current)) {
                 "SEARCH" -> Screen.Search
@@ -62,7 +58,7 @@ fun normalizeDefaultOpenTab(
             }
         }
     }
-    return "MYSTERIOUS"
+    return "HOME"
 }
 
 fun Settings.updateDefaultOpenTab(tab: String) {

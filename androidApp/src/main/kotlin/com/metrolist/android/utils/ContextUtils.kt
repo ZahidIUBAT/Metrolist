@@ -10,12 +10,6 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import com.metrolist.android.R
 
-fun Context.isAndroidTv(): Boolean {
-    val uiModeManager = getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
-    return uiModeManager?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
-        packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-}
-
 internal fun isAndroidAutomotive(
     hasAutomotiveFeature: Boolean,
     currentModeType: Int?,

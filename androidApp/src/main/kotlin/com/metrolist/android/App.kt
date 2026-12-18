@@ -25,7 +25,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.ImageLoader
@@ -36,7 +35,6 @@ import com.metrolist.android.di.appModule
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.LegacyInstallMigration
 import com.metrolist.android.onboarding.OnboardingManager
-import com.metrolist.android.onboarding.shouldApplyTvContinuePlaybackDefault
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.DownloadService
 import com.metrolist.android.playback.MusicService
@@ -51,14 +49,11 @@ import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.createAppImageLoader
-import com.metrolist.android.utils.isAndroidTv
-import com.metrolist.android.widget.ExpressiveWidgetReceiver
 import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
 import com.metrolist.android.widget.PlaylistWidgetReceiver
 import com.metrolist.android.widget.RecognizerWidgetReceiver
 import com.metrolist.android.widget.RecognizerWidgets
-import com.metrolist.android.widget.TurntableWidgetReceiver
 import com.metrolist.android.widget.WidgetThemeConfig
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.lastfm.LastFmGalleryBrowser
@@ -67,7 +62,6 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.checkAndroidDatabaseVersion
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.settings.BlockedContent
-import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
@@ -220,9 +214,7 @@ class App :
         val manager = AppWidgetManager.getInstance(this) ?: return
         listOf(
             MusicWidgetReceiver::class.java,
-            ExpressiveWidgetReceiver::class.java,
             PlaylistWidgetReceiver::class.java,
-            TurntableWidgetReceiver::class.java,
             RecognizerWidgetReceiver::class.java,
         ).forEach { receiver ->
             val component = ComponentName(this, receiver)
@@ -293,7 +285,6 @@ class App :
         legacyInstallMigration = LegacyInstallMigration(this)
         hadLegacyInstallationAtStartup = legacyInstallMigration.hasLegacyInstallation()
         onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
-        applyTvContinuePlaybackDefault()
         if (hadLegacyInstallationAtStartup) Settings.shared.migrateLegacyV13AccountSettings()
         setPlaybackServicesEnabled(onboardingManager.isComplete)
 
@@ -341,22 +332,6 @@ class App :
         Timber.tag(TAG).d("App onCreate complete elapsed=%dms", SystemClock.elapsedRealtime() - appStart)
     }
 
-
-    private fun applyTvContinuePlaybackDefault() {
-        val preferences = getSharedPreferences("metrolist_onboarding", MODE_PRIVATE)
-        val applied = preferences.getBoolean("tv_continue_playback_default_v1", false)
-        if (
-            shouldApplyTvContinuePlaybackDefault(
-                isTv = isAndroidTv(),
-                hasLegacyInstallation = hadLegacyInstallationAtStartup,
-                onboardingComplete = onboardingManager.isComplete,
-                migrationApplied = applied,
-            )
-        ) {
-            Settings.shared.resumeOnOpenMode = ResumeOnOpenMode.ASK
-            preferences.edit { putBoolean("tv_continue_playback_default_v1", true) }
-        }
-    }
 
     fun completeOnboarding() {
         onboardingManager.complete()

@@ -8,7 +8,6 @@
 package com.metrolist.android.ui.screens
 
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -56,7 +55,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -119,14 +117,11 @@ import com.metrolist.shared.generated.resources.crash_upload
 import com.metrolist.shared.generated.resources.crash_upload_disclosure
 import com.metrolist.shared.generated.resources.crash_upload_failed
 import com.metrolist.shared.generated.resources.crash_uploading
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.crash.CrashScreenshotHint
 import com.metrolist.shared.ui.crash.CrashScreenshotHintText
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.tv.tvHorizontalScrollFocus
-import com.metrolist.shared.ui.tv.tvVerticalScrollFocus
 import com.metrolist.shared.ui.utils.setText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -194,102 +189,97 @@ class CrashActivity : ComponentActivity() {
                 }
             }
             MaterialTheme(colorScheme = colorScheme) {
-                CompositionLocalProvider(
-                    LocalIsTv provides
-                        (resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION),
-                ) {
-                    var showLogs by remember {
-                        mutableStateOf(intent.action == CrashHandler.ACTION_LOGS && !incomingUpdateActionState.value)
+                var showLogs by remember {
+                    mutableStateOf(intent.action == CrashHandler.ACTION_LOGS && !incomingUpdateActionState.value)
+                }
+                var showUpdate by remember {
+                    mutableStateOf(incomingUpdateActionState.value || incomingInstallErrorState.value != null)
+                }
+                val clipboard = LocalClipboard.current
+                val scope = rememberCoroutineScope()
+                var updatePrompt by remember { mutableStateOf<GitHubRelease?>(null) }
+                val incomingUpdateAction = incomingUpdateActionState.value
+                val incomingInstallError = incomingInstallErrorState.value
+                LaunchedEffect(incomingUpdateAction, incomingInstallError) {
+                    if (incomingUpdateAction) {
+                        updatePrompt = null
+                        showLogs = false
+                        showUpdate = true
+                        incomingUpdateActionState.value = false
                     }
-                    var showUpdate by remember {
-                        mutableStateOf(incomingUpdateActionState.value || incomingInstallErrorState.value != null)
+                    incomingInstallError?.let { (error, attemptToken) ->
+                        AppUpdateManager.restoreInstallFailure(error, attemptToken)
+                        updatePrompt = null
+                        showLogs = false
+                        showUpdate = true
+                        incomingInstallErrorState.value = null
                     }
-                    val clipboard = LocalClipboard.current
-                    val scope = rememberCoroutineScope()
-                    var updatePrompt by remember { mutableStateOf<GitHubRelease?>(null) }
-                    val incomingUpdateAction = incomingUpdateActionState.value
-                    val incomingInstallError = incomingInstallErrorState.value
-                    LaunchedEffect(incomingUpdateAction, incomingInstallError) {
-                        if (incomingUpdateAction) {
-                            updatePrompt = null
-                            showLogs = false
-                            showUpdate = true
-                            incomingUpdateActionState.value = false
-                        }
-                        incomingInstallError?.let { (error, attemptToken) ->
-                            AppUpdateManager.restoreInstallFailure(error, attemptToken)
-                            updatePrompt = null
-                            showLogs = false
-                            showUpdate = true
-                            incomingInstallErrorState.value = null
-                        }
+                }
+                LaunchedEffect(Unit) {
+                    val available =
+                        AppUpdateManager.check(
+                            this@CrashActivity,
+                            crashRecovery = true,
+                            preserveInstallError = true,
+                        )
+                    if (AppUpdateManager.state.value !is AppUpdateState.Error && !showUpdate) {
+                        updatePrompt = available
                     }
-                    LaunchedEffect(Unit) {
-                        val available =
-                            AppUpdateManager.check(
-                                this@CrashActivity,
-                                crashRecovery = true,
-                                preserveInstallError = true,
+                }
+                updatePrompt?.let { release ->
+                    AlertDialog(
+                        onDismissRequest = { updatePrompt = null },
+                        title = { Text(stringResource(Res.string.crash_updates_prompt_title)) },
+                        text = { Text(stringResource(Res.string.crash_updates_prompt_text, release.version)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                updatePrompt = null
+                                showUpdate = true
+                                scope.launch { AppUpdateManager.download(this@CrashActivity, release, crashRecovery = true) }
+                            }) { Text(stringResource(Res.string.crash_updates_install)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { updatePrompt = null }) {
+                                Text(stringResource(Res.string.crash_updates_prompt_later))
+                            }
+                        },
+                    )
+                }
+                if (showLogs) {
+                    CrashLogsScreen(CrashHandler.store(this), onClose = {
+                        if (intent.action == CrashHandler.ACTION_LOGS) finish() else showLogs = false
+                    }, onShare = ::shareCrashLog)
+                } else if (showUpdate) {
+                    UpdateDetailsScreen(onNavigateBack = { showUpdate = false }, crashRecovery = true)
+                } else {
+                    CrashScreen(
+                        crashLog = crashLog,
+                        uploadState = crashViewModel.uploadState,
+                        onClose = { finishAffinity() },
+                        onRestart = {
+                            startActivity(
+                                Intent(
+                                    this,
+                                    MainActivity::class.java,
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
                             )
-                        if (AppUpdateManager.state.value !is AppUpdateState.Error && !showUpdate) {
-                            updatePrompt = available
-                        }
-                    }
-                    updatePrompt?.let { release ->
-                        AlertDialog(
-                            onDismissRequest = { updatePrompt = null },
-                            title = { Text(stringResource(Res.string.crash_updates_prompt_title)) },
-                            text = { Text(stringResource(Res.string.crash_updates_prompt_text, release.version)) },
-                            confirmButton = {
-                                TextButton(onClick = {
-                                    updatePrompt = null
-                                    showUpdate = true
-                                    scope.launch { AppUpdateManager.download(this@CrashActivity, release, crashRecovery = true) }
-                                }) { Text(stringResource(Res.string.crash_updates_install)) }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { updatePrompt = null }) {
-                                    Text(stringResource(Res.string.crash_updates_prompt_later))
-                                }
-                            },
-                        )
-                    }
-                    if (showLogs) {
-                        CrashLogsScreen(CrashHandler.store(this), onClose = {
-                            if (intent.action == CrashHandler.ACTION_LOGS) finish() else showLogs = false
-                        }, onShare = ::shareCrashLog)
-                    } else if (showUpdate) {
-                        UpdateDetailsScreen(onNavigateBack = { showUpdate = false }, crashRecovery = true)
-                    } else {
-                        CrashScreen(
-                            crashLog = crashLog,
-                            uploadState = crashViewModel.uploadState,
-                            onClose = { finishAffinity() },
-                            onRestart = {
-                                startActivity(
-                                    Intent(
-                                        this,
-                                        MainActivity::class.java,
-                                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-                                )
-                                finishAffinity()
-                            },
-                            onCopy = { scope.launch { clipboard.setText(crashLog) } },
-                            onLogs = { showLogs = true },
-                            onUpdate = { showUpdate = true },
-                            onRetryUpload = crashViewModel::upload,
-                            onShare = { paste ->
-                                shareCrashLog(
-                                    crashLogWithPaste(
-                                        crashLog,
-                                        paste,
-                                        getString(R.string.crash_paste_id, paste?.id.orEmpty()),
-                                        getString(R.string.crash_paste_url, paste?.url.orEmpty()),
-                                    ),
-                                )
-                            },
-                        )
-                    }
+                            finishAffinity()
+                        },
+                        onCopy = { scope.launch { clipboard.setText(crashLog) } },
+                        onLogs = { showLogs = true },
+                        onUpdate = { showUpdate = true },
+                        onRetryUpload = crashViewModel::upload,
+                        onShare = { paste ->
+                            shareCrashLog(
+                                crashLogWithPaste(
+                                    crashLog,
+                                    paste,
+                                    getString(R.string.crash_paste_id, paste?.id.orEmpty()),
+                                    getString(R.string.crash_paste_url, paste?.url.orEmpty()),
+                                ),
+                            )
+                        },
+                    )
                 }
             }
         }
@@ -417,7 +407,6 @@ private fun CrashScreen(
                     .padding(paddingValues)
                     .padding(horizontal = 16.dp)
                     .verticalScroll(verticalScrollState)
-                    .tvVerticalScrollFocus(verticalScrollState),
         ) {
             Text(
                 text = stringResource(Res.string.crash_description),
@@ -496,7 +485,7 @@ private fun CrashScreen(
                             lineHeight = 16.sp,
                         ),
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.horizontalScroll(horizontalScrollState).tvHorizontalScrollFocus(horizontalScrollState),
+                    modifier = Modifier.horizontalScroll(horizontalScrollState),
                 )
             }
 

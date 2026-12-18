@@ -61,7 +61,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -249,7 +248,6 @@ fun VintageClassicActionButtons(
     modifier: Modifier = Modifier,
     showExpandButton: Boolean = true,
 ) {
-    val isTv = LocalIsTv.current
     val adaptive = usesAdaptiveMonochromePlayerControls()
     val actionButtonColor = if (adaptive) adaptivePlayerControlContainerColor() else MaterialTheme.colorScheme.primary
     val actionContentColor = if (adaptive) adaptivePlayerControlContentColor() else MaterialTheme.colorScheme.onPrimary
@@ -269,7 +267,7 @@ fun VintageClassicActionButtons(
                         onButtonColor = if (adaptive) actionContentColor else onButtonColor,
                     )
                 }
-            } else if (!isTv) {
+            } else {
                 VintageCircleButton(
                     icon = MetrolistIcons.Default.Share,
                     description = shareDescription,

@@ -32,21 +32,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -63,7 +53,6 @@ import com.metrolist.shared.generated.resources.search_lyrics
 import com.metrolist.shared.generated.resources.search_online
 import com.metrolist.shared.generated.resources.search_online_short
 import com.metrolist.shared.generated.resources.song_title
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.withStaticCorners
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -279,10 +268,6 @@ private fun LyricsSearchTextField(
     label: String,
     onSearch: () -> Unit,
 ) {
-    val isTv = LocalIsTv.current
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    var tvKeyboardRequested by remember { mutableStateOf(false) }
     OutlinedTextField(
         state = state,
         label = { Text(label) },
@@ -292,39 +277,11 @@ private fun LyricsSearchTextField(
             }
         },
         lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, showKeyboardOnFocus = !isTv || tvKeyboardRequested),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         onKeyboardAction = { onSearch() },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .tvFocusHighlight()
-                .onFocusChanged { if (!it.isFocused) tvKeyboardRequested = false }
-                .onInterceptKeyBeforeSoftKeyboard { event ->
-                    if (isTv && tvKeyboardRequested && event.key == Key.Back) {
-                        if (event.type == KeyEventType.KeyUp) {
-                            keyboardController?.hide()
-                            focusManager.clearFocus()
-                            tvKeyboardRequested = false
-                        }
-                        true
-                    } else {
-                        false
-                    }
-                }.onPreviewKeyEvent { event ->
-                    if (isTv && (event.key == Key.DirectionCenter || event.key == Key.Enter)) {
-                        if (event.type == KeyEventType.KeyUp) {
-                            tvKeyboardRequested = true
-                            keyboardController?.show()
-                        }
-                        true
-                    } else if (isTv && (event.key == Key.DirectionUp || event.key == Key.DirectionDown)) {
-                        if (event.type == KeyEventType.KeyDown) {
-                            focusManager.moveFocus(if (event.key == Key.DirectionUp) FocusDirection.Up else FocusDirection.Down)
-                        }
-                        true
-                    } else {
-                        false
-                    }
-                },
+                .tvFocusHighlight(),
     )
 }

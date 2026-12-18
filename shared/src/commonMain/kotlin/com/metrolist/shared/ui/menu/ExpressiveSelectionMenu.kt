@@ -36,7 +36,6 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 
@@ -80,7 +79,6 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
                         val supportingText: (@Composable () -> Unit)? = optionSupportingText?.invoke(option)?.let { { Text(it) } }
                         val focusRequester = remember { FocusRequester() }
                         val initiallyFocused = if (selectedOption == null) index == 0 else option == selectedOption
-                        if (initiallyFocused) RequestTvFocus(focusRequester)
                         val itemModifier =
                             Modifier.focusRequester(focusRequester).tvFocusHighlight(
                                 shape = if (option == selectedOption) shapes.selectedShape else shapes.shape,

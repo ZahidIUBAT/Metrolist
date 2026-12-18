@@ -91,7 +91,6 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.SongLikeState
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerMenuActionGroup
@@ -168,7 +167,6 @@ fun PlayerMenu(
     val currentPlaybackResource by playerConnection?.currentPlaybackResource?.collectAsState() ?: remember { mutableStateOf(null) }
 
     val addToPlaylist = LocalPlaylistAdder.current
-    val isTv = LocalIsTv.current
     val menuSheetState = rememberModalSheetState()
     var showPlaybackSpeed by remember { mutableStateOf(false) }
     val playerSession = LocalPlayerSession.current
@@ -224,7 +222,7 @@ fun PlayerMenu(
             )
         } else {
             val motion = rememberNavigationMotion()
-            NavigationBackHandler(enabled = showPlaybackSpeed && !isTv) { showPlaybackSpeed = false }
+            NavigationBackHandler(enabled = showPlaybackSpeed) { showPlaybackSpeed = false }
             AnimatedContent(
                 targetState = showPlaybackSpeed,
                 transitionSpec = { motion.transition(isPop = !targetState) },

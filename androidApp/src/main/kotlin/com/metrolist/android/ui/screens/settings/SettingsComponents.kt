@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
@@ -59,11 +58,10 @@ internal fun ExpressiveSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val isTvRow = LocalSettingsRowIsTv.current
     SharedExpressiveSwitch(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier.focusProperties { canFocus = !isTvRow },
+        modifier = modifier,
         enabled = enabled,
     )
 }

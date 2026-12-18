@@ -161,7 +161,6 @@ import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.theme.uiEnhanced
-import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.artistArtworkShape
@@ -1027,10 +1026,6 @@ private fun SearchResultsList(
     val hasSearched = uiState.hasSearched
     val resultsFocusRequester = remember(uiState.query) { FocusRequester() }
     val hasVisibleItems by remember(listState) { derivedStateOf { listState.layoutInfo.visibleItemsInfo.isNotEmpty() } }
-    RequestTvFocus(
-        resultsFocusRequester,
-        enabled = hasSearched && !isSearching && hasVisibleItems,
-    )
 
     val summaries = searchSummary?.summaries.orEmpty()
     val filteredItems = filteredResults?.items.orEmpty()

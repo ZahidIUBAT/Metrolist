@@ -104,7 +104,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
@@ -154,8 +153,6 @@ import com.metrolist.shared.generated.resources.library
 import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.logo
-import com.metrolist.shared.generated.resources.mysterious_fourth_tab
-import com.metrolist.shared.generated.resources.mysterious_fourth_tab_description
 import com.metrolist.shared.generated.resources.offline_mode
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playback_error_no_playable_stream
@@ -457,7 +454,7 @@ fun MobileApp(
             if (Settings.shared.showBottomNavHome) add(MobileRoute.Home)
             if (Settings.shared.showBottomNavSearch) add(MobileRoute.Search)
             if (Settings.shared.showBottomNavLibrary) add(MobileRoute.Library)
-            if (isEmpty()) add(MobileRoute.EasterEgg)
+            if (isEmpty()) add(MobileRoute.Home)
         }
     val defaultTab =
         when (defaultOpenTabRoot(Settings.shared.defaultOpenTab)) {
@@ -811,12 +808,6 @@ fun MobileApp(
                 MetrolistIcons.Outlined.LibraryMusic,
                 MetrolistIcons.Filled.LibraryMusic,
             ),
-            AdaptiveNavigationItem<MobileRoute>(
-                MobileRoute.EasterEgg,
-                stringResource(Res.string.mysterious_fourth_tab),
-                MetrolistIcons.Filled.QuestionMark,
-                MetrolistIcons.Filled.QuestionMark,
-            ),
         ).filter { it.key in visibleTabRoutes }
 
     var miniPlayerBounds by remember { mutableStateOf<Rect?>(null) }
@@ -863,8 +854,7 @@ fun MobileApp(
                 routeStack.isEmpty() &&
                     (
                         selectedTab == MobileRoute.Home ||
-                            selectedTab == MobileRoute.Library ||
-                            selectedTab == MobileRoute.EasterEgg
+                            selectedTab == MobileRoute.Library
                     )
             AdaptiveNavigationScaffold(
                 layout = adaptiveLayout,
@@ -909,10 +899,6 @@ fun MobileApp(
 
                                                 MobileRoute.Library -> {
                                                     stringResource(Res.string.filter_library)
-                                                }
-
-                                                MobileRoute.EasterEgg -> {
-                                                    stringResource(Res.string.mysterious_fourth_tab)
                                                 }
 
                                                 else -> {
@@ -1313,19 +1299,6 @@ fun MobileApp(
                                     onPlayAlbum = ::playAlbum,
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
-                            }
-
-                            MobileRoute.EasterEgg -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize().padding(padding),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = stringResource(Res.string.mysterious_fourth_tab_description),
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.padding(32.dp),
-                                    )
-                                }
                             }
 
                             MobileRoute.History -> {

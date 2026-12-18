@@ -51,18 +51,6 @@ private fun DesktopAdaptiveNavigationPreview() {
 }
 
 @Preview(
-    name = "TV · expanded",
-    group = "Adaptive navigation",
-    widthDp = 960,
-    heightDp = 540,
-    showBackground = true,
-)
-@Composable
-private fun TvAdaptiveNavigationPreview() {
-    AdaptiveNavigationPreview(AdaptiveFormFactor.TELEVISION)
-}
-
-@Preview(
     name = "Automotive · medium",
     group = "Adaptive navigation",
     widthDp = 800,

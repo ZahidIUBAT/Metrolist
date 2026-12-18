@@ -81,9 +81,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -154,7 +152,6 @@ import com.metrolist.shared.repository.isLocalLyricsProvider
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
@@ -256,7 +253,6 @@ internal fun TabletPlayerContent(
 ) {
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
-    val isTv = LocalIsTv.current
     val hapticManager = rememberMetrolistHaptics()
     val platform = LocalPlayerPlatform.current
     val playerConnection = LocalPlayerSession.current
@@ -336,8 +332,7 @@ internal fun TabletPlayerContent(
                                     Modifier
                                         .then(if (compactWidth) Modifier.fillMaxWidth() else Modifier)
                                         .padding(bottom = sectionGap)
-                                        .zIndex(1f)
-                                        .focusProperties { if (isTv && playPauseFocusRequester != null) down = playPauseFocusRequester },
+                                        .zIndex(1f),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -903,19 +898,9 @@ internal fun LandscapePlayerContent(
 ) {
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
-    val isTv = LocalIsTv.current
     val artworkBehindControls =
         Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID && currentSong?.displayThumbnail != null
-    val controlsColor =
-        if (isTv) {
-            val color by animateColorAsState(
-                if (artworkBehindControls) textBackgroundColor else MaterialTheme.colorScheme.onSurface,
-                MaterialTheme.motionScheme.defaultEffectsSpec(),
-            )
-            color
-        } else {
-            textBackgroundColor
-        }
+    val controlsColor = textBackgroundColor
     val controlsSurface by animateColorAsState(
         if (artworkBehindControls) {
             (if (controlsColor.luminance() < 0.5f) Color.White else Color.Black).copy(alpha = 0.6f)
@@ -985,8 +970,7 @@ internal fun LandscapePlayerContent(
     ) {
         val compactHeight = maxHeight < 520.dp
         val readingLyrics = LocalCompactPlayerLyrics.current
-        val centerControls = !isTv
-        val controlWidth = if (readingLyrics) (maxWidth * 0.4f).coerceAtLeast(268.dp).coerceAtMost(maxWidth / 2) else maxWidth / 2
+            val controlWidth = if (readingLyrics) (maxWidth * 0.4f).coerceAtLeast(268.dp).coerceAtMost(maxWidth / 2) else maxWidth / 2
         // Include the pane gaps and Vintage row padding when sizing the controls.
         val compactControlPane = adaptControlsToWidth && controlWidth < if (readingLyrics) 400.dp else 456.dp
         val paneStartGap = if (compactControlPane) 12.dp else LandscapeRightPaneStartGap
@@ -1004,7 +988,7 @@ internal fun LandscapePlayerContent(
         val verticalPadding = if (compactHeight) 8.dp else LandscapePlayerVerticalPadding
         val topButtonSize = if (compactHeight) 36.dp else 40.dp
         // Phones keep the audio/video switch in the player menu; only TV has room for the switch on top.
-        val showTopVideoSwitch = showVideoButton && isTv
+        val showTopVideoSwitch = false
         // Only the TV audio/video switcher sits above the controls.
         val controlsTopPadding =
             if (showTopVideoSwitch) {
@@ -1199,29 +1183,6 @@ internal fun LandscapePlayerContent(
             }
         }
 
-        if (isTv) {
-            Box(
-                Modifier.fillMaxSize().drawBehind {
-                    val start = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width
-                    val controlsStart = (size.width / 2 + LandscapeRightPaneStartGap.toPx()) / size.width
-                    val fadeStart = 0.25f
-                    val fadeLength = controlsStart - fadeStart
-                    drawRect(
-                        Brush.horizontalGradient(
-                            0f to Color.Transparent,
-                            fadeStart to Color.Transparent,
-                            (fadeStart + fadeLength * 0.45f) to controlsSurface.copy(alpha = 0.18f),
-                            (fadeStart + fadeLength * 0.8f) to controlsSurface.copy(alpha = 0.55f),
-                            controlsStart to controlsSurface,
-                            1f to controlsSurface,
-                            startX = start,
-                            endX = size.width - start,
-                        ),
-                    )
-                },
-            )
-        }
-
         if (showTopVideoSwitch) {
             Box(
                 modifier =
@@ -1229,8 +1190,7 @@ internal fun LandscapePlayerContent(
                         .align(Alignment.TopEnd)
                         .padding(top = verticalPadding, end = paneEndGap)
                         .width(rightPaneWidth)
-                        .zIndex(1f)
-                        .focusProperties { if (isTv && playPauseFocusRequester != null) down = playPauseFocusRequester },
+                        .zIndex(1f),
                 contentAlignment = Alignment.TopCenter,
             ) {
                 if (isClassic) {
@@ -1299,7 +1259,6 @@ internal fun LandscapePlayerContent(
                         .padding(horizontal = if (readingLyrics) 8.dp else horizontalPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                val tvArtworkSize = minOf(LandscapePlayerArtworkSize, maxHeight, maxWidth)
                 Column(modifier = Modifier.fillMaxSize()) {
                     // Overlay layouts keep the fullscreen toggle beside the title or on the cover.
                     if (canExpandLyrics && uiState.isLyricsVisible && !overlayControls) {
@@ -1322,7 +1281,7 @@ internal fun LandscapePlayerContent(
                         }
                     }
                     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                        val artworkSize = if (isTv) tvArtworkSize else minOf(maxHeight, maxWidth)
+                        val artworkSize = minOf(maxHeight, maxWidth)
                         // Limit swipes to the artwork lane in landscape.
                         val artworkSwipeEdgePadding =
                             if (usesFullscreenThumbnail || usesCanvasThumbnail) {
@@ -1516,13 +1475,7 @@ internal fun LandscapePlayerContent(
                     Column(
                         modifier = Modifier.fillMaxWidth().verticalScrollWithDrag(rememberScrollState()).heightIn(min = contentHeight),
                         verticalArrangement =
-                            if (isTv) {
-                                Arrangement.spacedBy(if (compactHeight) 4.dp else 16.dp, Alignment.CenterVertically)
-                            } else if (centerControls) {
-                                Arrangement.Center
-                            } else {
-                                Arrangement.Top
-                            },
+                            Arrangement.spacedBy(if (compactHeight) 4.dp else 16.dp, Alignment.CenterVertically),
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
@@ -1545,7 +1498,7 @@ internal fun LandscapePlayerContent(
                                             modifier =
                                                 Modifier
                                                     .size(48.dp)
-                                                    .clip(if (isTv) RoundedCornerShape(8.dp) else ComponentShapes.SmallThumbnailShape),
+                                                    .clip(ComponentShapes.SmallThumbnailShape),
                                             contentScale = ContentScale.Crop,
                                         )
                                         Spacer(modifier = Modifier.width(12.dp))
@@ -1684,12 +1637,7 @@ internal fun LandscapePlayerContent(
                                 isLive = uiState.isLive,
                             )
 
-                            if (centerControls) {
-                                Spacer(Modifier.height(if (compactHeight) 12.dp else 24.dp))
-                            } else if (!isTv) {
-                                Spacer(Modifier.weight(1f))
-                            }
-                            if (isTv) Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(Modifier.height(if (compactHeight) 12.dp else 24.dp))
 
                             AnimatedVisibility(
                                 visible = controlsVisible,
@@ -1845,9 +1793,9 @@ internal fun LandscapePlayerContent(
                                                 },
                                                 showLabels = true,
                                                 sideButtonContainerColor =
-                                                    if (isTv) MaterialTheme.colorScheme.secondaryContainer else sideButtonContainerColor,
+                                                    sideButtonContainerColor,
                                                 sideButtonContentColor =
-                                                    if (isTv) MaterialTheme.colorScheme.onSecondaryContainer else sideButtonContentColor,
+                                                    sideButtonContentColor,
                                                 useRoundedRect = Settings.shared.useRoundedRectPlayButton,
                                                 modifier = Modifier.fillMaxWidth(),
                                                 buttonHeight = primaryControlSize,
@@ -1856,16 +1804,11 @@ internal fun LandscapePlayerContent(
                                         }
                                     }
                             }
-                            if (!isTv && !centerControls) Spacer(Modifier.weight(1f))
                         }
-                        if (isTv) {
-                            Column(Modifier.fillMaxWidth()) { progressAndControls() }
-                        } else {
-                            progressAndControls()
-                            if (readingLyrics) {
-                                Spacer(Modifier.height(12.dp))
-                                bottomControls()
-                            }
+                        progressAndControls()
+                        if (readingLyrics) {
+                            Spacer(Modifier.height(12.dp))
+                            bottomControls()
                         }
                     }
                 }
@@ -1983,17 +1926,13 @@ internal fun PlayerActionRow(
 ) {
     if (isLyricsVisible) {
         val colors =
-            if (LocalIsTv.current) {
-                FilledTonalToggleButtonDefaults.colors()
-            } else {
-                // Match the share button these replace while lyrics are visible.
-                FilledTonalToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
+            // Match the share button these replace while lyrics are visible.
+            FilledTonalToggleButtonDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
         val expandDescription = stringResource(Res.string.expand)
         val collapseDescription = stringResource(Res.string.collapse)
         val moreLyricsOptionsDescription = stringResource(Res.string.more_lyrics_options)

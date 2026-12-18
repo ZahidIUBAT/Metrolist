@@ -479,7 +479,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                                 add(SettingsChoice("PODCASTS", stringResource(Res.string.podcasts)))
                             }
                         }
-                        if (isEmpty()) add(SettingsChoice("MYSTERIOUS", stringResource(Res.string.mysterious_fourth_tab)))
+                        if (isEmpty()) add(SettingsChoice("HOME", stringResource(Res.string.home)))
                     }
                 val normalized =
                     normalizeDefaultOpenTab(
@@ -789,7 +789,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 }
                 inlineSlider(
                     id = "sliderThickness",
-                    enabled = !selectedSliderStyle.isStock && selectedSliderStyle != SliderStyle.METRO,
+                    enabled = !selectedSliderStyle.isStock,
                     title = stringResource(Res.string.slider_track_thickness),
                     valueLabel = settings.sliderTrackThicknessDp.roundToInt().toString(),
                     value = settings.sliderTrackThicknessDp.coerceIn(2f, 10f),
@@ -797,16 +797,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     range = 2f..10f,
                     steps = 7,
                 ) { settings.sliderTrackThicknessDp = it.roundToInt().toFloat() }
-                if (settings.metroEasterEggUnlocked) {
-                    switch(
-                        id = "metroEasterEgg",
-                        title = stringResource(Res.string.metro_easter_egg_title),
-                        description = stringResource(Res.string.metro_easter_egg_description),
-                        checked = selectedSliderStyle == SliderStyle.METRO,
-                    ) { enabled ->
-                        settings.sliderStyle = if (enabled) SliderStyle.METRO else SliderStyle.DEFAULT
-                    }
-                }
             }
         }
     }
