@@ -136,7 +136,7 @@ fun PlaybackProgressSlider(
                 modifier =
                     modifier
                         .retainPlaybackKeyFocus()
-                        .fillMaxWidth()
+                        .fillMaxWidth(),
                 enabled = enabled,
                 onValueChange = onValueChange,
                 onValueChangeFinished = onValueChangeFinished,
@@ -150,7 +150,7 @@ fun PlaybackProgressSlider(
                 modifier =
                     modifier
                         .retainPlaybackKeyFocus()
-                        .fillMaxWidth()
+                        .fillMaxWidth(),
                 enabled = enabled,
                 onValueChange = onValueChange,
                 onValueChangeFinished = onValueChangeFinished,
