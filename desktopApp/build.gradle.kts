@@ -363,10 +363,6 @@ kotlin {
                 implementation(kotlin("test"))
                 implementation(libs.multiplatform.settings.test)
                 implementation(libs.ktor.client.mock)
-                // Only the transcoder test reads M4A tags back through JavaCV.
-                implementation("org.bytedeco:javacv:${libs.versions.javacv.get()}") {
-                    isTransitive = false
-                }
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:${libs.versions.kotlinxCoroutines.get()}")
             }
         }
