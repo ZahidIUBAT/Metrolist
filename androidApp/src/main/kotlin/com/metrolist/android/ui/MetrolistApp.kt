@@ -2282,8 +2282,6 @@ fun Intent.widgetTargetDestination(): IncomingDestination? {
     }
 }
 
-fun String.sanitizeRoomCode(): String = filter { it.isLetterOrDigit() }.uppercase().take(8)
-
 fun resolveAndPersistStartupScreen(): Screen {
     val default =
         when {
