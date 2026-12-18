@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 class AndroidPlaybackController(
@@ -26,7 +27,7 @@ class AndroidPlaybackController(
     override fun reserveExplicitPlaybackGeneration(): Long = connection.reserveExplicitPlaybackGeneration()
 
     override val wrappedSoundtrackAllowed =
-        combine(AndroidDeviceConnect.manager.remote.state) { remote -> remote.sessionId == null }
+        AndroidDeviceConnect.manager.remote.state.map { it.sessionId == null }
 
     private val baseState =
         combine(
