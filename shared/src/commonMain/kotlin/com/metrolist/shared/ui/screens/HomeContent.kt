@@ -103,7 +103,6 @@ import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.GenreCard
@@ -866,7 +865,7 @@ private fun CarouselItem(
             carouselItemDrawInfo = carouselItemDrawInfo,
             contentPadding = 0.dp,
             largeText = isWide,
-            clickableMetadata = isWide && !LocalIsTv.current,
+            clickableMetadata = isWide,
         )
     }
 }
@@ -999,7 +998,7 @@ private fun GridShelfItem(
             isCurrent = playback.isCurrent,
             isPlaying = playback.isPlaying,
             enabled = enabled,
-            clickableMetadata = isWide && !LocalIsTv.current,
+            clickableMetadata = isWide,
         )
     }
 }
@@ -1229,7 +1228,7 @@ private fun HomeListItem(
         isCurrent = playback.isCurrent,
         isPlaying = playback.isPlaying,
         enabled = enabled,
-        clickableMetadata = isWide && !LocalIsTv.current,
+        clickableMetadata = isWide,
     )
 }
 

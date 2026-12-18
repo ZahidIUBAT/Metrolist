@@ -438,15 +438,6 @@ internal fun sliderStyleChoices(): List<SettingsChoice> =
                 preview = { SliderStylePreview(SliderStyle.SQUIGGLY) },
             ),
         )
-        if (Settings.shared.metroEasterEggUnlocked || Settings.shared.sliderStyle == SliderStyle.METRO) {
-            add(
-                SettingsChoice(
-                    SliderStyle.METRO.name,
-                    stringResource(Res.string.metro_easter_egg_title),
-                    preview = { SliderStylePreview(SliderStyle.METRO) },
-                ),
-            )
-        }
     }
 
 @Composable

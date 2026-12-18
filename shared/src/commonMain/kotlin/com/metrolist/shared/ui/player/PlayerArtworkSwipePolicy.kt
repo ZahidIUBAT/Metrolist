@@ -2,9 +2,8 @@ package com.metrolist.shared.ui.player
 
 internal fun shouldEnableArtworkSwipe(
     enabled: Boolean,
-    isTv: Boolean,
     touchExplorationEnabled: Boolean,
-): Boolean = enabled && !isTv && !touchExplorationEnabled
+): Boolean = enabled && !touchExplorationEnabled
 
 internal fun artworkSwipeThresholdPx(
     widthPx: Float,

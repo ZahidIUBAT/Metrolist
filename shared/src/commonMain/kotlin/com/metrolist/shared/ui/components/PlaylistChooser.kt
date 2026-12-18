@@ -8,7 +8,6 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -38,9 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -63,11 +58,8 @@ import com.metrolist.shared.settings.LibraryContentSort
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongMetadataState
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.ComponentShapes
-import com.metrolist.shared.ui.tv.RequestTvFocus
-import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
@@ -193,19 +185,7 @@ fun PlaylistChooserContent(
             val term = query.trim().normalizeForSearch()
             if (term.isEmpty()) orderedPlaylists else orderedPlaylists.filter { it.title.containsNormalized(term) }
         }
-    val isTv = LocalIsTv.current
-    val chooserModifier =
-        if (isTv) {
-            val focusRequester = remember { FocusRequester() }
-            if (!busy) RequestTvFocus(focusRequester)
-            // Keep the D-pad on the chooser controls instead of the sheet's scrim and drag handle.
-            modifier
-                .focusRequester(focusRequester)
-                .focusProperties { onExit = { cancelFocusChange() } }
-                .focusGroup()
-        } else {
-            modifier
-        }
+    val chooserModifier = modifier
     Column(chooserModifier.fillMaxWidth()) {
         SheetHeader(
             title = stringResource(Res.string.add_to_playlist),
@@ -347,7 +327,6 @@ fun PlaylistChooserContent(
                                     onCheckedChange = { onChoosePlaylist(playlist.id) },
                                     modifier =
                                         Modifier
-                                            .focusProperties { if (isTv) canFocus = false }
                                             .semantics { contentDescription = playlist.title },
                                 )
                             },
@@ -364,8 +343,7 @@ fun PlaylistChooserContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .then(if (isTv) Modifier.tvFocusHighlight(CircleShape) else Modifier),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             shapes = ButtonDefaults.shapes(),
         ) {
             Text(stringResource(if (removing) Res.string.save else Res.string.add))

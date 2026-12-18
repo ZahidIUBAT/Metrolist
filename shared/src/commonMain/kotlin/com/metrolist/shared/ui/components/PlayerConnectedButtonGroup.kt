@@ -40,7 +40,6 @@ import com.metrolist.shared.generated.resources.subtitles
 import com.metrolist.shared.generated.resources.video_viewer
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight

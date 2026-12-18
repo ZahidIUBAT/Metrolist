@@ -68,7 +68,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -139,7 +138,6 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.rememberArtistSubscription
 import com.metrolist.shared.state.toggleArtistSubscription
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -613,7 +611,6 @@ internal fun MiniPlayerCard(
     val miniPlayerBlurRadiusPx = with(LocalDensity.current) { 60.dp.toPx() }
     val previousLabel = stringResource(Res.string.previous)
     val nextLabel = stringResource(Res.string.next)
-    val isTv = LocalIsTv.current
     val artworkUrl = currentSong.previewThumbnailUrl
     val useBlurMiniPlayer =
         Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
@@ -681,8 +678,7 @@ internal fun MiniPlayerCard(
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
                 }.clip(RoundedCornerShape(cornerRadius))
-                .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                .focusProperties { canFocus = !isTv }
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .testTag("mini_player_card")
                 .focusOutline(RoundedCornerShape(cornerRadius), borderWidth = 4.dp)
                 .semantics { selected = isFocused }
@@ -798,15 +794,7 @@ internal fun MiniPlayerCard(
                 useDesktopLayout = useDesktopLayout,
                 active = active,
                 isLive = isLive,
-                metadataModifier =
-                    if (isTv) {
-                        Modifier
-                            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                            .tvFocusHighlight(scale = 1f)
-                            .clickable(onClick = onDpadExpand)
-                    } else {
-                        Modifier
-                    },
+                metadataModifier = Modifier,
                 currentSong = currentSong,
                 marqueeModifier = marqueeModifier,
                 artworkUrl = artworkUrl,

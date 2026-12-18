@@ -65,16 +65,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -140,7 +133,6 @@ import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.UploadNotificationState
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.FabMenuPopup
@@ -824,35 +816,31 @@ fun LibraryScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (LocalIsTv.current) {
-            Box(Modifier.fillMaxSize()) { content() }
-        } else {
-            var userRefreshing by remember { mutableStateOf(false) }
-            val isLoadingNow by rememberUpdatedState(uiState.isRefreshing)
-            LaunchedEffect(userRefreshing) {
-                if (!userRefreshing) return@LaunchedEffect
-                withTimeoutOrNull(1_500L) { snapshotFlow { isLoadingNow }.first { it } }
-                snapshotFlow { isLoadingNow }.first { !it }
-                userRefreshing = false
-            }
-            val refreshState = rememberPullToRefreshState()
-            PullToRefreshBox(
-                isRefreshing = userRefreshing,
-                onRefresh = {
-                    userRefreshing = true
-                    if (networkAvailable && !isLoadingNow) viewModel.shared.refresh()
-                },
-                state = refreshState,
-                indicator = {
-                    RefreshIndicator(
-                        state = refreshState,
-                        isRefreshing = userRefreshing,
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = topPadding),
-                    )
-                },
-                modifier = Modifier.fillMaxSize(),
-            ) { content() }
+        var userRefreshing by remember { mutableStateOf(false) }
+        val isLoadingNow by rememberUpdatedState(uiState.isRefreshing)
+        LaunchedEffect(userRefreshing) {
+            if (!userRefreshing) return@LaunchedEffect
+            withTimeoutOrNull(1_500L) { snapshotFlow { isLoadingNow }.first { it } }
+            snapshotFlow { isLoadingNow }.first { !it }
+            userRefreshing = false
         }
+        val refreshState = rememberPullToRefreshState()
+        PullToRefreshBox(
+            isRefreshing = userRefreshing,
+            onRefresh = {
+                userRefreshing = true
+                if (networkAvailable && !isLoadingNow) viewModel.shared.refresh()
+            },
+            state = refreshState,
+            indicator = {
+                RefreshIndicator(
+                    state = refreshState,
+                    isRefreshing = userRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = topPadding),
+                )
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) { content() }
 
         ScrollingAddButton(
             label = stringResource(Res.string.new_playlist),
@@ -999,53 +987,17 @@ private fun PlaylistNameDialog(
     destination: @Composable () -> Unit = {},
     onConfirm: () -> Unit,
 ) {
-    val isTv = LocalIsTv.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            val focusManager = LocalFocusManager.current
-            val keyboardController = LocalSoftwareKeyboardController.current
-            var tvKeyboardRequested by remember { mutableStateOf(false) }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     state = state,
                     label = { Text(stringResource(Res.string.playlist_name)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
-                    keyboardOptions = KeyboardOptions(showKeyboardOnFocus = !isTv || tvKeyboardRequested),
-                    modifier =
-                        Modifier.onFocusChanged { if (!it.isFocused) tvKeyboardRequested = false }.onPreviewKeyEvent { event ->
-                            if (!isTv) return@onPreviewKeyEvent false
-                            when (event.key) {
-                                Key.DirectionCenter, Key.Enter -> {
-                                    if (event.type == KeyEventType.KeyUp) {
-                                        tvKeyboardRequested = true
-                                        keyboardController?.show()
-                                    }
-                                    true
-                                }
-
-                                Key.DirectionDown, Key.DirectionRight, Key.DirectionUp, Key.DirectionLeft -> {
-                                    if (event.type == KeyEventType.KeyDown) {
-                                        keyboardController?.hide()
-                                        focusManager.moveFocus(
-                                            if (event.key == Key.DirectionDown ||
-                                                event.key == Key.DirectionRight
-                                            ) {
-                                                FocusDirection.Next
-                                            } else {
-                                                FocusDirection.Previous
-                                            },
-                                        )
-                                    }
-                                    true
-                                }
-
-                                else -> {
-                                    false
-                                }
-                            }
-                        },
+                    keyboardOptions = KeyboardOptions(),
+                    modifier = Modifier,
                 )
                 destination()
             }

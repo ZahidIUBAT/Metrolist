@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -88,7 +87,6 @@ import com.metrolist.shared.generated.resources.sleep_timer_separator
 import com.metrolist.shared.generated.resources.start
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -399,32 +397,26 @@ private fun SleepTimerDialogWindow(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    if (LocalIsTv.current) {
-        BasicAlertDialog(onDismissRequest = onDismiss) {
-            Box(Modifier.width(360.dp)) { content() }
-        }
-    } else {
-        Dialog(
-            onDismissRequest = onDismiss,
-            properties = DialogProperties(usePlatformDefaultWidth = false),
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        val backProgress = rememberSheetBackProgress(LocalPopupSession.current?.state?.acceptsInput != false) { onDismiss() }
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(24.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            val backProgress = rememberSheetBackProgress(LocalPopupSession.current?.state?.acceptsInput != false) { onDismiss() }
             Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
-                        .padding(24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier.widthIn(max = 560.dp).fillMaxWidth().graphicsLayer {
-                        scaleX = 1f - 0.1f * backProgress.value
-                        scaleY = scaleX
-                    },
-                ) { content() }
-            }
+                Modifier.widthIn(max = 560.dp).fillMaxWidth().graphicsLayer {
+                    scaleX = 1f - 0.1f * backProgress.value
+                    scaleY = scaleX
+                },
+            ) { content() }
         }
     }
 }

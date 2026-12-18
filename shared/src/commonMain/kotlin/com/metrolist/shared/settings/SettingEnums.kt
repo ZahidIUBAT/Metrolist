@@ -57,7 +57,6 @@ enum class SliderStyle {
 
     // Last, since portable settings store the ordinal.
     DEFAULT_BUFFERED,
-    METRO,
     ;
 
     // Draws the stock Material 3 slider; DEFAULT_BUFFERED also shades the buffered part on it.

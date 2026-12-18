@@ -90,7 +90,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongMetadataState
-import com.metrolist.shared.ui.sound.MetroEasterEggState
 import com.metrolist.shared.utils.normalizePlaybackTempo
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkPlayer
 import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
@@ -1641,9 +1640,7 @@ class ExoPlaybackPlayer(
         resumePlayback: Boolean,
         backward: Boolean,
     ) {
-        val destination = if (backward) queue.state.value.let { it.entries.getOrNull(it.currentIndex + 1)?.key } else null
         if (resumePlayback && nextStarted && skipDuringCrossfade?.invoke() == true) {
-            MetroEasterEggState.markSkip(destination)
             return
         }
         advanceWithPreloadedNext(
@@ -1651,7 +1648,6 @@ class ExoPlaybackPlayer(
                 resumePlayback && wantsPlayback && !nextStarted &&
                     (nextPlaylistIndex != C.INDEX_UNSET || nextPlayer?.playbackState == Player.STATE_READY),
             consume = {
-                MetroEasterEggState.markSkip(destination)
                 consumePreloadedNext?.invoke() == true
             },
             advance = { request(queue.next(), resumePlayback = resumePlayback, backward = backward) },
@@ -3620,7 +3616,6 @@ class ExoPlaybackPlayer(
     ) {
         song ?: return
         finishFadingOut()
-        MetroEasterEggState.markSkip(if (backward) currentQueueEntryKey() else null)
         cancelNextInternal()
         val startPositionMs = positionMs.coerceAtLeast(0L)
         requestCounter++

@@ -22,15 +22,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
@@ -52,7 +47,6 @@ import com.metrolist.shared.generated.resources.ready_to_migrate
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.onboarding.OnboardingPage
@@ -70,23 +64,10 @@ internal fun OnboardingContent(
     onRestore: () -> Unit,
     previousContent: OnboardingPageContent? = null,
 ) {
-    val isTv = LocalIsTv.current
-    val preferredActionFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(isTv, content.page, content.isWorking) {
-        if (isTv && !content.isWorking) {
-            withFrameNanos { }
-            preferredActionFocusRequester.requestFocus()
-        }
-    }
     SharedOnboardingContent(
         content = content,
         previousContent = previousContent,
-        preferredActionModifier =
-            if (isTv) {
-                Modifier.focusRequester(preferredActionFocusRequester)
-            } else {
-                Modifier
-            },
+        preferredActionModifier = Modifier,
         welcomeContent = { modifier ->
             val iconRes =
                 if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {

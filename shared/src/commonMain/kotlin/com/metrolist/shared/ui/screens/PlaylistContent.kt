@@ -40,7 +40,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,7 +63,6 @@ import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistSearchIndices
 import com.metrolist.shared.model.playlistTotalDuration
 import com.metrolist.shared.model.withLocalArtwork
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -83,7 +81,6 @@ import com.metrolist.shared.ui.components.totalDurationText
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -91,7 +88,6 @@ import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.widthBreakpoint
-import com.metrolist.shared.ui.tv.TvReorderScrollTarget
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -258,16 +254,10 @@ fun PlaylistContent(
         )
     val songKeys = preparedSongKeys ?: remember(displayedSongs) { displayedSongs.playlistLazyItemKeys() }
 
-    val isTv = LocalIsTv.current
-    var tvScrollTarget by remember(playlist?.id) { mutableStateOf<TvReorderScrollTarget?>(null) }
     val moveAndCommit: (Int, Int) -> Unit = { from, to ->
-        if (isTv) {
-            tvScrollTarget = TvReorderScrollTarget(songKeys[from], from)
-        } else {
-            val firstIndex = activeListState.firstVisibleItemIndex
-            val firstOffset = activeListState.firstVisibleItemScrollOffset
-            activeListState.requestScrollToItem(firstIndex, firstOffset)
-        }
+        val firstIndex = activeListState.firstVisibleItemIndex
+        val firstOffset = activeListState.firstVisibleItemScrollOffset
+        activeListState.requestScrollToItem(firstIndex, firstOffset)
         onReorder(from, to)
         onReorderFinished()
     }
@@ -342,19 +332,6 @@ fun PlaylistContent(
                                 }
                             )
                     }
-                LaunchedEffect(tvScrollTarget, songKeys, leadingItems) {
-                    val target = tvScrollTarget ?: return@LaunchedEffect
-                    val index = target.listIndex(songKeys, leadingItems) ?: return@LaunchedEffect
-                    withFrameNanos { }
-                    val layout = activeListState.layoutInfo
-                    val visible =
-                        layout.visibleItemsInfo.any {
-                            it.key == target.key && it.index == index && it.offset >= layout.viewportStartOffset &&
-                                it.offset + it.size <= layout.viewportEndOffset
-                        }
-                    if (!visible) activeListState.animateScrollToItem(index)
-                    tvScrollTarget = null
-                }
                 val mediumArtworkSize =
                     if (isDesktop && isMedium) {
                         mediumCollectionArtworkSize(
@@ -882,9 +859,7 @@ private fun LazyItemScope.PlaylistSongItem(
             )
         }
     } else {
-        val isTv = LocalIsTv.current
         val moveMenuExpanded = remember { mutableStateOf(false) }
-        val openMoveMenu = { moveMenuExpanded.value = true }
         ReorderableItem(
             state = reorderableState,
             key = key,
@@ -906,12 +881,12 @@ private fun LazyItemScope.PlaylistSongItem(
                     isDownloaded = isDownloaded,
                     onClick = onClick,
                     onShowMenu = onShowMenu,
-                    onLongClick = if (isTv) openMoveMenu else onLongClick,
+                    onLongClick = onLongClick,
                     onArtistClick = onArtistClick,
                     trailingContent = trailingContent,
                     modifier =
-                        modifier.then(if (isTv) Modifier.artworkMenuActions(openMoveMenu) else Modifier).longPressDraggableHandle(
-                            enabled = !isTv,
+                        modifier.longPressDraggableHandle(
+                            enabled = true,
                             onDragStarted = { _ ->
                                 haptics.perform(HapticEvent.DRAG_START)
                                 onReorderDragStarted()
@@ -919,14 +894,14 @@ private fun LazyItemScope.PlaylistSongItem(
                         ),
                     showThumbnail = true,
                     clickableMetadata = isDesktop,
-                    longClickEnabled = isTv,
+                    longClickEnabled = false,
                     leadingContent = {
                         ReorderMenu(
                             onMoveUp = onMoveUp,
                             onMoveDown = onMoveDown,
                             onMoveToTop = onMoveToTop,
                             onMoveToBottom = onMoveToBottom,
-                            dragHandleModifier = if (isTv) Modifier else dragHandleModifier,
+                            dragHandleModifier = dragHandleModifier,
                             expandedState = moveMenuExpanded,
                         )
                     },

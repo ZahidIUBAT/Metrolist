@@ -34,7 +34,6 @@ import com.metrolist.shared.model.resetSongMetadata
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
@@ -95,7 +94,6 @@ fun SongMenu(
     var showDetails by remember(song.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val menuSheetState = rememberModalSheetState(confirmValueChange = { it != SheetValue.Hidden || !downloadAction.isConfirming() })
-    val isTv = LocalIsTv.current
     val isMouseInput = LocalContextMenuAnchor.current.isMouseInput
     val showSongDetails: () -> Unit = {
         if (onShowInfo != null) {
@@ -103,7 +101,7 @@ fun SongMenu(
             onDismiss()
         } else {
             scope.launch {
-                if (isTv || isMouseInput || menuSheetState.hide()) showDetails = true
+                if (isMouseInput || menuSheetState.hide()) showDetails = true
             }
         }
     }

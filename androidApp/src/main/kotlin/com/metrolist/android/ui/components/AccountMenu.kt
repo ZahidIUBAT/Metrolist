@@ -10,7 +10,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.ui.components.AccountPopupDialog
-import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 
 @Composable
@@ -26,8 +25,6 @@ fun AccountMenu(
     val authManager = remember(context) { AuthManager() }
     val initialFocusRequester = remember { FocusRequester() }
     var logoutAfterClose by remember { mutableStateOf(false) }
-    RequestTvFocus(initialFocusRequester)
-
     AccountPopupDialog(
         isSignedIn = authManager.isLoggedIn,
         accountName = authManager.accountName.takeIf { it.isNotBlank() },

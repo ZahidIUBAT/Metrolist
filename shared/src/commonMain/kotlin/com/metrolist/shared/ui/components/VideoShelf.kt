@@ -28,7 +28,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import org.jetbrains.compose.resources.stringResource
@@ -94,7 +93,7 @@ fun VideoShelf(
                 isPlaying = playback.isPlaying,
                 enabled = enabled,
                 largeText = isWide,
-                clickableMetadata = isWide && !LocalIsTv.current,
+                clickableMetadata = isWide,
             )
         }
     }

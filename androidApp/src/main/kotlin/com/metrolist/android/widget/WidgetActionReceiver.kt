@@ -39,14 +39,6 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 PlaylistWidgetReceiver.ACTION_PLAY_TARGET,
                 -> intent.action
 
-                TurntableWidgetReceiver.ACTION_TURNTABLE_PLAY_PAUSE -> MusicWidgetReceiver.ACTION_PLAY_PAUSE
-
-                TurntableWidgetReceiver.ACTION_TURNTABLE_NEXT -> MusicWidgetReceiver.ACTION_NEXT
-
-                TurntableWidgetReceiver.ACTION_TURNTABLE_PREVIOUS -> MusicWidgetReceiver.ACTION_PREVIOUS
-
-                TurntableWidgetReceiver.ACTION_UPDATE_TURNTABLE_WIDGET -> MusicWidgetReceiver.ACTION_UPDATE_WIDGET
-
                 else -> null
             } ?: return
 
@@ -67,12 +59,6 @@ class WidgetActionReceiver : BroadcastReceiver() {
                         }
                         val manager = GlobalContext.get().get<MetrolistWidgetManager>()
                         manager.updateIdleMusicWidgets(widgets.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java)))
-                        manager.updateIdleExpressiveWidgets(
-                            widgets.getAppWidgetIds(ComponentName(context, ExpressiveWidgetReceiver::class.java)),
-                        )
-                        manager.updateIdleTurntableWidgets(
-                            widgets.getAppWidgetIds(ComponentName(context, TurntableWidgetReceiver::class.java)),
-                        )
                         if (MusicService.isRunning) {
                             context.startService(Intent(context, MusicService::class.java).setAction(serviceAction))
                         }

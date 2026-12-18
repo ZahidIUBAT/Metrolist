@@ -186,7 +186,6 @@ import com.metrolist.shared.recognition.RecognitionResult
 import com.metrolist.shared.recognition.RecognitionStatus
 import com.metrolist.shared.recognition.toSongItem
 import com.metrolist.shared.state.SongLikeState
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
 import com.metrolist.shared.ui.components.isLikedAsState
@@ -226,7 +225,6 @@ fun RecognitionScreen(
     val database: MusicDatabase = koinInject()
     val playerConnection = LocalPlayerConnection.current
     val scope = rememberCoroutineScope()
-    val isTv = LocalIsTv.current
     val hasMicrophone =
         remember(context) {
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)
@@ -312,7 +310,7 @@ fun RecognitionScreen(
     }
 
     LaunchedEffect(pendingLaunchStart, canCapture, status) {
-        if (pendingLaunchStart && !isTv && canCapture) {
+        if (pendingLaunchStart && canCapture) {
             MusicRecognitionService.consumeLaunchStart()
             if (status !is RecognitionStatus.Listening && status !is RecognitionStatus.Processing) {
                 startRecognition()
@@ -350,7 +348,7 @@ fun RecognitionScreen(
     }
 
     LaunchedEffect(Unit) {
-        if (!isTv && canCapture && status is RecognitionStatus.Ready) startRecognition()
+        if (canCapture && status is RecognitionStatus.Ready) startRecognition()
     }
 
     BackHandler(enabled = status !is RecognitionStatus.Ready) {

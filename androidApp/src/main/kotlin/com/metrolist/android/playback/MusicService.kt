@@ -65,7 +65,6 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
 import com.metrolist.android.models.decodePersistPlayerState
-import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
@@ -520,8 +519,7 @@ class MusicService :
         !isDestroying && isRunning && Settings.shared.resumeOnBluetoothConnect &&
             playbackRestoreJob.isCompleted && player.playbackState == Player.STATE_READY && !player.wantsPlayback &&
             player.currentSong.value != null &&
-            !AndroidDeviceConnect.manager.remote.willStartRemotePlayback &&
-            !shouldPauseLocalPlaybackInBackground()
+            !AndroidDeviceConnect.manager.remote.willStartRemotePlayback
 
     private fun BluetoothResume.isCurrent() =
         canResumeOnBluetoothConnect() && player.latestQueuePlaybackRequestId == requestId &&
@@ -808,20 +806,6 @@ class MusicService :
                 stopPlaybackService()
             }
         }
-        serviceScope.launch {
-            if (!isAndroidTv()) return@launch
-            ProcessLifecycleOwner
-                .get()
-                .lifecycle.currentStateFlow
-                .map { it.isAtLeast(Lifecycle.State.STARTED) }
-                .distinctUntilChanged()
-                .collect { foreground ->
-                    // On TV, users expect audio to stop when they leave the app; phones keep background playback.
-                    if (!foreground && shouldPauseLocalPlaybackInBackground()) {
-                        player.pause()
-                    }
-                }
-        }
     }
 
     private suspend fun stopPlaybackService(stillUnneeded: () -> Boolean = { true }) {
@@ -845,17 +829,6 @@ class MusicService :
                 .get()
                 .lifecycle.currentState
                 .isAtLeast(Lifecycle.State.STARTED)
-
-    private fun shouldPauseLocalPlaybackInBackground(): Boolean =
-        isAndroidTv() &&
-            Settings.shared.stopMusicOnTaskClear &&
-            !ProcessLifecycleOwner
-                .get()
-                .lifecycle.currentState
-                .isAtLeast(Lifecycle.State.STARTED) &&
-            AndroidDeviceConnect.manager.state.value.peers.none {
-                it.state == DeviceConnectManager.PeerState.CONNECTED
-            }
 
 
     private fun observeAndroidAutoConnection() {

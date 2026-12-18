@@ -44,15 +44,11 @@ internal data class WidgetState(
 private const val ARTWORK_CORNER_FRACTION = 0.28f
 private const val MAX_WIDGET_ARTWORK_SIZE = 240
 private const val SHAPE_MASK_SIZE = 96
-private const val PILL_ARTWORK_WIDTH = 280
-private const val PILL_ARTWORK_HEIGHT = 152
 private const val WIDE_CARD_ARTWORK_WIDTH = 280
 private const val WIDE_CARD_ARTWORK_HEIGHT = 160
 
 private val cookie12Mask: Bitmap by lazy { createMaterialShapeMask(cookie12Polygon()) }
 private val cookie9Mask: Bitmap by lazy { createMaterialShapeMask(cookie9Polygon()) }
-private val pillMask: Bitmap by lazy { createPillMask() }
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun cookie12Polygon(): RoundedPolygon = MaterialShapes.Cookie12Sided
 
@@ -62,8 +58,6 @@ private fun cookie9Polygon(): RoundedPolygon = MaterialShapes.Cookie9Sided
 internal fun cookie12MaskBitmap(): Bitmap = cookie12Mask
 
 internal fun cookie9MaskBitmap(): Bitmap = cookie9Mask
-
-internal fun pillMaskBitmap(): Bitmap = pillMask
 
 internal fun artworkCornerRadius(size: Int): Float = size * ARTWORK_CORNER_FRACTION
 
@@ -102,29 +96,6 @@ private fun getPolygonBitmap(
     return output
 }
 
-internal fun getPillArtworkBitmap(
-    bitmap: Bitmap,
-    addPlayScrim: Boolean = true,
-): Bitmap {
-    val output = createBitmap(PILL_ARTWORK_WIDTH, PILL_ARTWORK_HEIGHT)
-    val canvas = Canvas(output)
-    val rect = RectF(0f, 0f, PILL_ARTWORK_WIDTH.toFloat(), PILL_ARTWORK_HEIGHT.toFloat())
-    val radius = PILL_ARTWORK_HEIGHT / 2f
-    val paint =
-        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            shader = widgetArtworkShader(bitmap, PILL_ARTWORK_WIDTH, PILL_ARTWORK_HEIGHT)
-        }
-    canvas.drawRoundRect(rect, radius, radius, paint)
-    if (addPlayScrim) {
-        val scrim =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.argb(128, 0, 0, 0)
-            }
-        canvas.drawRoundRect(rect, radius, radius, scrim)
-    }
-    return output
-}
-
 internal fun getWideCardArtworkBitmap(bitmap: Bitmap): Bitmap {
     val output = createBitmap(WIDE_CARD_ARTWORK_WIDTH, WIDE_CARD_ARTWORK_HEIGHT)
     val canvas = Canvas(output)
@@ -148,19 +119,6 @@ private fun createMaterialShapeMask(polygon: RoundedPolygon): Bitmap {
             style = Paint.Style.FILL
         }
     Canvas(output).drawPath(path, paint)
-    return output
-}
-
-private fun createPillMask(): Bitmap {
-    val output = createBitmap(PILL_ARTWORK_WIDTH, PILL_ARTWORK_HEIGHT)
-    val rect = RectF(0f, 0f, PILL_ARTWORK_WIDTH.toFloat(), PILL_ARTWORK_HEIGHT.toFloat())
-    val radius = PILL_ARTWORK_HEIGHT / 2f
-    val paint =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            style = Paint.Style.FILL
-        }
-    Canvas(output).drawRoundRect(rect, radius, radius, paint)
     return output
 }
 
