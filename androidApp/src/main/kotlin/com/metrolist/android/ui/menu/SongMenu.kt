@@ -9,16 +9,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.db.MusicDatabase
@@ -30,8 +27,6 @@ import com.metrolist.shared.generated.resources.refetch_desc
 import com.metrolist.shared.generated.resources.removed_dislike
 import com.metrolist.shared.generated.resources.share_song
 import com.metrolist.shared.generated.resources.song_updated
-import com.metrolist.shared.generated.resources.suggested_to_host
-import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.editSongMetadata
 import com.metrolist.shared.model.isPodcast
@@ -85,7 +80,6 @@ fun SongMenu(
     onHideFromLibrary: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
 ) {
-    val suggestedToHostText = stringResource(Res.string.suggested_to_host)
 
     val blockedArtistText = pluralStringResource(Res.plurals.blocked_artists_count, 1, 1)
     val dislikedText = stringResource(Res.string.disliked_song)
@@ -97,12 +91,6 @@ fun SongMenu(
     val downloadAction = rememberMediaDownloadAction(song, onDismiss, onDownload)
     val speedDialToggle = rememberSpeedDialToggle(song)
     val addToPlaylist = LocalPlaylistAdder.current
-    val listenTogetherManager = LocalListenTogetherManager.current
-    val listenTogetherRole by listenTogetherManager?.role?.collectAsState()
-        ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
-    val isInListenTogetherRoom by listenTogetherManager?.isInRoom?.collectAsState()
-        ?: remember { mutableStateOf(false) }
-    val isGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     var showEditDialog by remember { mutableStateOf(false) }
     var showDetails by remember(song.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -127,7 +115,6 @@ fun SongMenu(
             onDismiss = { if (!downloadAction.isConfirming()) onDismiss() },
             isLiked = isLiked,
             isDisliked = SongLikeState.isDislikedAsState(song.id),
-            isGuest = isGuest,
             isPinned = speedDialToggle.isPinned,
             downloadState =
                 if (downloadAction.isDownloaded) {
@@ -173,10 +160,6 @@ fun SongMenu(
                     clipboard?.setPrimaryClip(ClipData.newPlainText("Metrolist", ShareUrls.song(song.id)))
                     Unit
                 },
-            onSuggestToHost = {
-                AndroidListenTogetherManager.suggestTrack(song)
-                Toast.makeText(context, suggestedToHostText, Toast.LENGTH_SHORT).show()
-            },
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
             onTogglePin = speedDialToggle.toggle,

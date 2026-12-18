@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
-import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
 import com.metrolist.shared.generated.resources.recognize_nearby_music
@@ -74,7 +73,6 @@ val Screen.labelRes: StringResource?
             Screen.EasterEgg -> Res.string.mysterious_fourth_tab
             Screen.Settings -> Res.string.settings
             Screen.History -> Res.string.menu_history
-            Screen.ListenTogether -> Res.string.listen_together
             else -> null
         }
 
@@ -86,7 +84,6 @@ val Screen.icon: ImageVector?
             Screen.Search -> MetrolistIcons.Outlined.Search
             Screen.Settings -> MetrolistIcons.Outlined.Settings
             Screen.History -> MetrolistIcons.Outlined.History
-            Screen.ListenTogether -> MetrolistIcons.Outlined.Group
             else -> null
         }
 
@@ -99,7 +96,6 @@ val Screen.iconFilled: ImageVector?
             Screen.EasterEgg -> MetrolistIcons.Filled.QuestionMark
             Screen.Settings -> MetrolistIcons.Filled.Settings
             Screen.History -> MetrolistIcons.Filled.History
-            Screen.ListenTogether -> MetrolistIcons.Outlined.Group
             else -> null
         }
 

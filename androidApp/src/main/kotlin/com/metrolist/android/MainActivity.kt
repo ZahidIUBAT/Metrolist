@@ -54,7 +54,6 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.display.applyRefreshRatePreference
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.OnboardingDestination
 import com.metrolist.android.onboarding.OnboardingScreen
@@ -116,7 +115,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_IMPORT_RESULT_MESSAGE = "import_result_message"
         const val ACTION_DOWNLOADS = "com.metrolist.music.action.DOWNLOADS"
         const val ACTION_DOWNLOADS_CANCEL_ALL = "com.metrolist.music.action.DOWNLOADS_CANCEL_ALL"
-        const val ACTION_LISTEN_TOGETHER = "com.metrolist.music.action.LISTEN_TOGETHER"
         const val ACTION_LIBRARY = "com.metrolist.music.action.LIBRARY"
         const val ACTION_UPDATES = "com.metrolist.music.action.UPDATES"
         const val EXTRA_UPDATE_INSTALL_ERROR = "update_install_error"
@@ -269,7 +267,7 @@ class MainActivity : ComponentActivity() {
                     wantVideo = Settings.shared.videoViewerVisible,
                     canPlayLocally =
                         PlaybackNetworkStateStore.current.connected &&
-                            !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive,
+                            !AndroidDeviceConnect.manager.remote.isActive,
                 ) { source ->
                     get<StreamResolver>().resolve(
                         source.id,

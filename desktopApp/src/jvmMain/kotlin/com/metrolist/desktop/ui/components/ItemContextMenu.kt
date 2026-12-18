@@ -81,7 +81,6 @@ import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.content.PodcastState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.CachedSongEntry
 import com.metrolist.desktop.storage.DownloadManager
@@ -136,7 +135,6 @@ import com.metrolist.shared.generated.resources.start_radio
 import com.metrolist.shared.generated.resources.stored_remove_selected_message
 import com.metrolist.shared.generated.resources.stored_remove_selected_title
 import com.metrolist.shared.generated.resources.subscribe
-import com.metrolist.shared.generated.resources.suggest_to_host
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
 import com.metrolist.shared.generated.resources.unsubscribe
@@ -313,7 +311,6 @@ fun SongContextMenu(
         val playback = LocalPlaybackController.current
         val isLiked = SongLikeState.isLikedAsState(song.id)
         val isDisliked = SongLikeState.isDislikedAsState(song.id)
-        val isGuest = PlayerState.isListenTogetherGuest()
         val downloadState = mediaDownloadState(song.id)
         val isPinned = song.id in HomeState.uiState.speedDialPinnedIds
         val queueSong = song.fromPlaylist(queuePlaylistId)
@@ -323,7 +320,6 @@ fun SongContextMenu(
             onDismiss = onDismiss,
             isLiked = isLiked,
             isDisliked = isDisliked,
-            isGuest = isGuest,
             isPinned = isPinned,
             downloadState = downloadState,
             downloadProgress = ((LibraryState.downloadProgress[song.id] ?: 0f) * 100).toInt(),
@@ -349,7 +345,6 @@ fun SongContextMenu(
                 onDismiss()
             },
             onShare = { shareSong(song) },
-            onSuggestToHost = { suggestToHost(song) },
             onPlayNext = { sharedMenuQueueAdditions.enqueue(song, listOf(queueSong), playback) { playNext() } },
             onAddToQueue = { sharedMenuQueueAdditions.enqueue(song, listOf(queueSong), playback) { addToQueue() } },
             onTogglePin = {
@@ -781,7 +776,6 @@ fun EpisodeContextMenu(
     MediaContextMenu(expanded = expanded, offset = offset, onDismiss = onDismiss) {
         val playback = LocalPlaybackController.current
         val song = episode.toSongItem()
-        val isGuest = PlayerState.isListenTogetherGuest()
         MediaMenuModel(
             title = episode.title,
             subtitle = episode.author?.name,
@@ -792,7 +786,7 @@ fun EpisodeContextMenu(
                         MetrolistIcons.Filled.PlayArrow,
                         stringResource(Res.string.play),
                         enabled =
-                            !isGuest && !episode.isUnavailable,
+                            !episode.isUnavailable,
                     ) {
                         sharedMenuPlayState.cancel()
                         sharedMenuQueueAdditions.cancel()
@@ -810,38 +804,26 @@ fun EpisodeContextMenu(
                 ),
             actionGroups =
                 listOf(
-                    if (isGuest) {
-                        listOf(
-                            PlayerMenuAction(
-                                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
-                                stringResource(Res.string.suggest_to_host),
-                                enabled = !episode.isUnavailable,
-                            ) {
-                                suggestToHost(song)
-                                onDismiss()
-                            },
-                        )
-                    } else {
-                        listOf(
-                            PlayerMenuAction(
-                                MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
-                                stringResource(Res.string.play_next),
-                                enabled = !episode.isUnavailable,
-                            ) {
-                                sharedMenuQueueAdditions.enqueue(song, listOf(song), playback) { playNext() }
-                                onDismiss()
-                            },
-                            PlayerMenuAction(
-                                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
-                                stringResource(Res.string.add_to_queue),
-                                enabled = !episode.isUnavailable,
-                            ) {
-                                sharedMenuQueueAdditions.enqueue(song, listOf(song), playback) { addToQueue() }
-                                onDismiss()
-                            },
-                        )
-                    },
-                    listOfNotNull(
+
+                    listOf(
+                        PlayerMenuAction(
+                            MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
+                            stringResource(Res.string.play_next),
+                            enabled = !episode.isUnavailable,
+                        ) {
+                            sharedMenuQueueAdditions.enqueue(song, listOf(song), playback) { playNext() }
+                            onDismiss()
+                        },
+                        PlayerMenuAction(
+                            MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                            stringResource(Res.string.add_to_queue),
+                            enabled = !episode.isUnavailable,
+                        ) {
+                            sharedMenuQueueAdditions.enqueue(song, listOf(song), playback) { addToQueue() }
+                            onDismiss()
+                        },
+                    )
+                                    listOfNotNull(
                         onToggleSaved?.let { action ->
                             PlayerMenuAction(
                                 MetrolistIcons.Outlined.LibraryAdd,
@@ -920,10 +902,6 @@ private fun showAddToPlaylist(song: SongItem) {
 
 private fun shareSong(song: SongItem) {
     AppState.copyToClipboard(ShareUrls.song(song.id))
-}
-
-private fun suggestToHost(song: SongItem) {
-    ListenTogetherState.suggestTrack(song)
 }
 
 @Composable

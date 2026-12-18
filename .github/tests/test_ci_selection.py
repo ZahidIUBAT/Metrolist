@@ -91,7 +91,7 @@ class CIWorkflowTest(unittest.TestCase):
             tasks = self.task_arguments("reusable-desktop-verify.yml", "Build and verify desktop app",
                                         {"${{ matrix.arch }}": "x64", "${{ inputs.compile }}": compile})
             for task in (":shared:desktopTest", ":desktopApp:jvmTest", ":desktopApp:ktlintCheck",
-                         ":shared:ktlintCheck", ":listenTogetherProto:ktlintCheck"):
+                         ":shared:ktlintCheck):
                 self.assertIn(task, tasks)
             self.assertEqual(":desktopApp:compileKotlinJvm" in tasks, compile == "true")
             self.assertNotIn(":desktopApp:assemble", tasks)

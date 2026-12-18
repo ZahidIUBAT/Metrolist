@@ -131,7 +131,7 @@ jobs:
             tasks=(
               :shared:desktopTest :desktopApp:jvmTest :desktopApp:ktlintCheck
               :shared:verifyDesktopJarIntegrity
-              :shared:ktlintCheck :listenTogetherProto:ktlintCheck
+              :shared:ktlintCheck
             )
             if [[ '${{ inputs.compile }}' == 'true' ]]; then
               tasks+=(:desktopApp:compileKotlinJvm)

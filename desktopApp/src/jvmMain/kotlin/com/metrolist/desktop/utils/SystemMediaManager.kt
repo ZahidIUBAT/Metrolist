@@ -126,7 +126,6 @@ object SystemMediaManager {
     }
 
     private fun handle(event: MediaControlEvent) {
-        val guest = PlayerState.isListenTogetherGuest()
         when (event) {
             MediaControlEvent.Play -> {
                 PlayerState.play()
@@ -145,19 +144,19 @@ object SystemMediaManager {
             }
 
             MediaControlEvent.Next -> {
-                if (!guest) PlayerState.skipNext(fromRemoteControl = true)
+                PlayerState.skipNext(fromRemoteControl = true)
             }
 
             MediaControlEvent.Previous -> {
-                if (!guest) PlayerState.skipPrevious(fromRemoteControl = true)
+                PlayerState.skipPrevious(fromRemoteControl = true)
             }
 
             is MediaControlEvent.SeekBy -> {
-                if (!guest) PlayerState.seekRelative(event.offsetMs)
+                PlayerState.seekRelative(event.offsetMs)
             }
 
             is MediaControlEvent.SetPosition -> {
-                if (!guest) PlayerState.seekToPosition(event.positionMs)
+                PlayerState.seekToPosition(event.positionMs)
             }
 
             is MediaControlEvent.SetVolume -> {
@@ -165,7 +164,7 @@ object SystemMediaManager {
             }
 
             is MediaControlEvent.OpenUri -> {
-                if (!guest) DesktopUrlHandler.handleUrl(event.uri)
+                DesktopUrlHandler.handleUrl(event.uri)
             }
 
             MediaControlEvent.Raise -> {

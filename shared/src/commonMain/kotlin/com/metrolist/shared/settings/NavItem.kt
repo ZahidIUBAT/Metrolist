@@ -12,7 +12,6 @@ object NavigationId {
     const val LIBRARY = "library"
     const val HISTORY = "history"
     const val STATISTICS = "stats"
-    const val LISTEN_TOGETHER = "together"
 }
 
 @Serializable

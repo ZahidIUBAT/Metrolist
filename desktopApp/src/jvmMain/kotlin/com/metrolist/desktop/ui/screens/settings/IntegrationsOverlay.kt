@@ -18,13 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.desktop.auth.DesktopDiscordLogin
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.screens.DiscordLoginDialog
 import com.metrolist.shared.discord.openDiscordUrl
@@ -84,7 +84,6 @@ fun IntegrationsOverlay(colorScheme: ColorScheme) {
                         onStartDiscordLogin = discordLogin::start,
                         discordLoginInProgress = discordLogin.session != null || discordLogin.exchanging,
                         deviceConnect = rememberDeviceConnectSettingsHost(),
-                        listenTogetherManager = ListenTogetherState.listenTogetherManager,
                         onOpenUrl = { openDiscordUrl(it, null) },
                         onCopyText = { _, text -> AppState.copyToClipboard(text) },
                     ),

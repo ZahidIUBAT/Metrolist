@@ -58,7 +58,6 @@ enum class SettingsPageId {
     SUPPORTED_LINKS,
     DEVICE_CONNECT,
     REMOTE_API,
-    LISTEN_TOGETHER,
 }
 
 enum class SettingsChangeEffect {

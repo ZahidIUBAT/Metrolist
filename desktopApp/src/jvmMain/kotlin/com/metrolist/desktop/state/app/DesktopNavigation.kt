@@ -1,13 +1,11 @@
 package com.metrolist.desktop.state.app
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 
 object DesktopNavigation {
-    var listenTogetherRoomCode by mutableStateOf<String?>(null)
 
     // shortcut: Bridge legacy desktop state until shared screens accept Navigator directly.
     private var boundNavigator: Navigator? = null
@@ -25,15 +23,6 @@ object DesktopNavigation {
 
     fun navigate(route: Screen) {
         navigator.navigate(route)
-    }
-
-    fun openListenTogetherInvitation(
-        roomCode: String,
-        joinRoom: (String) -> Boolean,
-    ) {
-        listenTogetherRoomCode = roomCode
-        navigate(Screen.ListenTogether)
-        if (joinRoom(roomCode)) listenTogetherRoomCode = null
     }
 
     fun goBack(): Boolean {

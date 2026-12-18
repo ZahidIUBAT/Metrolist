@@ -7,19 +7,14 @@ package com.metrolist.desktop.utils
 
 import com.metrolist.desktop.auth.DesktopDiscordLogin
 import com.metrolist.desktop.auth.parseDiscordLoginCallback
-import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.content.PodcastState
 import com.metrolist.desktop.state.content.SearchState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.innertubex.utils.YouTubeUrlParser
-import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.utils.extractListenTogetherRoomCode
-import com.metrolist.shared.utils.isListenTogetherUrl
 import com.metrolist.shared.utils.parseYouTubePodcastId
 import com.metrolist.shared.utils.parseYouTubeUrl
 import java.awt.Desktop
@@ -62,7 +57,6 @@ object DesktopUrlHandler {
         if (rawInput.isNullOrBlank()) return false
         val normalized = normalizeUrl(rawInput) ?: return false
         if (parseDiscordLoginCallback(normalized) != null) return true
-        if (isListenTogetherUrl(normalized)) return true
         return parseYouTubePodcastId(normalized) != null || parseYouTubeUrl(normalized) != null
     }
 
@@ -118,13 +112,6 @@ object DesktopUrlHandler {
     private fun executeOpenUrl(url: String) {
         ComposeTrayManager.showWindow()
         if (parseDiscordLoginCallback(url) != null && DesktopDiscordLogin.flow.handleCallback(url)) return
-
-        val roomCode = extractListenTogetherRoomCode(url)
-        if (roomCode != null) {
-            if (!Settings.shared.listenTogetherEnabled) return
-            DesktopNavigation.openListenTogetherInvitation(roomCode) { ListenTogetherState.listenTogetherManager.joinRoom(it) }
-            return
-        }
 
         val podcastId = parseYouTubePodcastId(url)
         val parsed = parseYouTubeUrl(url)

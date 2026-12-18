@@ -84,7 +84,6 @@ fun Settings.desktopSidebarNavItems(): List<NavItem> =
             NavItem(NavigationId.LIBRARY),
             NavItem(NavigationId.HISTORY),
             NavItem(NavigationId.STATISTICS),
-            NavItem(NavigationId.LISTEN_TOGETHER),
         )
     }
 

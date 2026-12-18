@@ -178,7 +178,6 @@ internal fun MobileLibrary(
     viewModel: LibraryViewModel,
     database: MusicDatabase,
     playbackController: PlaybackController,
-    guestPlaybackLocked: Boolean,
     onItemClick: (YTItem) -> Unit,
     onAutoPlaylistClick: (String, String) -> Unit,
     onSwipeFeedback: (String) -> Unit,
@@ -383,7 +382,7 @@ internal fun MobileLibrary(
                         SongSwipeActions(
                             ytItem,
                             onSwipeFeedback,
-                            enabled = !guestPlaybackLocked && !ytItem.isUnavailable,
+                            enabled = !ytItem.isUnavailable,
                             shape = RoundedCornerShape(ThumbnailCornerRadius),
                             content = libraryItemContent,
                         )

@@ -101,22 +101,6 @@ sealed class Screen : NavKey {
     ) : Screen()
 
     @Serializable
-
-    data object ListenTogether : Screen()
-
-    @Serializable
-    data object ListenTogetherSettings : Screen()
-
-    @Serializable
-    data object ListenTogetherServer : Screen()
-
-    @Serializable
-    data object ListenTogetherBlockedUsers : Screen()
-
-    @Serializable
-    data object ListenTogetherLogs : Screen()
-
-    @Serializable
     data object History : Screen()
 
     @Serializable
@@ -156,7 +140,6 @@ val Screen.navigationId: String?
             Screen.Home -> NavigationId.HOME
             Screen.Library -> NavigationId.LIBRARY
             Screen.History -> NavigationId.HISTORY
-            Screen.ListenTogether -> NavigationId.LISTEN_TOGETHER
             else -> null
         }
 
@@ -165,7 +148,6 @@ fun screenForNavigationId(id: String): Screen? =
         NavigationId.HOME -> Screen.Home
         NavigationId.LIBRARY -> Screen.Library
         NavigationId.HISTORY -> Screen.History
-        NavigationId.LISTEN_TOGETHER -> Screen.ListenTogether
         else -> null
     }
 

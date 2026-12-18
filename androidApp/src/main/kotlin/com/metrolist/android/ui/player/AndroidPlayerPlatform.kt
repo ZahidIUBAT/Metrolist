@@ -40,10 +40,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSource
-import com.metrolist.android.App
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
@@ -63,8 +61,6 @@ import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.remove_from_queue
 import com.metrolist.shared.generated.resources.share_lyrics
 import com.metrolist.shared.generated.resources.share_song_to_story
-import com.metrolist.shared.listentogether.ListenTogetherManager
-import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
@@ -72,7 +68,6 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.menu.listenTogetherMenuAction
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.PlayerPlatform
 import com.metrolist.shared.viewmodels.LyricsUiState
@@ -91,17 +86,8 @@ import com.metrolist.shared.ui.menu.LyricsMenu as SharedLyricsMenu
 class AndroidPlayerPlatform(
     private val activity: Activity?,
     private val playerConnection: PlayerConnection,
-    private val listenTogetherManager: ListenTogetherManager?,
 ) : PlayerPlatform {
     override val supportsVideoPlayback = true
-
-    @Composable
-    override fun isListenTogetherGuest(): Boolean {
-        val manager = listenTogetherManager
-        val role by manager?.role?.collectAsState() ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
-        val isInRoom by manager?.isInRoom?.collectAsState() ?: remember { mutableStateOf(false) }
-        return isInRoom && role == ListenTogetherRoomRole.GUEST
-    }
 
     @Composable
     override fun isDeviceConnectActive(): Boolean {
@@ -253,7 +239,6 @@ class AndroidPlayerPlatform(
         onDismiss: () -> Unit,
         onNavigateToAlbum: (String) -> Unit,
         onNavigateToArtist: (String) -> Unit,
-        onNavigateToListenTogether: () -> Unit,
         onShowSongDetails: () -> Unit,
         extraActions: List<PlayerMenuAction>,
     ) {
@@ -271,7 +256,6 @@ class AndroidPlayerPlatform(
             onDismiss = onDismiss,
             onNavigateToAlbum = onNavigateToAlbum,
             onNavigateToArtist = onNavigateToArtist,
-            onNavigateToListenTogether = onNavigateToListenTogether,
             onShowSongDetails = onShowSongDetails,
             extraActions = extraActions,
         )
@@ -483,7 +467,6 @@ class AndroidPlayerPlatform(
         onShare: () -> Unit,
         onAltShare: (() -> Unit)?,
         onDownload: () -> Unit,
-        onNavigateToListenTogether: () -> Unit,
     ) {
         SongMenu(
             song = song,
@@ -499,15 +482,8 @@ class AndroidPlayerPlatform(
             onGoToArtist = onGoToArtist,
             onRemove = onRemoveFromQueue,
             removeLabel = stringResource(Res.string.remove_from_queue),
-            additionalActions = listOfNotNull(listenTogetherMenuAction(onDismiss, onNavigateToListenTogether)),
+            additionalActions = emptyList(),
         )
     }
 
-    override fun prepareListenTogetherQueueImport(
-        title: String,
-        songs: List<SongItem>,
-    ) {
-        val manager = listenTogetherManager ?: AndroidListenTogetherManager.initialize(activity ?: App.instance, playerConnection)
-        manager.prepareQueueImport(title, songs)
-    }
 }

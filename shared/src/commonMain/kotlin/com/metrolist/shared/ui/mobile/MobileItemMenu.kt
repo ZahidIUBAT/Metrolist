@@ -22,8 +22,6 @@ import com.metrolist.shared.generated.resources.dismiss
 import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.listentogether.ListenTogetherManager
-import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.EpisodeItem
@@ -103,7 +101,6 @@ internal fun MobileItemMenu(
     database: MusicDatabase,
     playbackController: PlaybackController,
     playerSession: PlayerSession,
-    listenTogetherManager: ListenTogetherManager,
     downloadedSongIds: Set<String>,
     onDownloadSong: (SongItem) -> Unit,
     onRemoveDownloads: (List<String>) -> Unit,
@@ -125,9 +122,6 @@ internal fun MobileItemMenu(
         BuiltinPlaylistMenu(item, database, onDismiss)
         return
     }
-    val inRoom by listenTogetherManager.isInRoom.collectAsState()
-    val role by listenTogetherManager.role.collectAsState()
-    val isGuest = inRoom && role == ListenTogetherRoomRole.GUEST
     when (item) {
         is SongItem, is EpisodeItem -> {
             val song = rememberSongWithAlbum(item as? SongItem ?: (item as EpisodeItem).toSongItem())
@@ -143,7 +137,6 @@ internal fun MobileItemMenu(
                         isLiked = SongLikeState.isLikedAsState(song.id),
                         isDisliked = SongLikeState.isDislikedAsState(song.id),
                         isPinned = pin.isPinned,
-                        isGuest = isGuest,
                         onShowDetails = {
                             onDismiss()
                             onShowSongDetails(song)
@@ -152,7 +145,6 @@ internal fun MobileItemMenu(
                             song.artists.firstOrNull { it.id != null }?.let { artist ->
                                 { BlockedContent.blockArtist(artist) }
                             },
-                        onSuggestToHost = { listenTogetherManager.suggestTrack(song) },
                         downloadState =
                             if (song.id in
                                 downloadedSongIds
@@ -175,12 +167,7 @@ internal fun MobileItemMenu(
                                     }
                                 }
                             },
-                        onPlay =
-                            if (isGuest) {
-                                null
-                            } else {
-                                { playbackController.play(song.fromPlaylist(queuePlaylistId)) }
-                            },
+                        onPlay = { playbackController.play(song.fromPlaylist(queuePlaylistId)) },
                         onLike = { SongLikeState.toggleLike(song) },
                         onDislike = { playerSession.toggleDislike(song) },
                         onStartRadio = { playbackController.startRadio(song) },

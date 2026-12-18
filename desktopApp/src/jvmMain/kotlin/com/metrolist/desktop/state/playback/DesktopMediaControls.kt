@@ -11,7 +11,6 @@ internal data class DesktopMediaControls(
 internal fun desktopMediaControls(
     hasTrack: Boolean,
     loading: Boolean,
-    guest: Boolean,
     queueSize: Int,
     currentIndex: Int,
     positionMs: Long,
@@ -19,7 +18,7 @@ internal fun desktopMediaControls(
     repeatMode: RepeatMode,
     autoLoadMore: Boolean,
 ): DesktopMediaControls {
-    if (!hasTrack || loading || guest) return DesktopMediaControls()
+    if (!hasTrack || loading) return DesktopMediaControls()
     return DesktopMediaControls(
         playPause = true,
         previous =

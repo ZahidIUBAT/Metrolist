@@ -29,7 +29,6 @@ Do not propose or implement these additions:
 - Music alarms.
 - New-music notifications.
 - Multiple queues.
-- Listen Together profile pictures taken directly from local storage without uploading them.
 - Tizen TV support.
 - A web/browser client.
 - Audio visualizers.
@@ -73,7 +72,6 @@ Explain this policy and ask for a maintainer decision before coding a rejected f
 | `desktopApp` | Desktop UI and application integration. Kotlin is in `src/jvmMain/kotlin/`; resources belong in `src/desktopMain/resources/`. |
 | `iosApp` | Swift/Xcode host. Shared iOS Kotlin is in `shared/src/iosMain/`. |
 | `shared` | Reusable logic and UI in `commonMain`, JVM HTTP/SABR in `jvmSharedMain`, desktop FFmpeg in `desktopMain`. |
-| `listenTogetherProto` | JVM protobuf generation. Models and codecs live in `shared`. |
 | `metroproto` | Upstream protobuf schema submodule. Do not modify it here. |
 | `opusDecoder` | Vendored Media3/libopus JNI decoder. `buildOpusJni` is cacheable and builds ARM ABIs only. |
 
@@ -90,7 +88,6 @@ Use [development.md](docs/development.md) for setup and the code map. Before bui
 - Define preference keys in `PreferenceKeys.kt`; access them through `Settings.shared.<name>`.
 - On Android, use `stringResource()`, `colorResource()` and `painterResource()`, not `LocalContext.current` for lookups. Use `LocalResources.current` for direct access. Add `ExperimentalMaterial3Api` or `ExperimentalMaterial3ExpressiveApi` opt-ins when required.
 - Desktop Home must exclude library/local-only sections and `FEmusic_library*` browse IDs. Personalized API recommendations and Speed Dial are allowed.
-- Keep Listen Together's upstream schema, JVM generation, shared models and both codecs synchronized, including `PortableMessageCodec`. Follow [listen-together.md](docs/listen-together.md#protocol). Do not replace shared models with generated JVM types.
 
 ## Strings and locale
 
@@ -106,7 +103,7 @@ Tests cost CI time and agent context, so the suite is kept small on purpose. A t
 
 - Parsers and decoders checked against recorded or reduced fixtures: InnerTube responses, lyrics formats, XML and media containers.
 - Database migrations, backup, restore and import.
-- Credential and secret storage, crypto, and the Listen Together, Device Connect and cast codecs and protocols.
+- Credential and secret storage, crypto, and the Device Connect codec and protocol.
 - The reflection-free server suites in `shared/build.gradle.kts` and the opt-in live and LAN probes.
 
 Do not add a test by default. A bug fix or feature needs no test unless it falls in that list, and the test must fail on a realistic future break of user-visible behavior. Never write tests that:

@@ -107,7 +107,6 @@ import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.content.LibraryState
 import com.metrolist.desktop.state.playback.DesktopPlaybackController
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.DownloadManager
@@ -1276,7 +1275,6 @@ private fun runDesktopApp(args: Array<String>) {
                 }
                 launch {
                     DesktopDeviceConnect.manager
-                    ListenTogetherState.listenTogetherManager
                 }
                 if (OsUtil.isWindows) {
                     launch {
@@ -1560,8 +1558,6 @@ private fun runDesktopApp(args: Array<String>) {
                     Screen.Search,
                     Screen.Library,
                     Screen.History,
-                    Screen.Statistics,
-                    Screen.ListenTogether,
                 )
             }
         val navigationState =

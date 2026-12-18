@@ -81,7 +81,6 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.WaylandScale
@@ -583,13 +582,12 @@ private fun FullscreenVideoControls(
     var dragProgress by remember { mutableStateOf(0f) }
     val duration by PlayerState.player.duration.collectAsState(0L)
     val isLive = playerIsLiveStream()
-    val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(duration, sliderWidthPx, isLive)
     var pendingSeek by rememberPendingSeekPosition(
         songId = PlayerState.currentTrack?.id,
         durationMs = duration,
-        enabled = !isListenTogetherGuest && !isLive && duration > 0L,
+        enabled = !isLive && duration > 0L,
         position = { PlayerState.playbackPosition.value },
         renderedPosition = { smoothPosition.longValue },
     )
@@ -616,7 +614,7 @@ private fun FullscreenVideoControls(
         // Component fit: the vintage and classic wide controls need 960 dp of bar.
         val isWideControls = controlsWidth >= 960.dp
         val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
-        val stackClassicControls = isClassic && !isListenTogetherGuest && !isWideControls
+        val stackClassicControls = isClassic && !isWideControls
         val horizontalPadding = if (stackClassicControls) ((controlsWidth - 280.dp) / 2).coerceIn(0.dp, 40.dp) else 40.dp
 
         Column(
@@ -627,7 +625,7 @@ private fun FullscreenVideoControls(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                val canSeek = !isListenTogetherGuest && !isLive
+                val canSeek = !isLive
                 val metroTransitionState = remember { MetroProgressTransitionState() }
                 val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
 
@@ -793,7 +791,7 @@ private fun FullscreenVideoControls(
                                 Spacer(Modifier.width(16.dp))
                                 val isLiked = SongLikeState.isLikedAsState(track.id)
                                 Box {
-                                    if (isClassic && !isListenTogetherGuest) {
+                                    if (isClassic) {
                                         ClassicPlayerActionButtons(
                                             onShareClick = {
                                                 onUserInteract()
@@ -856,86 +854,85 @@ private fun FullscreenVideoControls(
                         modifier = sectionModifier,
                         contentAlignment = if (swapControls) Alignment.CenterStart else Alignment.Center,
                     ) {
-                        if (!isListenTogetherGuest) {
-                            if (isClassic) {
-                                PlayerControlColors(darkBackdrop = true) {
-                                    ClassicPlayerTransportControls(
-                                        isPlaying = PlayerState.isPlaying,
-                                        buttonHeight = 64.dp,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        onUserInteract = onUserInteract,
-                                    )
-                                }
-                            } else if (Settings.shared.playerType == PlayerType.VINTAGE) {
-                                VintagePlayerControls(
-                                    text =
-                                        VintagePlayerControlsText(
-                                            previous = stringResource(Res.string.previous),
-                                            play = stringResource(Res.string.play),
-                                            pause = stringResource(Res.string.pause),
-                                            next = stringResource(Res.string.next),
-                                        ),
+
+                        if (isClassic) {
+                            PlayerControlColors(darkBackdrop = true) {
+                                ClassicPlayerTransportControls(
                                     isPlaying = PlayerState.isPlaying,
-                                    isLoading = PlayerState.isPlaybackLoading,
-                                    onSkipPrevious =
-                                        if (PlayerState.canSkipPrevious) {
-                                            {
-                                                onUserInteract()
-                                                PlayerState.skipPrevious()
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                    onTogglePlay = {
-                                        onUserInteract()
-                                        PlayerState.togglePlay()
-                                    },
-                                    onSkipNext = {
-                                        onUserInteract()
-                                        PlayerState.skipNext()
-                                    },
-                                    buttonSize = if (isWideControls) 64.dp else 52.dp,
-                                    playButtonSize = if (isWideControls) 72.dp else 60.dp,
-                                    iconSize = if (isWideControls) 48.dp else 38.dp,
-                                    playIconSize = if (isWideControls) 56.dp else 46.dp,
-                                    spacing = if (isWideControls) 20.dp else 12.dp,
-                                    modifier = Modifier.widthIn(max = if (isWideControls) 320.dp else 240.dp),
-                                )
-                            } else {
-                                PlayerPrimaryControls(
-                                    isPlaying = PlayerState.isPlaying,
-                                    isLoading = PlayerState.isPlaybackLoading,
-                                    playText = stringResource(Res.string.play),
-                                    pauseText = stringResource(Res.string.pause),
-                                    onSkipPrevious =
-                                        if (PlayerState.canSkipPrevious) {
-                                            {
-                                                onUserInteract()
-                                                PlayerState.skipPrevious()
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                    onTogglePlay = {
-                                        onUserInteract()
-                                        PlayerState.togglePlay()
-                                    },
-                                    onSkipNext = {
-                                        onUserInteract()
-                                        PlayerState.skipNext()
-                                    },
-                                    modifier = Modifier.widthIn(max = if (isWideControls) 280.dp else 200.dp),
-                                    buttonHeight = 52.dp,
-                                    showLabels = isWideControls,
-                                    useRoundedRect = Settings.shared.useRoundedRectPlayButton,
+                                    buttonHeight = 64.dp,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onUserInteract = onUserInteract,
                                 )
                             }
+                        } else if (Settings.shared.playerType == PlayerType.VINTAGE) {
+                            VintagePlayerControls(
+                                text =
+                                    VintagePlayerControlsText(
+                                        previous = stringResource(Res.string.previous),
+                                        play = stringResource(Res.string.play),
+                                        pause = stringResource(Res.string.pause),
+                                        next = stringResource(Res.string.next),
+                                    ),
+                                isPlaying = PlayerState.isPlaying,
+                                isLoading = PlayerState.isPlaybackLoading,
+                                onSkipPrevious =
+                                    if (PlayerState.canSkipPrevious) {
+                                        {
+                                            onUserInteract()
+                                            PlayerState.skipPrevious()
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                onTogglePlay = {
+                                    onUserInteract()
+                                    PlayerState.togglePlay()
+                                },
+                                onSkipNext = {
+                                    onUserInteract()
+                                    PlayerState.skipNext()
+                                },
+                                buttonSize = if (isWideControls) 64.dp else 52.dp,
+                                playButtonSize = if (isWideControls) 72.dp else 60.dp,
+                                iconSize = if (isWideControls) 48.dp else 38.dp,
+                                playIconSize = if (isWideControls) 56.dp else 46.dp,
+                                spacing = if (isWideControls) 20.dp else 12.dp,
+                                modifier = Modifier.widthIn(max = if (isWideControls) 320.dp else 240.dp),
+                            )
+                        } else {
+                            PlayerPrimaryControls(
+                                isPlaying = PlayerState.isPlaying,
+                                isLoading = PlayerState.isPlaybackLoading,
+                                playText = stringResource(Res.string.play),
+                                pauseText = stringResource(Res.string.pause),
+                                onSkipPrevious =
+                                    if (PlayerState.canSkipPrevious) {
+                                        {
+                                            onUserInteract()
+                                            PlayerState.skipPrevious()
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                onTogglePlay = {
+                                    onUserInteract()
+                                    PlayerState.togglePlay()
+                                },
+                                onSkipNext = {
+                                    onUserInteract()
+                                    PlayerState.skipNext()
+                                },
+                                modifier = Modifier.widthIn(max = if (isWideControls) 280.dp else 200.dp),
+                                buttonHeight = 52.dp,
+                                showLabels = isWideControls,
+                                useRoundedRect = Settings.shared.useRoundedRectPlayButton,
+                            )
                         }
-                    }
+                                        }
                 }
 
                 val primaryControlsModifier =
-                    if (isClassic && !isListenTogetherGuest) {
+                    if (isClassic) {
                         Modifier.width(320.dp)
                     } else {
                         Modifier.weight(1f)
@@ -982,18 +979,13 @@ private fun FullscreenVideoControls(
                             if (leavingFullscreen) PlayerState.closeFullscreenPlayer()
                         },
                         isFullscreen = PlayerState.isFullscreen,
-                        onShuffleClick =
-                            if (!isListenTogetherGuest) {
-                                {
-                                    onUserInteract()
-                                    PlayerState.toggleShuffle()
-                                }
-                            } else {
-                                null
-                            },
+                        onShuffleClick = {
+                            onUserInteract()
+                            PlayerState.toggleShuffle()
+                        },
                         isShuffled = PlayerState.shuffleEnabled,
                         onRepeatClick =
-                            if (!isListenTogetherGuest && !isClassic) {
+                            if (!isClassic) {
                                 {
                                     onUserInteract()
                                     PlayerState.repeatMode = RepeatMode.entries[(PlayerState.repeatMode.ordinal + 1) % 3]

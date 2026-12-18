@@ -21,7 +21,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,7 +37,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.metrolist.desktop.spotifyimport.SpotifyLoginDialog
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
@@ -48,7 +46,6 @@ import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryState
 import com.metrolist.desktop.state.content.SearchState
-import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.DownloadManager
@@ -84,15 +81,12 @@ import com.metrolist.shared.generated.resources.settings_artist_source_youtube
 import com.metrolist.shared.generated.resources.settings_diagnostic_logs_summary
 import com.metrolist.shared.generated.resources.settings_log_directory_summary
 import com.metrolist.shared.generated.resources.settings_open_log_folder
-import com.metrolist.shared.generated.resources.settings_playback_speed_locked_listen_together
 import com.metrolist.shared.generated.resources.settings_storage_summary
 import com.metrolist.shared.generated.resources.settings_system_font_summary
 import com.metrolist.shared.generated.resources.settings_view_application_logs
 import com.metrolist.shared.model.ArtistSource
-import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.contentCountryCodes
@@ -112,12 +106,9 @@ import com.metrolist.shared.ui.settings.settingsPageSubtitle
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.openUrl
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import meow.nyx.spotlib.SpotifyClient
-import meow.nyx.spotlib.SpotifyConfig
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Desktop
 import java.util.Locale
@@ -128,7 +119,6 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     val openDevtoolsOnLaunch = remember { UiState.openDevtoolsSettingsRequested }
     val openPlaylistImportOnLaunch = remember { UiState.openPlaylistImportRequested }
-    val isInListenTogetherRoom by ListenTogetherState.listenTogetherManager.isInRoom.collectAsState()
     val customPages =
         buildSet {
             add(SettingsPageId.STORAGE)
@@ -537,12 +527,6 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                 HomeState.fetchHomeData()
                             }
                         },
-                        playbackSpeedEnabled = !isInListenTogetherRoom,
-                        playbackSpeedOverride = 1f.takeIf { isInListenTogetherRoom },
-                        playbackSpeedDescription =
-                            stringResource(Res.string.settings_playback_speed_locked_listen_together).takeIf {
-                                isInListenTogetherRoom
-                            },
                         homeSections = homeSections,
                         onHomeSectionVisibilityChanged = { sectionTitle, visible ->
                             Settings.shared.toggleHomeSectionVisibility(sectionTitle, visible)

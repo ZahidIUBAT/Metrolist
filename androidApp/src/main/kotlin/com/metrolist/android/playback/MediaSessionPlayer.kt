@@ -33,7 +33,6 @@ import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.deviceconnect.toDeviceConnectRepeatMode
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.model.SongItem
@@ -289,8 +288,6 @@ class MediaSessionPlayer(
     private val musicPlayer: AndroidPlaybackPlayer,
     private val repeatMode: MutableStateFlow<Int>,
     private val shuffleModeEnabled: MutableStateFlow<Boolean> = MutableStateFlow(musicPlayer.isShuffleEnabled),
-    private val isPlaybackLockedProvider: () -> Boolean = { AndroidListenTogetherManager.isGuestPlaybackLocked },
-    private val isPlaybackLockedFlow: StateFlow<Boolean> = AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
     private val onLocalSeek: (Long) -> Unit = {},
     private val onQueueChanged: (replacesQueue: Boolean) -> Unit = {},
     private val onQueueCleared: () -> Unit = {},
@@ -530,13 +527,6 @@ class MediaSessionPlayer(
                 if (shouldPublish) publishTimeline(Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE)
             }
         }
-        scope.launch {
-            isPlaybackLockedFlow.collectLatest { isLocked ->
-                if (isLocked) musicPlayer.cancelNext()
-                listeners.forEach { it.onAvailableCommandsChanged(getAvailableCommands()) }
-                publishTimeline(Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE)
-            }
-        }
     }
 
     private fun publishTimeline(reason: Int) {
@@ -560,7 +550,6 @@ class MediaSessionPlayer(
     override fun prepare() { }
 
     override fun play() {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PLAY), expectedQueue = musicPlayer.queueSnapshot())) return
         onExplicitPlay()
         setTerminalError(null)
@@ -570,7 +559,6 @@ class MediaSessionPlayer(
     }
 
     override fun pause() {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PAUSE))) return
         musicPlayer.pause()
         onExplicitPause()
@@ -581,7 +569,6 @@ class MediaSessionPlayer(
     override fun stop() = pause()
 
     fun clearCurrentSong() {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return
         musicPlayer.stop()
         onExplicitPause()
@@ -603,9 +590,7 @@ class MediaSessionPlayer(
         positionMs: Long,
         source: PlaybackSeekSource = PlaybackSeekSource("media_session", mapOf("command" to "seek_to")),
         cancelPendingSelections: Boolean = true,
-        publishToRoom: Boolean = false,
     ) {
-        if (isPlaybackLockedProvider()) return
         if (mediaItemIndex !in 0 until mediaItemCount) return
         if (cancelPendingSelections) automotivePlaybackRequestGate?.cancelPendingRequests()
         val position = positionMs.coerceAtLeast(0L)
@@ -626,7 +611,6 @@ class MediaSessionPlayer(
             onLocalSeek(position)
             musicPlayer.seekTo(position, source)
         }
-        if (publishToRoom && action == DcPlaybackAction.SEEK) AndroidListenTogetherManager.currentManager?.sendSeek(position)
     }
 
     private fun publishPlaybackState() {
@@ -683,7 +667,6 @@ class MediaSessionPlayer(
     override fun getPlayWhenReady(): Boolean = musicPlayer.wantsPlayback
 
     override fun setRepeatMode(repeatMode: Int) {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(
                 DcPlaybackCommand(DcPlaybackAction.REPEAT, repeatMode = repeatMode.toDeviceConnectRepeatMode()),
             )
@@ -697,7 +680,6 @@ class MediaSessionPlayer(
     override fun getRepeatMode(): Int = repeatMode.value
 
     override fun setShuffleModeEnabled(shuffleModeEnabled: Boolean) {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.SHUFFLE, enabled = shuffleModeEnabled))) return
         if (musicPlayer.isShuffleEnabled == shuffleModeEnabled) return
         musicPlayer.toggleShuffle()
@@ -736,9 +718,7 @@ class MediaSessionPlayer(
         PlaybackParameters(musicPlayer.playbackSpeed(), musicPlayer.playbackPitch.value)
 
     override fun setPlaybackParameters(playbackParameters: PlaybackParameters) {
-        if (!isPlaybackLockedProvider() &&
-            interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = playbackParameters.speed))
-        ) {
+        if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = playbackParameters.speed))) {
             interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = playbackParameters.pitch))
             return
         }
@@ -752,7 +732,7 @@ class MediaSessionPlayer(
             entries = queueState.entries,
             currentIndex = currentIndex,
             currentDurationMs = duration,
-            isSeekable = !isPlaybackLockedProvider(),
+            isSeekable = true,
             artistAliases = Settings.shared.artistNameAliasesJson,
             fallbackSong = musicPlayer.currentSong.value,
         )
@@ -912,13 +892,12 @@ class MediaSessionPlayer(
         forward: Boolean,
         mediaItem: Boolean,
     ) {
-        if (isPlaybackLockedProvider()) return
         val song = musicPlayer.currentSong.value
         val podcast =
             !mediaItem && song.canSeekPodcast(Settings.shared.podcastSeekOnSkip, musicPlayer.currentPlaybackResource.value?.isLive == true)
         if (!podcast) podcastPresses.reset()
         if (podcast && song != null && podcastPresses.shouldSeek(song.id, forward)) {
-            seekByIncrement(forward, publishToRoom = true)
+            seekByIncrement(forward)
             return
         }
         if (podcast && !forward) {
@@ -969,7 +948,6 @@ class MediaSessionPlayer(
     }
 
     override fun setPlaybackSpeed(speed: Float) {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = speed))) return
         musicPlayer.setPlaybackSpeed(speed)
     }
@@ -994,7 +972,6 @@ class MediaSessionPlayer(
                     Player.COMMAND_GET_TIMELINE,
                     Player.COMMAND_GET_DEVICE_VOLUME,
                 )
-        if (!isPlaybackLockedProvider()) {
             builder.add(Player.COMMAND_SEEK_TO_MEDIA_ITEM)
             builder.addAll(
                 Player.COMMAND_PLAY_PAUSE,
@@ -1009,7 +986,6 @@ class MediaSessionPlayer(
                 Player.COMMAND_SET_MEDIA_ITEM,
                 Player.COMMAND_PREPARE,
             )
-        }
         if (isCurrentMediaItemSeekable) {
             builder.addAll(
                 Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
@@ -1028,12 +1004,12 @@ class MediaSessionPlayer(
     override fun isCurrentMediaItemLive(): Boolean = musicPlayer.currentSong.value?.isLive == true
 
     override fun isCurrentMediaItemSeekable(): Boolean =
-        !isPlaybackLockedProvider() && musicPlayer.currentSong.value != null && !isCurrentMediaItemLive
+        musicPlayer.currentSong.value != null && !isCurrentMediaItemLive
 
     override fun isPlayingAd(): Boolean = false
 
     override fun isCurrentWindowSeekable(): Boolean =
-        !isPlaybackLockedProvider() && musicPlayer.currentSong.value != null && !isCurrentMediaItemLive
+        musicPlayer.currentSong.value != null && !isCurrentMediaItemLive
 
     override fun getCurrentAdGroupIndex(): Int = -1
 
@@ -1054,17 +1030,14 @@ class MediaSessionPlayer(
     }
 
     override fun seekToDefaultPosition() {
-        if (isPlaybackLockedProvider()) return
         seekTo(getCurrentMediaItemIndex(), 0, PlaybackSeekSource("media_session", mapOf("command" to "seek_to_default")))
     }
 
     override fun seekToDefaultPosition(mediaItemIndex: Int) {
-        if (isPlaybackLockedProvider()) return
         seekTo(mediaItemIndex, 0, PlaybackSeekSource("media_session", mapOf("command" to "seek_to_default")))
     }
 
     override fun seekTo(positionMs: Long) {
-        if (isPlaybackLockedProvider()) return
         seekTo(getCurrentMediaItemIndex(), positionMs)
     }
 
@@ -1205,7 +1178,6 @@ class MediaSessionPlayer(
         index: Int,
         mediaItems: MutableList<MediaItem>,
     ) {
-        if (isPlaybackLockedProvider()) return
         resolveMediaItems(mediaItems)?.filterNot(isAutomotiveSongBlocked)?.takeIf { it.isNotEmpty() }?.let { songs ->
             mutateQueueItems(replacesQueue = musicPlayer.currentSong.value == null) { insertResolvedMediaItems(index, songs) }
         }
@@ -1249,7 +1221,6 @@ class MediaSessionPlayer(
         currentIndex: Int,
         newIndex: Int,
     ) {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(
                 DcPlaybackCommand(DcPlaybackAction.MOVE, index = currentIndex, toIndex = newIndex),
                 expectedQueue = musicPlayer.queueSnapshot(),
@@ -1265,7 +1236,7 @@ class MediaSessionPlayer(
         toIndex: Int,
         newIndex: Int,
     ) {
-        if (isPlaybackLockedProvider() || isDeviceConnectFollowing()) return
+        if (isDeviceConnectFollowing()) return
         val itemCount = musicPlayer.songQueue.value.size
         val movedCount = toIndex - fromIndex
         if (fromIndex !in 0..itemCount || toIndex !in fromIndex..itemCount || newIndex !in 0..(itemCount - movedCount)) return
@@ -1281,7 +1252,6 @@ class MediaSessionPlayer(
     }
 
     override fun removeMediaItem(index: Int) {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(
                 DcPlaybackCommand(DcPlaybackAction.REMOVE, index = index),
                 expectedQueue = musicPlayer.queueSnapshot(),
@@ -1296,12 +1266,11 @@ class MediaSessionPlayer(
         fromIndex: Int,
         toIndex: Int,
     ) {
-        if (isPlaybackLockedProvider() || isDeviceConnectFollowing()) return
+        if (isDeviceConnectFollowing()) return
         mutateQueueItems { musicPlayer.removeQueueItems((fromIndex until toIndex).toSet()) }
     }
 
     override fun clearMediaItems() {
-        if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return
         val cleared =
             mutateQueueItems {
@@ -1340,7 +1309,6 @@ class MediaSessionPlayer(
         mediaItems: MutableList<MediaItem>,
         resetPosition: Boolean,
     ) {
-        if (isPlaybackLockedProvider()) return
         val currentIndex = musicPlayer.currentMediaItemIndex.value
         val retainPosition = !resetPosition && currentIndex in mediaItems.indices
         val startIndex = currentIndex.takeIf { retainPosition } ?: 0
@@ -1358,7 +1326,6 @@ class MediaSessionPlayer(
         startIndex: Int,
         startPositionMs: Long,
     ) {
-        if (isPlaybackLockedProvider()) return
         if (startIndex == C.INDEX_UNSET) {
             setMediaItems(mediaItems, false)
             return
@@ -1387,7 +1354,7 @@ class MediaSessionPlayer(
         toIndex: Int,
         mediaItems: List<MediaItem>,
     ) {
-        if (isPlaybackLockedProvider() || isDeviceConnectFollowing()) return
+        if (isDeviceConnectFollowing()) return
         val replacements = resolveMediaItems(mediaItems) ?: return
         val itemCount = musicPlayer.songQueue.value.size
         if (fromIndex !in 0..itemCount || toIndex !in fromIndex..itemCount) return
@@ -1427,7 +1394,6 @@ class MediaSessionPlayer(
 
     private fun seekByIncrement(
         forward: Boolean,
-        publishToRoom: Boolean = false,
     ) {
         val target =
             if (forward) {
@@ -1440,7 +1406,6 @@ class MediaSessionPlayer(
             getCurrentMediaItemIndex(),
             target,
             PlaybackSeekSource("media_session", mapOf("command" to if (forward) "seek_forward" else "seek_back")),
-            publishToRoom = publishToRoom,
         )
     }
 

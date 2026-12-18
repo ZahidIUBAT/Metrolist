@@ -390,7 +390,6 @@ fun QueueScreen(
     queueState: QueueScreenState,
     onEvent: (QueueEvent) -> Unit,
     onDismiss: () -> Unit,
-    isListenTogetherGuest: Boolean = false,
     modifier: Modifier = Modifier,
     nestedScrollConnection: NestedScrollConnection? = null,
     backHandlerEnabled: Boolean = true,
@@ -433,8 +432,8 @@ fun QueueScreen(
     var focusedEntryKey by remember { mutableStateOf<Long?>(null) }
     var restoreFocusKey by remember { mutableStateOf<Long?>(null) }
     val tvEntryKeys = remember(state.tracks) { state.tracks.filter { it.canRemove }.map(QueueTrack::entryKey) }
-    LaunchedEffect(tvEntryKeys, state.canControlPlayback, isListenTogetherGuest) {
-        tvMovement = if (state.canControlPlayback && !isListenTogetherGuest) tvMovement.reconcile(tvEntryKeys) else TvQueueMovement()
+    LaunchedEffect(tvEntryKeys, state.canControlPlayback) {
+        tvMovement = if (state.canControlPlayback) tvMovement.reconcile(tvEntryKeys) else TvQueueMovement()
     }
     val trackEvent: (QueueEvent) -> Unit = { event ->
         if (isTv && event is QueueEvent.OpenTrackMenu) {
@@ -449,7 +448,7 @@ fun QueueScreen(
         tvMenuOpen = false
         restoreFocusKey = focusedEntryKey
     }
-    val canControlPlayback = state.canControlPlayback && !isListenTogetherGuest
+    val canControlPlayback = state.canControlPlayback
     val showReorderHandleSpace = !isTv && isUnlocked && canControlPlayback
     val navigationBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val allTracks = remember(state.tracks, state.suggestedTracks) { state.tracks + state.suggestedTracks }
@@ -1692,7 +1691,6 @@ fun QueueScreen(
     onShowSleepTimer: () -> Unit = {},
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
-    onNavigateToListenTogether: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: PlayerViewModel,
     session: QueueSession = rememberQueueSession(viewModel),
@@ -1708,8 +1706,7 @@ fun QueueScreen(
     var awaitingReorder by session::awaitingReorder
     var pendingRemovals by session::pendingRemovals
     val platform = LocalPlayerPlatform.current
-    val isListenTogetherGuest = platform.isListenTogetherGuest()
-    val canControlPlayback = !isListenTogetherGuest
+    val canControlPlayback = true
     val downloadedSongIds = platform.downloadedSongIds()
     val downloadSongs = platform.rememberSongDownloader()
     val addToPlaylist = platform.rememberPlaylistAdder()
@@ -1837,7 +1834,6 @@ fun QueueScreen(
     QueueScreen(
         queueState = state,
         session = session,
-        isListenTogetherGuest = isListenTogetherGuest,
         onEvent = { event ->
             if (!canControlPlayback &&
                 (
@@ -2029,10 +2025,6 @@ fun QueueScreen(
                     },
                     onDownload = {
                         downloadQueueSongs(setOf(menuEntryKey))
-                    },
-                    onNavigateToListenTogether = {
-                        platform.prepareListenTogetherQueueImport(song.title, listOf(song))
-                        onNavigateToListenTogether()
                     },
                 )
             }

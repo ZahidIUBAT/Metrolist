@@ -2,7 +2,7 @@
 
 ## Availability
 
-Device Connect uses authenticated encrypted JSON under `shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/`. It does not use Listen Together protobufs. The audible target owns playback; controllers send commands and display state.
+Device Connect uses authenticated encrypted JSON under `shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/`. The audible target owns playback; controllers send commands and display state.
 
 Android, desktop and iOS expose it in Integrations and the player device picker. It defaults off. Disabling stops discovery, listeners, sessions and retries without deleting paired devices.
 
@@ -38,7 +38,7 @@ iOS publishes the followed song, artwork, duration, position, playback rate and 
 
 On iOS, unconfirmed transfer failure restores the prior queue and saved position paused, without counting waiting time as playback. Switching remote targets captures the prior confirmed playback before applying provisional state. Progress updates and deferred pull snapshots cannot change that rollback checkpoint. Choosing this device before confirmation waits for the target's state, then requests a PULL using its confirmed session ID. Local audio resumes only after a matching handoff. If confirmation or handoff is unavailable, iOS retains its prior checkpoint paused. A failed handoff after confirmation attempts to release the confirmed session with playback paused. Late state from the failed target cannot restart following until another transfer to that device is requested. Keep speed and pitch consistent during transfer. Controllers retain their own local volume for later local playback; transfer preserves the new target's volume. Finite volume commands range from 0 to 1 and never reload audio.
 
-Pending transfers remain provisional until the target confirms them, including during progress updates. Confirmation checkpoints the received queue once even if its playback fields are unchanged. Starting or restoring a Listen Together room ends the Device Connect playback session and cancels pending transfers while retaining authenticated peer links for later use.
+Pending transfers remain provisional until the target confirms them, including during progress updates. Confirmation checkpoints the received queue once even if its playback fields are unchanged.
 
 ## Compatibility and queues
 

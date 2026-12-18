@@ -1,7 +1,6 @@
 package com.metrolist.shared.utils
 
 import com.metrolist.innertubex.utils.YouTubeUrlParser
-import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.mobile.resolveMobileDeepLink
 import com.russhwolf.settings.MapSettings
@@ -11,7 +10,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class YouTubeUrlParsingTest {
     private var previousSettings: Settings? = null
@@ -166,18 +164,6 @@ class YouTubeUrlParsingTest {
         assertEquals("123456789", assertIs<YouTubeUrlParser.ParsedUrl.Video>(parsed).id)
     }
 
-    @Test
-    fun extractsListenTogetherRoomCodes() {
-        assertEquals("LISTENTOGETHERID", extractListenTogetherRoomCode("metrolist://party?r=listentogetherid"))
-        assertEquals("LISTENTOGETHERID", extractListenTogetherRoomCode("https://metrolist.cc/party?r=listentogetherid"))
-        assertEquals("ROOM1234", extractListenTogetherRoomCode("metrolist://party?r=ROOM1234"))
-        assertEquals("ROOM1234", extractListenTogetherRoomCode("metrolist://listen?code=ROOM1234"))
-        assertEquals("ROOM1234", extractListenTogetherRoomCode("https://metrolist.cc/listen?code=ROOM1234"))
-        assertEquals("ROOM1234", extractListenTogetherRoomCode("metrolist://listen-together/ROOM1234"))
-        assertTrue(isListenTogetherUrl("metrolist://party?r=listentogetherid"))
-        assertNull(extractListenTogetherRoomCode("https://example.com/party?r=listentogetherid"))
-        assertNull(extractListenTogetherRoomCode("not a url"))
-    }
 
     @Test
     fun rejectsPreviewAndLoopbackLinks() {
@@ -197,12 +183,6 @@ class YouTubeUrlParsingTest {
                 assertEquals(url, normalizeMetrolistShareUrl(url))
                 assertNull(parseYouTubeUrl(url), url)
                 assertNull(parseYouTubePodcastId(url), url)
-                assertNull(resolveMobileDeepLink(url), url)
-            }
-            for (path in listOf("party?r=ROOM1234", "listen?code=ROOM1234")) {
-                val url = "https://$host/$path"
-                assertNull(extractListenTogetherRoomCode(url), url)
-                assertNull(parseListenTogetherInvitation(url), url)
                 assertNull(resolveMobileDeepLink(url), url)
             }
         }

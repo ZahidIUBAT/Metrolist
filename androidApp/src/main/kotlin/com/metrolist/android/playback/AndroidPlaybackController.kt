@@ -1,7 +1,6 @@
 package com.metrolist.android.playback
 
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.playback.PlaybackSeekSource
@@ -27,10 +26,7 @@ class AndroidPlaybackController(
     override fun reserveExplicitPlaybackGeneration(): Long = connection.reserveExplicitPlaybackGeneration()
 
     override val wrappedSoundtrackAllowed =
-        combine(
-            AndroidListenTogetherManager.playbackRequired,
-            AndroidDeviceConnect.manager.remote.state,
-        ) { inRoom, remote -> !inRoom && remote.sessionId == null }
+        combine(AndroidDeviceConnect.manager.remote.state) { remote -> remote.sessionId == null }
 
     private val baseState =
         combine(

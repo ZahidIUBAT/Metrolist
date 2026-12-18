@@ -20,7 +20,6 @@ import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.menu_love_song
 import com.metrolist.shared.generated.resources.menu_unlove_song
 import com.metrolist.shared.generated.resources.unlike
-import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.settings.Settings
@@ -584,8 +583,6 @@ class MusicPlayer internal constructor(
         )
     val onEOF: SharedFlow<Long> = _onEOF.asSharedFlow()
 
-    internal var isListenTogetherGuest: () -> Boolean = { false }
-    internal var isListenTogetherActive: () -> Boolean = { false }
     private val readinessFlow = MutableStateFlow(PlaybackReadiness.IDLE)
     internal val readiness: StateFlow<PlaybackReadiness> = readinessFlow.asStateFlow()
 
@@ -1056,7 +1053,7 @@ class MusicPlayer internal constructor(
     private fun canResumeAfterBluetoothConnect(): Boolean =
         Settings.shared.resumeOnBluetoothConnect && canResumeOnBluetoothConnect() &&
             !audioSessionInterrupted && !wasPlayingBeforeInterruption && !pendingInterruptionRecovery &&
-            !wantsPlayback && !_isPlaying.value && !isListenTogetherGuest() &&
+            !wantsPlayback && !_isPlaying.value &&
             !isQueueTransitionPending && !isResourceReloadSeekPending && !isPositionSeekPending && audioProcessingReady &&
             !didEmitEof && _loadError.value == null && _currentPlaybackResource.value != null &&
             _currentSong.value != null && queue.currentItem()?.id == _currentSong.value?.id &&
@@ -1738,7 +1735,7 @@ class MusicPlayer internal constructor(
         resource: PlaybackResource,
         queueIndex: Int,
     ) {
-        if (isListenTogetherActive() || completeCrossfadeBridge()) return
+        if (completeCrossfadeBridge()) return
         if (queue.songs.value
                 .getOrNull(queueIndex)
                 ?.id != song.id || !isNextQueueIndex(queueIndex)
@@ -1987,7 +1984,7 @@ class MusicPlayer internal constructor(
                     positionMs,
                     endMs,
                     fadeDurationMs,
-                    silenceIntervals.takeIf { Settings.shared.skipSilence && !isListenTogetherActive() }.orEmpty(),
+                    silenceIntervals.takeIf { Settings.shared.skipSilence }.orEmpty(),
                     lastSilenceSkipEndMs,
                     preparationDurationMs = _duration.value,
                 )
@@ -2390,7 +2387,7 @@ class MusicPlayer internal constructor(
         song: SongItem? = _currentSong.value,
         queueIndex: Int = queue.currentIndex.value,
     ): Long? {
-        if (!carAudioRoute || durationMs <= 0L || stopAfterSongFade || isListenTogetherActive()) return null
+        if (!carAudioRoute || durationMs <= 0L || stopAfterSongFade) return null
         val next = queue.songs.value.getOrNull(queueIndex + 1)
         val fadeMs =
             playbackCrossfadeDurationMs(
@@ -2757,7 +2754,7 @@ class MusicPlayer internal constructor(
 
     private fun skipDetectedSilence(positionMs: Long) {
         val currentPlayerInstanceId = playbackInstanceIdForCurrentPlayer(playbackInstanceId, crossfadeOutgoingInstance?.first)
-        if (isListenTogetherActive() || !wantsPlayback || !Settings.shared.skipSilence || silenceMapSongId != _currentSong.value?.id ||
+        if (!wantsPlayback || !Settings.shared.skipSilence || silenceMapSongId != _currentSong.value?.id ||
             silenceMapPlaybackInstanceId != currentPlayerInstanceId
         ) {
             return
@@ -3164,14 +3161,12 @@ class MusicPlayer internal constructor(
     private fun configureRemoteCommands() {
         val center = MPRemoteCommandCenter.sharedCommandCenter()
         register(center.playCommand) {
-            if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
             pendingInterruptionRecovery = false
             if (onRemotePlay?.invoke() != true) resume()
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.pauseCommand) {
-            if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
             wasPlayingBeforeInterruption = false
             pendingInterruptionRecovery = false
@@ -3180,7 +3175,6 @@ class MusicPlayer internal constructor(
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.togglePlayPauseCommand) {
-            if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             if (onRemoteTogglePlayPause?.invoke() == true) {
                 playbackCommandEvents.update { it + 1 }
                 return@register MPRemoteCommandHandlerStatusSuccess
@@ -3211,7 +3205,6 @@ class MusicPlayer internal constructor(
         center.skipForwardCommand.enabled = false
         center.skipBackwardCommand.enabled = false
         register(center.changePlaybackPositionCommand) { event ->
-            if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             val position =
                 (event as? MPChangePlaybackPositionCommandEvent)?.positionTime
                     ?: return@register MPRemoteCommandHandlerStatusCommandFailed
@@ -3220,20 +3213,10 @@ class MusicPlayer internal constructor(
         }
     }
 
-    internal fun updateRemotePlaybackLock() {
-        val center = MPRemoteCommandCenter.sharedCommandCenter()
-        val enabled = !isListenTogetherGuest()
-        center.playCommand.enabled = enabled
-        center.pauseCommand.enabled = enabled
-        center.togglePlayPauseCommand.enabled = enabled
-        center.changePlaybackPositionCommand.enabled = enabled
-    }
-
     internal fun requestSeek(
         positionMs: Long,
         relative: Boolean = false,
     ) {
-        if (isListenTogetherGuest()) return
         seekRequestFlow.tryEmit(positionMs to relative)
     }
 
@@ -3249,7 +3232,7 @@ class MusicPlayer internal constructor(
     internal fun handleRemoteSkip(next: Boolean): Long {
         val center = MPRemoteCommandCenter.sharedCommandCenter()
         val command = if (next) center.nextTrackCommand else center.previousTrackCommand
-        if (isListenTogetherGuest() || !command.enabled) return MPRemoteCommandHandlerStatusCommandFailed
+        if (!command.enabled) return MPRemoteCommandHandlerStatusCommandFailed
         if (next) skipToNext() else skipToPrevious()
         return MPRemoteCommandHandlerStatusSuccess
     }

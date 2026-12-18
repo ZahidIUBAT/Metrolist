@@ -152,7 +152,6 @@ import com.metrolist.shared.generated.resources.lastfm_session_expired_descripti
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.library
 import com.metrolist.shared.generated.resources.liked_songs
-import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
@@ -175,8 +174,6 @@ import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.subscribed_to_artist
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
-import com.metrolist.shared.listentogether.ListenTogetherManager
-import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
@@ -232,7 +229,6 @@ import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
@@ -328,7 +324,6 @@ private data class MobileMenuSelection(
 fun MobileApp(
     database: MusicDatabase,
     playbackController: PlaybackController,
-    listenTogetherManager: ListenTogetherManager,
     playerServices: PlayerPlatformServices,
     lyricsShareAction: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
     onPickPlaylistCover: suspend () -> ByteArray?,
@@ -383,7 +378,6 @@ fun MobileApp(
     var playerSheetCoversSnackbars by remember { mutableStateOf(false) }
     HiddenHomeItemsSnackbar(snackbarHostState)
     UnavailableSongSnackbar(snackbarHostState)
-    ListenTogetherGlobalEvents(listenTogetherManager) { snackbarHostState.showSnackbar(it) }
     LaunchedEffect(snackbarHostState) {
         PlaybackSnackbarEvents.messages.collect { snackbarHostState.showSnackbar(it) }
     }
@@ -457,9 +451,6 @@ fun MobileApp(
     val playerState by remember(playbackController) {
         playbackController.presentationState.map { it.copy(positionMs = 0L, bufferedPositionMs = 0L) }.distinctUntilChanged()
     }.collectAsState(initial = playbackController.state.value.copy(positionMs = 0L, bufferedPositionMs = 0L))
-    val listenTogetherRole by listenTogetherManager.role.collectAsState()
-    val inListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
-    val isListenTogetherGuest = inListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     val homeListState = rememberLazyListState()
     val visibleTabRoutes =
         buildList {
@@ -632,7 +623,6 @@ fun MobileApp(
     }
 
     fun open(route: MobileRoute) {
-        if (route is MobileRoute.ListenTogether && !Settings.shared.listenTogetherEnabled) return
         setPlayerVisible(false)
         cancelVideoLookup()
         containers.pendingPopup = null
@@ -652,10 +642,7 @@ fun MobileApp(
     }
 
     ContentUndoHintsSnackbar(snackbarHostState) { page ->
-        open(
-            page.settingsPage?.let { MobileRoute.Settings(initialPage = it) }
-                ?: MobileRoute.ListenTogether(initialBlockedUsers = true),
-        )
+        page.settingsPage?.let { open(MobileRoute.Settings(initialPage = it)) }
     }
 
     fun dismissKeyboard() {
@@ -949,15 +936,6 @@ fun MobileApp(
                                             Icon(
                                                 MetrolistIcons.Outlined.Settings,
                                                 contentDescription = stringResource(Res.string.devtools_title),
-                                                modifier = Modifier.size(24.dp),
-                                            )
-                                        }
-                                    }
-                                    if (Settings.shared.listenTogetherEnabled) {
-                                        IconButton(onClick = { open(MobileRoute.ListenTogether()) }, shapes = IconButtonDefaults.shapes()) {
-                                            Icon(
-                                                MetrolistIcons.Outlined.Group,
-                                                contentDescription = stringResource(Res.string.listen_together),
                                                 modifier = Modifier.size(24.dp),
                                             )
                                         }
@@ -1327,7 +1305,6 @@ fun MobileApp(
                                     database = database,
                                     viewModel = libraryViewModel,
                                     playbackController = playbackController,
-                                    guestPlaybackLocked = isListenTogetherGuest,
                                     onSwipeFeedback = onSwipeFeedback,
                                     onItemClick = ::openItem,
                                     onItemLongClick = { menuItem = MobileMenuSelection(it) },
@@ -1360,19 +1337,6 @@ fun MobileApp(
                                     formatMonth = formatHistoryMonth,
                                     onSongMenu = { menuItem = MobileMenuSelection(it) },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
-                                )
-                            }
-
-                            is MobileRoute.ListenTogether -> {
-                                MobileListenTogetherScreen(
-                                    manager = listenTogetherManager,
-                                    initialRoomCode = route.initialRoomCode,
-                                    initialBlockedUsers = route.initialBlockedUsers,
-                                    onBack = ::back,
-                                    onCopyText = { _, text -> scope.launch { clipboard.setText(text) } },
-                                    onShareText = playerServices::shareText,
-                                    onMessage = onSwipeFeedback,
-                                    bottomInset = padding.calculateBottomPadding(),
                                 )
                             }
 
@@ -1816,7 +1780,6 @@ fun MobileApp(
                     database = database,
                     playbackController = playbackController,
                     playerSession = playerSession,
-                    listenTogetherManager = listenTogetherManager,
                     downloadedSongIds = downloadedSongIds,
                     onDownloadSong = { song -> downloadSongs(listOf(song)) },
                     onRemoveDownloads = removeDownloads,
@@ -1986,7 +1949,6 @@ fun MobileApp(
                             database,
                             downloadSongs,
                             removeDownloads,
-                            listenTogetherManager,
                             touchExplorationEnabled,
                             lyricsShareAction,
                             deviceConnectManager,
@@ -1997,7 +1959,6 @@ fun MobileApp(
                                 downloadSongs,
                                 removeDownloads,
                                 playlistWorkflow::select,
-                                listenTogetherManager,
                                 touchExplorationEnabled,
                                 lyricsShareAction,
                                 deviceConnectManager,
@@ -2099,9 +2060,9 @@ fun MobileApp(
                                         onTogglePlay = playbackController::togglePlayPause,
                                         onSkipNext = playbackController::skipToNext,
                                         onSkipPrevious = playbackController::skipToPrevious,
-                                        canSkipNext = !isListenTogetherGuest && playbackController.canSkipNext,
-                                        canSkipPrevious = !isListenTogetherGuest && playbackController.canSkipPrevious,
-                                        playbackEnabled = !isListenTogetherGuest,
+                                        canSkipNext = playbackController.canSkipNext,
+                                        canSkipPrevious = playbackController.canSkipPrevious,
+                                        playbackEnabled = true,
                                         error =
                                             playbackState.error?.let {
                                                 stringResource(
@@ -2126,10 +2087,6 @@ fun MobileApp(
                                             launchId = lyricsSettingsOpenId,
                                         ),
                                     )
-                                },
-                                onNavigateToListenTogether = {
-                                    showPlayer = false
-                                    open(MobileRoute.ListenTogether())
                                 },
                                 onNavigateToArtist = { artistId ->
                                     showPlayer = false
