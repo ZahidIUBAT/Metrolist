@@ -1,4 +1,4 @@
-"""Check NuGet caching and release retries without network access."""
+"""Check release cleanup retries without network access."""
 
 import json
 import os
@@ -24,23 +24,6 @@ def step_script(workflow, step):
 
 
 class ReleaseWorkflowsTest(unittest.TestCase):
-    def test_nuget_cache_tracks_sdk_and_dependencies_without_writing_on_pull_requests(self):
-        text = (ROOT / '.github/workflows/reusable-desktop-windows.yml').read_text()
-        writable = text.split('      - name: Cache NuGet packages\n', 1)[1].split('      - name:', 1)[0]
-        read_only = text.split('      - name: Restore NuGet packages (read-only)\n', 1)[1].split('      - name:', 1)[0]
-        self.assertIn('if: ${{ !inputs.cache-read-only }}', writable)
-        self.assertIn('uses: actions/cache@', writable)
-        self.assertIn('if: inputs.cache-read-only', read_only)
-        self.assertIn('uses: actions/cache/restore@', read_only)
-        self.assertEqual(writable.split('key: ')[1].strip(), read_only.split('key: ')[1].strip())
-        for cache in (writable, read_only):
-            self.assertIn('path: ~/.nuget/packages', cache)
-            self.assertIn('runner.os', cache)
-            self.assertIn('runner.arch', cache)
-            self.assertIn("hashFiles('metro-wv2-helper/global.json', 'metro-wv2-helper/**/*.csproj')", cache)
-            self.assertNotIn('restore-keys:', cache)
-        self.assertIn('dotnet run --project tests/LoginCompletion.Tests.csproj', text)
-
     def test_failed_publication_retains_packages_for_retry(self):
         for workflow, job, step in (
             ('release.yml', 'cleanup-artifacts', 'Delete artifacts from this run'),

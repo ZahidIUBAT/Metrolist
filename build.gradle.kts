@@ -14,7 +14,6 @@ plugins {
     alias(libs.plugins.kotlin.ksp) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.sentry.android) apply false
-    alias(libs.plugins.sentry.jvm) apply false
 }
 
 val minimumJavaVersion = Runtime.Version.parse("25.0.5.1")

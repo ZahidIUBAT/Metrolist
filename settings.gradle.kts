@@ -55,4 +55,3 @@ if (useLocalInnerTubeX) {
 include(":shared")
 include(":opusDecoder")
 include(":androidApp")
-include(":desktopApp")

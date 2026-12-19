@@ -128,9 +128,7 @@ class NightlyWorkflowTest(unittest.TestCase):
                 self.git(root, 'config', 'user.email', 'nightly@example.invalid')
                 self.git(root, 'config', 'user.name', 'Nightly test')
                 self.git(root, 'commit', '-q', '--allow-empty', '-m', 'source')
-                assets = ['Metrolist.apk',
-                          'Metrolist-Desktop-linux-x64.AppImage',
-                          'Metrolist-Desktop-windows.zip']
+                assets = ['Metrolist.apk']
                 (root / 'nightly-assets').mkdir()
                 for name in assets:
                     (root / 'nightly-assets' / name).write_bytes(b'package')
@@ -161,7 +159,7 @@ class NightlyWorkflowTest(unittest.TestCase):
                         state['exists'] = True
                         state['draft'] = '--draft=false' not in args
                         if not state['draft']:
-                            assert len(state['assets']) == 3
+                            assert len(state['assets']) == 1
                             assert '--notes-file' in args
                     elif args[:2] == ['release', 'delete-asset']:
                         assert state['draft']
