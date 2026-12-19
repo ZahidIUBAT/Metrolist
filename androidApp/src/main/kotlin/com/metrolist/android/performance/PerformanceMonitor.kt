@@ -44,7 +44,7 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     private var attachedActivity: WeakReference<Activity>? = null
 
     @Volatile
-    var capturing: Boolean = false
+    var isCapturing: Boolean = false
         private set
 
     @Volatile
@@ -84,14 +84,14 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     }
 
     fun startCapture() {
-        if (capturing) return
-        capturing = true
+        if (isCapturing) return
+        isCapturing = true
         resumedActivity?.get()?.let(::attachTo)
     }
 
     fun stopCapture() {
-        if (!capturing) return
-        capturing = false
+        if (!isCapturing) return
+        isCapturing = false
         detach()
     }
 
@@ -126,13 +126,13 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
                 threads = readThreadCount(),
                 memory = readMemoryStats(),
                 frames = frames,
-                capturing = capturing,
+                capturing = isCapturing,
             )
         }
 
     override fun onActivityResumed(activity: Activity) {
         resumedActivity = WeakReference(activity)
-        if (capturing) attachTo(activity)
+        if (isCapturing) attachTo(activity)
     }
 
     override fun onActivityPaused(activity: Activity) {
@@ -253,7 +253,7 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
         )
     }
 
-    private fun readProcessCpuMs(): Long? =
+    private fun readProcessCpuMs(): Long =
         runCatching {
             val stat = File("/proc/self/stat").readText()
             val rest = stat.substring(stat.lastIndexOf(')') + 1).trim().split(' ')
@@ -261,7 +261,7 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
             val utime = rest[11].toLong()
             val stime = rest[12].toLong()
             (utime + stime) * 1000L / USER_HZ
-        }.getOrNull()
+        }.getOrNull() ?: -1L
 
     private fun readThreadCount(): Int = File("/proc/self/task").list()?.size ?: Thread.activeCount()
 
