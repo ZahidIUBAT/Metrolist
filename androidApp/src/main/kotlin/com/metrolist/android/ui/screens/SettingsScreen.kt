@@ -37,7 +37,6 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreProvider
 import coil3.imageLoader
-import com.metrolist.android.BuildConfig
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.R
 import com.metrolist.android.extensions.findActivity
@@ -46,8 +45,6 @@ import com.metrolist.android.locale.rememberAppLanguageChoices
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
-import com.metrolist.android.spotifyimport.SpotifyLoginScreen
-import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.components.AppIconSelectorDialog
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
@@ -55,10 +52,6 @@ import com.metrolist.android.ui.screens.settings.BackupRestoreScreen
 import com.metrolist.android.ui.screens.settings.DevtoolsSettingsScreen
 import com.metrolist.android.ui.screens.settings.PlaybackBenchmarkSettingsScreen
 import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
-import com.metrolist.android.ui.screens.settings.UpdateDetailsScreen
-import com.metrolist.android.ui.screens.settings.UpdatesScreen
-import com.metrolist.android.update.AppUpdateManager
-import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.utils.AppFontManager
 import com.metrolist.android.utils.AppIcon
 import com.metrolist.android.utils.IconUtils
@@ -87,9 +80,7 @@ import com.metrolist.shared.generated.resources.calculating
 import com.metrolist.shared.generated.resources.device_language
 import com.metrolist.shared.generated.resources.search_history_removal_failed
 import com.metrolist.shared.generated.resources.settings_storage_summary
-import com.metrolist.shared.generated.resources.settings_updates_available_description
 import com.metrolist.shared.generated.resources.spotify_import_error_sign_in_failed
-import com.metrolist.shared.generated.resources.updates_no_updates
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.applyContentRegion
@@ -146,7 +137,6 @@ fun SettingsScreen(
     val requireDownloadNotifications = rememberDownloadPermissionGate()
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
-    val appUpdateState by AppUpdateManager.state.collectAsState()
     val configuration = LocalConfiguration.current
     val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
@@ -352,10 +342,6 @@ fun SettingsScreen(
             add(SettingsPageId.BLOCKED_SONGS)
             add(SettingsPageId.STORAGE)
             add(SettingsPageId.BACKUP_RESTORE)
-            if (BuildConfig.UPDATER_ENABLED) {
-                add(SettingsPageId.UPDATES)
-                add(SettingsPageId.UPDATE_DETAILS)
-            }
             add(SettingsPageId.SUPPORTED_LINKS)
             if (SharedPreferences.shared.devtoolsUnlocked) {
                 add(SettingsPageId.DEVTOOLS)
@@ -407,17 +393,6 @@ fun SettingsScreen(
                                 formatFileSize(totalCacheSize),
                                 formatFileSize(freeStorageSize),
                             )
-                        },
-                    updateSummary =
-                        if (
-                            appUpdateState is AppUpdateState.Available ||
-                            appUpdateState is AppUpdateState.Downloading ||
-                            appUpdateState is AppUpdateState.Downloaded ||
-                            (appUpdateState as? AppUpdateState.Error)?.release != null
-                        ) {
-                            stringResource(Res.string.settings_updates_available_description)
-                        } else {
-                            stringResource(Res.string.updates_no_updates)
                         },
                     availablePages = availablePages,
                     initialPage = initialPage,
@@ -494,14 +469,6 @@ fun SettingsScreen(
 
                                 SettingsPageId.BACKUP_RESTORE -> {
                                     BackupRestoreScreen(onNavigateBack = onBack)
-                                }
-
-                                SettingsPageId.UPDATES -> {
-                                    UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
-                                }
-
-                                SettingsPageId.UPDATE_DETAILS -> {
-                                    UpdateDetailsScreen(onNavigateBack = onBack)
                                 }
 
                                 SettingsPageId.DEVTOOLS -> {

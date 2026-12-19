@@ -49,7 +49,6 @@ import com.metrolist.shared.constants.AudioTrackPlaybackParamsKey
 import com.metrolist.shared.constants.AutoBackupEnabledKey
 import com.metrolist.shared.constants.AutoBackupFrequencyKey
 import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
-import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.AutoPureBlackKey
 import com.metrolist.shared.constants.BlockAiSlopArtistsKey
 import com.metrolist.shared.constants.BlockedArtistsUndoHintShownKey
@@ -244,7 +243,6 @@ import com.metrolist.shared.constants.TealPdsUrlKey
 import com.metrolist.shared.constants.TealUseNowPlayingKey
 import com.metrolist.shared.constants.TempoPitchPresetsJsonKey
 import com.metrolist.shared.constants.TokenLoginWarningDismissedKey
-import com.metrolist.shared.constants.UpdateInstallMethodKey
 import com.metrolist.shared.constants.UseLegacyShuffleKey
 import com.metrolist.shared.constants.VarispeedKey
 import com.metrolist.shared.constants.VideoViewerVisibleKey
@@ -695,24 +693,6 @@ class Settings(
     var androidStorageAuditLocation by preference(AndroidStorageAuditLocationKey, "")
     var androidLastTrackedPlaylistSync by preference(AndroidLastTrackedPlaylistSyncKey, 0L)
 
-    var checkForUpdates by preference(true)
-    var updateNotifications by preference(true)
-    var updateChannel by preference("")
-
-    /** Android only: name of the update install method (SYSTEM, ROOT or SHIZUKU). */
-    var updateInstallMethod by preference(UpdateInstallMethodKey, "SYSTEM")
-    var autoInstallUpdates by preference(AutoInstallUpdatesKey, false)
-    var installedNightlyDigest by preference("")
-    var lastUpdateCheckTimestamp by preference(0L)
-    var lastUpdateCheckAttemptTimestamp by preference(0L)
-    var lastRunAppVersion by preference("")
-    var cachedAvailableUpdateJson by preference("")
-    var cachedUpdateReleasesJson by preference("")
-    var updateCacheSource by preference("")
-    var updatePromptVersion by preference("")
-    var launchesSinceUpdatePrompt by preference(0)
-    var lastNotifiedUpdateVersion by preference("")
-    var pendingUpdateReleaseJson by preference("")
     var enableLogging by preference(false)
     var sentryEnabled by preference(SentryEnabledKey, false)
     var blockScreenshots by preference(false)
@@ -775,8 +755,6 @@ class Settings(
     var tealEnabled by preference(TealEnabledKey, false)
     var tealUseNowPlaying by preference(TealUseNowPlayingKey, true)
     var songShareLink by preference(SongShareLinkKey, SongShareLink.YOUTUBE_MUSIC.name)
-    var pendingScrobblesJson by preference("[]")
-    var corruptPendingScrobblesJson by preference("")
     var systemInDarkTheme by preference(false)
 
     var deviceConnectEnabled by preference(false)

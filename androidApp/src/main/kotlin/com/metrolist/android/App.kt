@@ -40,11 +40,9 @@ import com.metrolist.android.playback.DownloadService
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.android.playlistimport.AndroidPlaylistImportNotifier
 import com.metrolist.android.quicksettings.MusicRecognizerTileService
 import com.metrolist.android.recognition.MusicRecognitionService
 import com.metrolist.android.ui.GlobalPlaybackNetworkMonitor
-import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.SentryManager
@@ -120,14 +118,6 @@ class App :
         lateinit var instance: App
             private set
 
-        private var startupUpdateCheckClaimed = false
-
-        @Synchronized
-        fun claimStartupUpdateCheck(): Boolean {
-            if (startupUpdateCheckClaimed) return false
-            startupUpdateCheckClaimed = true
-            return true
-        }
     }
 
     override fun attachBaseContext(base: Context) {
@@ -312,7 +302,6 @@ class App :
         }
 
         withContext(Dispatchers.IO) {
-            AppUpdateManager.ensureNotificationChannel(this@App)
             val nm = NotificationManagerCompat.from(this@App)
             nm.createNotificationChannel(
                 NotificationChannelCompat
@@ -326,7 +315,6 @@ class App :
                     .setName(getString(R.string.completed_downloads))
                     .build(),
             )
-            AndroidPlaylistImportNotifier.ensureChannel(this@App)
         }
 
         Timber.tag(TAG).d("App onCreate complete elapsed=%dms", SystemClock.elapsedRealtime() - appStart)

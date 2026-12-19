@@ -12,7 +12,6 @@ import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.ImportTrackMatchDao
-import com.metrolist.shared.db.daos.PendingScrobbleDao
 import com.metrolist.shared.db.daos.SpeedDialDao
 import com.metrolist.shared.db.entities.AlbumArtistMap
 import com.metrolist.shared.db.entities.AlbumEntity
@@ -296,7 +295,6 @@ internal val MIGRATION_53_54_SQL =
 @ColumnTypeConverters(Converters::class)
 @ConstructedBy(MusicDatabaseConstructor::class)
 abstract class MusicDatabase : RoomDatabase() {
-    abstract fun pendingScrobbleDao(): PendingScrobbleDao
 
     abstract fun dao(): DatabaseDao
 

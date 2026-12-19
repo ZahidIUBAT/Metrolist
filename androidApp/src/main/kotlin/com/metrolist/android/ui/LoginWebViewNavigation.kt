@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
 import com.metrolist.android.utils.startActivitySafely
-import com.metrolist.shared.playlistimport.AmazonMusicPlaylistImporter
 import io.ktor.http.Url
 
 internal fun isTrustedLoginUrl(
@@ -18,7 +17,6 @@ internal fun isTrustedLoginUrl(
     val providerRoots = listOf("youtube.com", "spotify.com", "deezer.com", "tidal.com", "apple.com")
     val root =
         providerRoots.firstOrNull { provider == it || provider.endsWith(".$it") }
-            ?: AmazonMusicPlaylistImporter.marketplaceHosts.firstOrNull { it == provider }?.removePrefix("music.")
             ?: return false
     if (host == root || host.endsWith(".$root")) return true
     return when (root) {
