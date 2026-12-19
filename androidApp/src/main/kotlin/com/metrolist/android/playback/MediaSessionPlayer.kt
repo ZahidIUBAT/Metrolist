@@ -124,7 +124,7 @@ internal class MediaSessionItemCache(
             this.revision = revision
             this.aliases = aliases
             this.artworkRevision = artworkRevision
-            item = song?.let(SongMetadataState::apply)?.toMediaItem(entryKey, artworkUri)
+            item = song?.let(SongMetadataState::apply)?.toMediaItem(artworkUri = artworkUri)
         }
         return item
     }
@@ -138,7 +138,7 @@ internal fun mediaSessionTimeline(
     artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
 ): Timeline =
     object : Timeline() {
-        private val mediaItems = entries.map { entry -> lazy { entry.song.toMediaItem(entry.key, artworkUri) } }
+        private val mediaItems = entries.map { entry -> lazy { entry.song.toMediaItem(artworkUri = artworkUri) } }
 
         override fun getWindowCount(): Int = entries.size
 
@@ -752,7 +752,7 @@ class MediaSessionPlayer(
     override fun getMediaItemAt(index: Int): MediaItem =
         musicPlayer.queueState.value.entries
             .getOrNull(index)
-            ?.let { SongMetadataState.apply(it.song).toMediaItem(it.key, artworkUri) }
+            ?.let { SongMetadataState.apply(it.song).toMediaItem(artworkUri = artworkUri) }
             ?: musicPlayer.currentSong.value
                 ?.takeIf { index == 0 }
                 ?.let(SongMetadataState::apply)
