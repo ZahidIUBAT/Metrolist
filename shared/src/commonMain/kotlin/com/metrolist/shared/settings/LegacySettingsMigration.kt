@@ -180,7 +180,7 @@ private val enumTypes =
         AppleMusicArtistVideoResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         YouTubeCanvasQualityKey to MusicVideoQuality.entries.map { it.name },
         YouTubeCanvasModeKey to YouTubeCanvasMode.entries.map { it.name },
-        "androidAutoPinnedPlaylistPlaybackMode" to AutomotivePinnedPlaylistPlaybackMode.entries.map { it.name },
+        "androidAutoPinnedPlaylistPlaybackMode" to listOf("IN_ORDER", "SHUFFLE", "SHOW_TRACKS"),
     )
 
 private val booleanKeys =

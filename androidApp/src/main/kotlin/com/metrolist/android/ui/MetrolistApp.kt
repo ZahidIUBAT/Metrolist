@@ -203,7 +203,6 @@ import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
 import com.metrolist.android.ui.theme.MetrolistTheme
 import com.metrolist.android.ui.utils.appBarScrollBehavior
 import com.metrolist.android.ui.utils.resetHeightOffset
-import com.metrolist.android.utils.isAndroidAutomotive
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.PlaybackViewModel
@@ -554,12 +553,7 @@ fun MetrolistApp(
         }
 
         var searchResultsVisible by rememberSaveable { mutableStateOf(false) }
-        val isAutomotive = remember(context) { context.isAndroidAutomotive() }
-        val adaptiveFormFactor =
-            when {
-                isAutomotive -> AdaptiveFormFactor.AUTOMOTIVE
-                else -> AdaptiveFormFactor.TOUCH
-            }
+        val adaptiveFormFactor = AdaptiveFormFactor.TOUCH
         val hasMouseDevice = rememberHasMouseDevice()
         val isDeskMode =
             LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK ==
@@ -580,7 +574,7 @@ fun MetrolistApp(
         val shouldShowNavigationBar =
             (useDesktopUi || currentRoute in topLevelRoutes) &&
                 !(currentRoute == Screen.Search && searchResultsVisible)
-        val usesDirectionalNavigation = isAutomotive
+        val usesDirectionalNavigation = false
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
