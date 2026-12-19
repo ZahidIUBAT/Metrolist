@@ -860,6 +860,8 @@ class MusicService :
 
     @SuppressLint("DiscouragedApi")
     @OptIn(UnstableApi::class)
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+
     private fun setupMediaSession() {
         val platformBitmapLimit = MediaSession.getBitmapDimensionLimit(this)
         // Some ROMs use this integer instead of Media3's dimension resource and recycle oversized artwork.
