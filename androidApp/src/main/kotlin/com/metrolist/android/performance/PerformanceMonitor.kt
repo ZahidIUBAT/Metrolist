@@ -170,9 +170,14 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
         metrics: FrameMetrics,
         droppedCount: Int,
     ) {
-        val total = saneMetric(metrics, FrameMetrics.TOTAL_DURATION_INDEX)
-        val period = framePeriodNs
-        val isJanky = total > period
+        val total = saneMetric(metrics, FrameMetrics.TOTAL_DURATION)
+        val deadline =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                saneMetric(metrics, FrameMetrics.DEADLINE)
+            } else {
+                0L
+            }
+        val isJanky = if (deadline > 0) total >= deadline else total > framePeriodNs
         val name = (window.context as? Activity)?.javaClass?.simpleName ?: "unknown"
         synchronized(lock) {
             ring[ringIndex] = total
@@ -182,14 +187,14 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
             if (isJanky) jankyFrames++
             if (droppedCount > 0) droppedFrames += droppedCount.toLong()
             if (total > maxFrameNs) maxFrameNs = total
-            sumDrawNs += saneMetric(metrics, FrameMetrics.DRAW_DURATION_INDEX)
-            sumLayoutNs += saneMetric(metrics, FrameMetrics.LAYOUT_MEASURE_DURATION_INDEX)
-            sumAnimNs += saneMetric(metrics, FrameMetrics.ANIMATION_DURATION_INDEX)
-            sumInputNs += saneMetric(metrics, FrameMetrics.INPUT_HANDLING_DURATION_INDEX)
-            sumDelayNs += saneMetric(metrics, FrameMetrics.UNKNOWN_DELAY_DURATION_INDEX)
-            sumCommandNs += saneMetric(metrics, FrameMetrics.COMMAND_ISSUE_DURATION_INDEX)
+            sumDrawNs += saneMetric(metrics, FrameMetrics.DRAW_DURATION)
+            sumLayoutNs += saneMetric(metrics, FrameMetrics.LAYOUT_MEASURE_DURATION)
+            sumAnimNs += saneMetric(metrics, FrameMetrics.ANIMATION_DURATION)
+            sumInputNs += saneMetric(metrics, FrameMetrics.INPUT_HANDLING_DURATION)
+            sumDelayNs += saneMetric(metrics, FrameMetrics.UNKNOWN_DELAY_DURATION)
+            sumCommandNs += saneMetric(metrics, FrameMetrics.COMMAND_ISSUE_DURATION)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val gpu = saneMetric(metrics, FrameMetrics.GPU_DURATION_INDEX)
+                val gpu = saneMetric(metrics, FrameMetrics.GPU_DURATION)
                 if (gpu > 0) {
                     gpuFrames++
                     gpuTotalNs += gpu
@@ -275,13 +280,18 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
             javaMaxBytes = runtime.maxMemory(),
             nativeAllocBytes = Debug.getNativeHeapAllocatedSize(),
             nativeSizeBytes = Debug.getNativeHeapSize(),
-            codeKb = info.summaryCode.toLong(),
-            graphicsKb = info.summaryGraphics.toLong(),
-            stackKb = info.summaryStack.toLong(),
-            privateOtherKb = info.summaryPrivateOther.toLong(),
-            systemKb = info.summarySystem.toLong(),
+            codeKb = summaryKb(info, "summary.code"),
+            graphicsKb = summaryKb(info, "summary.graphics"),
+            stackKb = summaryKb(info, "summary.stack"),
+            privateOtherKb = summaryKb(info, "summary.private-other"),
+            systemKb = summaryKb(info, "summary.system"),
         )
     }
+
+    private fun summaryKb(
+        info: Debug.MemoryInfo,
+        stat: String,
+    ): Long = info.getMemoryStat(stat)?.toLongOrNull() ?: 0L
 }
 
 internal data class PerformanceSnapshot(
