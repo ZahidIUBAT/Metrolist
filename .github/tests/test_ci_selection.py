@@ -3,7 +3,6 @@
 from contextlib import chdir
 import os
 from pathlib import Path
-import re
 import json
 import subprocess
 import sys
@@ -19,24 +18,29 @@ import release_verification as release
 
 
 class PathSelectionTest(unittest.TestCase):
-    def test_platform_sources_and_workflows_select_only_their_platform(self):
-        for key, paths in {
-            "android": ["androidApp/src/Test.kt", "shared/src/androidMain/Test.kt", ".github/workflows/reusable-android-build.yml"],
-            "desktop": ["desktopApp/src/Test.kt", "shared/src/desktopMain/Test.kt", ".github/workflows/reusable-desktop-windows.yml"],
-            "ios": ["iosApp/Test.swift", "shared/src/iosMain/Test.kt", ".github/workflows/reusable-ios-build.yml"],
-        }.items():
-            for path in paths:
-                with self.subTest(path=path):
-                    result = ci_paths.classify([path])
-                    self.assertEqual([p for p in ("android", "desktop", "ios") if result[p]], [key])
-                    self.assertFalse(result["shared-only"])
+    def test_platform_sources_and_workflows_select_their_platform(self):
+        for path in ("androidApp/src/Test.kt", "shared/src/androidMain/Test.kt",
+                     ".github/workflows/reusable-android-build.yml"):
+            with self.subTest(path=path):
+                result = ci_paths.classify([path])
+                self.assertTrue(result["android"])
 
-    def test_shared_jvm_sources_cover_both_jvm_platforms(self):
+    def test_repository_sources_select_only_the_repository_check(self):
+        for path in ("docs/checks.md", "scripts/check_translation_mechanics.py", ".githooks/pre-commit"):
+            with self.subTest(path=path):
+                result = ci_paths.classify([path])
+                self.assertTrue(result["repository"])
+                self.assertFalse(result["android"])
+
+    def test_shared_sources_cover_android(self):
+        for path in ("shared/src/commonMain/Player.kt", "shared/src/commonTest/PlayerTest.kt"):
+            with self.subTest(path=path):
+                result = ci_paths.classify([path])
+                self.assertTrue(result["android"] and result["repository"])
         result = ci_paths.classify(["shared/src/jvmSharedMain/Http.kt"])
-        self.assertTrue(result["android"] and result["desktop"])
-        self.assertFalse(result["ios"])
+        self.assertTrue(result["android"])
 
-    def test_global_inputs_and_unknown_paths_select_every_platform(self):
+    def test_global_inputs_and_unknown_paths_select_every_check(self):
         for path in ("gradlew", "gradlew.bat", "gradle.properties", "gradle/libs.versions.toml", "shared/build.gradle.kts",
                      "buildSrc/src/main/kotlin/Task.kt", ".github/actions/prepare-ci-gradle/action.yml",
                      ".github/workflows/release.yml", "new-module/src/New.kt"):
@@ -44,11 +48,10 @@ class PathSelectionTest(unittest.TestCase):
                 result = ci_paths.classify([path])
                 self.assertTrue(all(result[p] for p in ci_paths.PLATFORMS))
 
-    def test_mixed_common_and_android_changes_preserve_android_tests(self):
+    def test_mixed_documentation_and_android_changes_keep_android(self):
         result = ci_paths.classify(["docs/checks.md", "androidApp/src/Player.kt"])
         self.assertTrue(result["android"])
-        self.assertFalse(result["desktop"])
-        self.assertFalse(result["shared-only"])
+        self.assertTrue(result["repository"])
 
     def test_diff_failure_runs_every_check(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -56,45 +59,8 @@ class PathSelectionTest(unittest.TestCase):
             result = subprocess.run([sys.executable, str(ROOT / ".github/scripts/ci_paths.py"), "--base", "missing"],
                                     capture_output=True, env={**os.environ, "GITHUB_OUTPUT": str(output)})
             self.assertEqual(result.returncode, 0)
-            self.assertIn("ios=true", output.read_text())
-
-    def test_automatic_runs_have_one_desktop_matrix_entry(self):
-        text = (ROOT / ".github/workflows/reusable-desktop-verify.yml").read_text()
-        expression = re.search(r"fromJSON\((.*?)\) }}", text, re.S)[1]
-        for arm64 in (False, True):
-            for event in ("push", "pull_request"):
-                guard = expression.replace("!inputs.include-arm64", repr(not arm64))
-                guard = guard.replace("&&", "and").replace("||", "or")
-                matrix = json.loads(eval("(" + guard + ")", {"__builtins__": {}}))
-                self.assertEqual(len(matrix), 2 if arm64 else 1)
-                self.assertEqual(matrix[0]["arch"], "x64")
-
-
-class CIWorkflowTest(unittest.TestCase):
-    def task_arguments(self, workflow, step, replacements=None, **environment):
-        from test_release_workflows import step_script
-        script = step_script(workflow, step)
-        for key, value in (replacements or {}).items():
-            script = script.replace(key, value)
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "gradlew").write_text('#!/bin/bash\nprintf "%s\\n" "$@" > "$TASK_LOG"\n')
-            (root / "gradlew").chmod(0o755)
-            log = root / "tasks"
-            result = subprocess.run(["bash", "-c", script], cwd=root, capture_output=True, text=True,
-                                    env={**os.environ, "TASK_LOG": str(log), **environment})
-            self.assertEqual(result.returncode, 0, result.stderr)
-            return log.read_text().splitlines()
-
-    def test_desktop_keeps_tests_and_lint_without_push_compile_task(self):
-        for compile in ("true", "false"):
-            tasks = self.task_arguments("reusable-desktop-verify.yml", "Build and verify desktop app",
-                                        {"${{ matrix.arch }}": "x64", "${{ inputs.compile }}": compile})
-            for task in (":shared:desktopTest", ":desktopApp:jvmTest", ":desktopApp:ktlintCheck",
-                         ":shared:ktlintCheck):
-                self.assertIn(task, tasks)
-            self.assertEqual(":desktopApp:compileKotlinJvm" in tasks, compile == "true")
-            self.assertNotIn(":desktopApp:assemble", tasks)
+            self.assertIn("android=true", output.read_text())
+            self.assertIn("repository=true", output.read_text())
 
 
 class ReleaseGateTest(unittest.TestCase):
@@ -163,37 +129,10 @@ class ReleaseGateTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.verify_run("test/repo", self.sha, "ci.yml", "Android / APK", self.api, required=False)
 
-    def test_release_installer_verifies_the_native_payload(self):
-        text = (ROOT / ".github/workflows/release.yml").read_text().split("  windows-manager:\n", 1)[1].split("  publish:", 1)[0]
-        self.assertIn("needs: [prepare, windows-native]", text)
-        self.assertIn("portable-artifact: release-desktop-windows", text)
-        self.assertNotIn("run-verification: false", text)
-        workflow = (ROOT / ".github/workflows/reusable-windows-manager.yml").read_text()
-        for step in ("Test manager", "Validate portable payload", "Install, repair and uninstall end to end"):
-            block = workflow.split(f"- name: {step}\n", 1)[1].split("- name:", 1)[0]
-            self.assertIn("if: inputs.run-verification", block)
-        self.assertIn("18d2846bcc95847f08ea969d707222c1566d9f65", workflow)
-
     def test_caches_keep_credentials_out_and_pull_requests_read_only(self):
-        workflows = ROOT / ".github/workflows"
-        for name in ("android-build", "desktop-linux", "desktop-macos", "desktop-windows", "ios-build"):
-            text = (workflows / f"reusable-{name}.yml").read_text()
-            self.assertIn("persist-configuration-cache: 'false'", text)
-            self.assertIn("cache-read-only: ${{ inputs.cache-read-only }}", text)
-        rust = (ROOT / ".github/actions/cache-rust-toolchain/action.yml").read_text()
-        self.assertIn("if: inputs.cache-read-only == 'true'", rust)
-        self.assertIn("uses: actions/cache/restore@", rust)
-        self.assertIn("runner.os", rust)
-        self.assertIn("runner.arch", rust)
-        webview = (ROOT / ".github/actions/prepare-linux-webview/action.yml").read_text()
-        self.assertIn("steps.toolchain.outputs.os", webview)
-        self.assertIn("steps.toolchain.outputs.libraries", webview)
-        runtime = (ROOT / "desktopApp/build.gradle.kts").read_text().split("tasks.withType<AbstractJLinkTask>()", 1)[1].split("compose.desktop", 1)[0]
-        self.assertIn('withPropertyName("runtimeJdk").withPathSensitivity(PathSensitivity.RELATIVE)', runtime)
-        self.assertIn('inputs.property("baseCdsJvmArgs", cdsOptions)', runtime)
-        self.assertIn("outputs.cacheIf { true }", runtime)
-        desktop = (workflows / "reusable-desktop-verify.yml").read_text()
-        self.assertIn("dotnet run --project tests/LoginCompletion.Tests.csproj", desktop)
+        text = (ROOT / ".github/workflows/reusable-android-build.yml").read_text()
+        self.assertIn("persist-configuration-cache: 'false'", text)
+        self.assertIn("cache-read-only: ${{ inputs.cache-read-only }}", text)
 
     def test_api_retries_transient_errors_and_never_accepts_missing_evidence(self):
         responses = [subprocess.CompletedProcess([], 1, "", "HTTP 429 rate limit"),
@@ -241,7 +180,7 @@ class ReleaseGateTest(unittest.TestCase):
                 selector = subprocess.run([sys.executable, str(ROOT / ".github/scripts/ci_paths.py"), "--base", source, "--head", head], capture_output=True, text=True)
                 self.assertEqual(selector.returncode, 0)
                 self.assertIn("android=false", selector.stdout)
-                self.assertIn("ios=false", selector.stdout)
+                self.assertIn("repository=false", selector.stdout)
                 (root / "gradle.properties").write_text("appVersion=1.0.1\norg.gradle.caching=false\n")
                 config = commit("build configuration")
                 self.assertFalse(release.metadata_only(head, config))
@@ -285,16 +224,14 @@ class ReleaseGateTest(unittest.TestCase):
                     self.assertIn(f"reused from {source}" if flag is None else "Release blocked before packaging", result.stdout + result.stderr)
 
     def test_release_callers_disable_verification_only_behind_gate(self):
-        for workflow in ("release.yml",):
-            text = (ROOT / ".github/workflows" / workflow).read_text()
-            self.assertIn("run: python3 .github/scripts/release_verification.py", text)
-            self.assertIn("checks: read", text)
-            self.assertEqual(text.count("run-verification: false"), 6 if workflow == "release.yml" else 5)
-            self.assertIn("fetch-depth: 0", text)
-        for name in ("android-build", "desktop-linux", "desktop-macos", "desktop-windows", "ios-build"):
-            text = (ROOT / f".github/workflows/reusable-{name}.yml").read_text()
-            self.assertIn("      run-verification:", text)
-            self.assertIn("default: true", text.split("run-verification:", 1)[1].split("type:", 1)[0])
+        text = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn("run: python3 .github/scripts/release_verification.py", text)
+        self.assertIn("checks: read", text)
+        self.assertEqual(text.count("run-verification: false"), 2)
+        self.assertIn("fetch-depth: 0", text)
+        android = (ROOT / ".github/workflows/reusable-android-build.yml").read_text()
+        self.assertIn("      run-verification:", android)
+        self.assertIn("default: true", android.split("run-verification:", 1)[1].split("type:", 1)[0])
 
 
 if __name__ == "__main__":

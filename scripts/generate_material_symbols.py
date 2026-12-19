@@ -45,7 +45,6 @@ ALIASES = {
 # These Rounded entries already use solid glyphs, despite the family name.
 ROUNDED_FILLED = {"Favorite", "Lock", "LockOpen", "Mic", "Pause", "PlayArrow", "SkipNext", "SkipPrevious"}
 ENTRY_RE = re.compile(r'name = "([^"]+)",\s*pathData = "([^"]+)"')
-TASKBAR_ICONS = {"previous": "skip_previous", "play": "play_arrow", "pause": "pause", "next": "skip_next"}
 
 
 def symbol_for(name: str, fill_override: int | None = None) -> tuple[str, str, int]:
@@ -157,27 +156,9 @@ def add_icons(revision: str, style: str, names: list[str], fill: int | None = No
     path.write_text(source)
 
 
-def refresh_taskbar(revision: str) -> None:
-    from PIL import Image
-
-    with tempfile.TemporaryDirectory(prefix="metrolist-taskbar-") as directory:
-        for filename, glyph in TASKBAR_ICONS.items():
-            solid = fetch_path(revision, glyph, "outlined", 1)
-            outline = fetch_path(revision, glyph, "outlined", 0)
-            svg = (
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">'
-                f'<path fill="white" d="{solid}"/><path d="{outline}"/></svg>'
-            )
-            png = Path(directory) / f"{filename}.png"
-            subprocess.run(["rsvg-convert", "-w", "75", "-h", "75", "-o", str(png)], input=svg.encode(), check=True)
-            with Image.open(png) as image:
-                image.save(ROOT / f"desktopApp/src/jvmMain/resources/{filename}.ico", sizes=[(75, 75)])
-    print("4 Windows taskbar glyphs refreshed")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("regen", "verify", "add", "taskbar"))
+    parser.add_argument("command", choices=("regen", "verify", "add"))
     parser.add_argument("names", nargs="*")
     parser.add_argument("--style", choices=("filled", "outlined", "rounded"), nargs="+")
     parser.add_argument("--fill", type=int, choices=(0, 1))
@@ -193,8 +174,6 @@ def main() -> int:
             parser.error("add needs one --style")
         add_icons(args.revision, styles[0], args.names, args.fill)
         return 0
-    if args.command == "taskbar":
-        refresh_taskbar(args.revision)
         return 0
     return refresh(args.revision, verify=args.command == "verify", styles=args.style, fill=args.fill)
 

@@ -4,21 +4,9 @@ outputs:
   android:
     description: Verify Android
     value: ${{ steps.paths.outputs.android }}
-  desktop:
-    description: Verify desktop and shared JVM code
-    value: ${{ steps.paths.outputs.desktop }}
-  ios:
-    description: Verify iOS on macOS
-    value: ${{ steps.paths.outputs.ios }}
-  ios-specific:
-    description: Verify iOS on pull requests, set when changes beyond common code need it
-    value: ${{ steps.paths.outputs.ios-specific }}
   repository:
     description: Verify repository scripts and catalogs
     value: ${{ steps.paths.outputs.repository }}
-  shared-only:
-    description: Only common sources, resources or documentation changed
-    value: ${{ steps.paths.outputs.shared-only }}
 runs:
   using: composite
   steps:
