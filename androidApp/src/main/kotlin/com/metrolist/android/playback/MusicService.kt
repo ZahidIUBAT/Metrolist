@@ -2073,6 +2073,7 @@ class MusicService :
         val likeButton = createLikeButton(likeFirst)
         return ImmutableList.copyOf(
             buildList {
+                add(createRepeatButton())
                 add(likeButton)
                 if (likeFirst && likeButton.isEnabled && media3Player?.isCommandAvailable(Player.COMMAND_SEEK_TO_PREVIOUS) == true) {
                     add(
@@ -2085,7 +2086,6 @@ class MusicService :
                             .build(),
                     )
                 }
-                add(createRepeatButton())
                 add(createShuffleButton())
                 addAll(extraButtons)
             },
@@ -2095,7 +2095,7 @@ class MusicService :
     private fun createLikeButton(likeFirst: Boolean): CommandButton {
         val song = player.currentSong.value
         val isLiked = song?.id?.let(SongLikeState::isLiked) == true
-        val slot = if (likeFirst) CommandButton.SLOT_BACK else CommandButton.SLOT_BACK_SECONDARY
+        val slot = if (likeFirst) CommandButton.SLOT_BACK else CommandButton.SLOT_FORWARD_SECONDARY
         return CommandButton
             .Builder(if (isLiked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
             .setCustomIconResId(if (isLiked) R.drawable.ic_notification_heart else R.drawable.ic_notification_heart_outline)
@@ -2141,7 +2141,7 @@ class MusicService :
             .setCustomIconResId(iconRes)
             .setDisplayName(getString(label))
             .setSessionCommand(MediaSessionConstants.CommandToggleRepeat)
-            .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW)
+            .setSlots(CommandButton.SLOT_BACK_SECONDARY, CommandButton.SLOT_OVERFLOW)
             .setEnabled(player.currentSong.value != null)
             .build()
     }
