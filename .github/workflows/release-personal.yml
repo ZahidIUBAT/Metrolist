@@ -1,0 +1,112 @@
+name: Release Personal APK
+
+# Publishes an already-validated build-personal APK as a GitHub Release so the
+# owner's device always has a permanent download link. The stable pipeline in
+# release.yml is untouched: this workflow never creates v*.*.* tags (its tag
+# input should avoid that pattern), and releases are created with GITHUB_TOKEN,
+# which does not trigger tag-push workflows.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. 14.1.0-personal.1 — avoid v*.*.* to keep clear of the stable pipeline)"
+        required: true
+        type: string
+      run_id:
+        description: "build-personal run ID to publish (blank = latest successful run)"
+        required: false
+        type: string
+      title:
+        description: "Release title (blank = Metrolist <tag>)"
+        required: false
+        type: string
+        default: ""
+      notes:
+        description: "Release notes (markdown)"
+        required: false
+        type: string
+        default: "Personal FOSS build for the owner's device — the same APK produced by the linked build-personal run."
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-personal-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish APK release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Resolve source run
+        id: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          rid="${RUN_ID:-}"
+          if [ -z "$rid" ]; then
+            rid="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build-personal.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          fi
+          if [ -z "$rid" ] || [ "$rid" = "null" ]; then
+            echo "No successful build-personal run found" >&2
+            exit 1
+          fi
+          head_sha="$(gh run view "$rid" --repo "$GITHUB_REPOSITORY" --json headSha --jq '.headSha')"
+          if [ -z "$head_sha" ] || [ "$head_sha" = "null" ]; then
+            echo "Could not resolve head SHA for run $rid" >&2
+            exit 1
+          fi
+          {
+            echo "id=$rid"
+            echo "sha=$head_sha"
+          } >> "$GITHUB_OUTPUT"
+          gh run view "$rid" --repo "$GITHUB_REPOSITORY" --json url,headSha,displayTitle \
+            --jq '"Source: \(.displayTitle) — \(.url) (\(.headSha[0:7]))"'
+
+      - name: Download APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "${{ steps.src.outputs.id }}" --repo "$GITHUB_REPOSITORY" \
+            --name Metrolist-FOSS --dir assets
+          mapfile -t apks < <(find assets -type f -name '*.apk' | sort)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected exactly one APK in Metrolist-FOSS, found ${#apks[@]}" >&2
+            find assets -type f >&2
+            exit 1
+          fi
+          echo "APK=${apks[0]}" >> "$GITHUB_ENV"
+          ls -la assets
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
+          RUN_ID: ${{ steps.src.outputs.id }}
+          RUN_SHA: ${{ steps.src.outputs.sha }}
+        run: |
+          set -euo pipefail
+          title="${TITLE:-Metrolist ${TAG}}"
+          notes="${NOTES}"$'\n\n'"Published from [build-personal run ${RUN_ID}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}) at commit \`${RUN_SHA}\`."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$title" --notes "$notes"
+          else
+            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" \
+              --title "$title" --notes "$notes" --target "$RUN_SHA"
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets \
+            --jq '"\(.url)", (.assets[] | "asset: \(.name) (\(.size) bytes)")'
