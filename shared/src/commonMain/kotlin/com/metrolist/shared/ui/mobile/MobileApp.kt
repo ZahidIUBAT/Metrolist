@@ -217,7 +217,6 @@ import com.metrolist.shared.ui.components.SwipeBackLayout
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -436,7 +435,6 @@ fun MobileApp(
             )
         }
     val homeState by homeViewModel.uiState.collectAsState()
-    LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
     val searchState by searchViewModel.uiState.collectAsState()
     val historyRemovalFailed = stringResource(Res.string.search_history_removal_failed)
     LaunchedEffect(searchState.historyMutationFailures) {
@@ -1350,7 +1348,6 @@ fun MobileApp(
                                                         SettingsPageId.PLAYER_ARTWORK,
                                                         SettingsPageId.MINI_PLAYER_STYLE,
                                                         SettingsPageId.LYRICS_SOURCES,
-                                                        SettingsPageId.LYRICS_AI_TRANSLATION,
                                                         SettingsPageId.LYRICS_ROMANIZATION,
                                                         SettingsPageId.HIDDEN_HOME_ITEMS,
                                                         SettingsPageId.HIDDEN_LIBRARY_ITEMS,

@@ -134,11 +134,7 @@ fun SharedSettingsScreen(
     val settingsHost =
         host.copy(
             pageContent = { page, onBack, onNavigate ->
-                if (page == SettingsPageId.LYRICS_AI_SETUP) {
-                    AiTranslationSetup(host.hostChoices[SettingsHostChoice.LYRICS_TARGET_LANGUAGE].orEmpty(), onBack)
-                } else {
-                    host.pageContent(page, onBack, onNavigate)
-                }
+                host.pageContent(page, onBack, onNavigate)
             },
         )
     SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->

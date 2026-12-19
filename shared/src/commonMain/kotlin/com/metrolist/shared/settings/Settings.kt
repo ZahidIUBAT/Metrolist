@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.BuildConfig
-import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.constants.ActiveLyricsAboveArtworkKey
@@ -139,8 +138,6 @@ import com.metrolist.shared.constants.LoudnessLevelKey
 import com.metrolist.shared.constants.LyricsActiveByRealTimingKey
 import com.metrolist.shared.constants.LyricsAlwaysShowBackgroundLinesKey
 import com.metrolist.shared.constants.LyricsNeutralColorKey
-import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
-import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.constants.LyricsPlusLighterKey
 import com.metrolist.shared.constants.LyricsProgressiveBlurKey
 import com.metrolist.shared.constants.LyricsShareImageStyleKey
@@ -251,11 +248,6 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.enums.enumEntries
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadWriteProperty
@@ -552,64 +544,8 @@ class Settings(
     var canvasContentOrder by preference(CanvasContentOrderKey, "YOUTUBE_MUSIC_VIDEO,SPOTIFY_CANVAS,APPLE_MUSIC")
     var canvasEnabledSources by preference(CanvasEnabledSourcesKey, "")
     var lyricsShowTranslations by preference(false)
-    var lyricsAiTranslationEnabled by preference(false)
-    var lyricsAiProvider by preference("OpenRouter")
-    var lyricsAiApiKey by preference("")
-    var lyricsOpenRouterOAuthKey by preference(LyricsOpenRouterOAuthKey, "")
-    var lyricsOpenRouterOAuthSession by preference(LyricsOpenRouterOAuthSessionKey, "")
-
-    var lyricsAiApiKeys by preference("")
-
-    fun lyricsAiApiKeyFor(provider: String): String =
-        lyricsAiApiKeys
-            .takeIf(String::isNotBlank)
-            ?.let {
-                runCatching {
-                    Json
-                        .parseToJsonElement(it)
-                        .jsonObject[provider]
-                        ?.jsonPrimitive
-                        ?.contentOrNull
-                }.getOrNull()
-            }
-            ?: lyricsAiApiKey.takeIf { provider == lyricsAiProvider && lyricsAiApiKeys.isBlank() }.orEmpty()
-
-    fun setLyricsAiApiKey(
-        provider: String,
-        key: String,
-    ) {
-        val current =
-            lyricsAiApiKeys
-                .takeIf(String::isNotBlank)
-                ?.let { runCatching { Json.parseToJsonElement(it).jsonObject.mapValues { (_, v) -> v.jsonPrimitive.content } }.getOrNull() }
-                ?: lyricsAiApiKey.takeIf(String::isNotBlank)?.let { mapOf(lyricsAiProvider to it) }.orEmpty()
-        lyricsAiApiKeys =
-            JsonObject((current + (provider to key)).filterValues(String::isNotBlank).mapValues { JsonPrimitive(it.value) }).toString()
-    }
-
-    fun lyricsAiCredentials(provider: String): Pair<String, String> =
-        if (provider == "OpenRouter") {
-            lyricsOpenRouterOAuthKey.takeIf(String::isNotBlank)?.let { it to "https://openrouter.ai/api/v1/chat/completions" }
-                ?: (lyricsAiApiKeyFor(provider) to lyricsAiBaseUrl)
-        } else {
-            val baseUrl =
-                if (provider == "Gemini" && lyricsAiBaseUrl == AiProviderPresets.LEGACY_GEMINI_ENDPOINT) {
-                    AiProviderPresets.find("Gemini")?.endpoint ?: lyricsAiBaseUrl
-                } else {
-                    lyricsAiBaseUrl
-                }
-            lyricsAiApiKeyFor(provider) to baseUrl
-        }
-
-    var lyricsAiBaseUrl by preference("https://openrouter.ai/api/v1/chat/completions")
-    var lyricsAiModel by preference(AiProviderPresets.DEFAULT_LYRICS_AI_MODEL)
 
     var lyricsAiTargetLanguage by preference("device")
-    var lyricsAiTranslationMode by preference("Literal")
-    var lyricsAiActivationMode by preference("Automatic")
-    var lyricsAiSystemPrompt by preference("")
-    var lyricsDeepLApiKey by preference("")
-    var lyricsDeepLFormality by preference("default")
     var lyricsRomanizationEnabled by preference(false)
     var lyricsRomanizeAsMain by preference(false)
     var lyricsShowOriginalLyrics by preference(LyricsShowOriginalLyricsKey, true)
@@ -1426,7 +1362,6 @@ class Settings(
                     "listenTogetherPairedRoomCode",
                     "deviceConnectPairedDevices",
                     "spotifySession",
-                    LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
                 )
         private val nonPortableKeys =

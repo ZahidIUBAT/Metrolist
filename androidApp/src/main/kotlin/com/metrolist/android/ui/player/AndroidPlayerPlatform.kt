@@ -331,9 +331,6 @@ class AndroidPlayerPlatform(
                     queryArtist = uiState.lyricsQueryArtist,
                     timingOffsetMs = uiState.lyricsOffsetMs,
                     providerSearch = uiState.lyricsProviderSearch,
-                    manualAiTranslationEnabled =
-                        uiState.manualAiTranslationEnabled ||
-                            uiState.lyrics.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() },
                 ),
             onWebSearch = { query ->
                 try {
@@ -346,9 +343,6 @@ class AndroidPlayerPlatform(
             onCopied = { Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show() },
             onDismiss = onDismiss,
             onOpenLyricsSettings = onOpenLyricsSettings,
-            onManualAiTranslationChange = { enabled ->
-                viewModel.setManualLyricsTranslation(enabled)
-            },
             onRefetch = { customTitle, customArtist ->
                 currentSong.let { song ->
                     val defaultArtist = song.artists.joinToString { it.name }
@@ -364,7 +358,6 @@ class AndroidPlayerPlatform(
                         duration = song.duration,
                         album = song.album,
                         skipCache = true,
-                        forceAiTranslation = uiState.manualAiTranslationEnabled,
                         isCustomQuery = isCustomQuery,
                     )
                 }
@@ -393,9 +386,6 @@ class AndroidPlayerPlatform(
             onShowLyricsOffset = onShowLyricsOffset,
             onLyricsChanged = {
                 currentSong.let { song -> viewModel.refreshEditedLyrics(song.id) }
-            },
-            onNewAiTranslation = {
-                viewModel.setManualLyricsTranslation(enabled = true, skipTranslationCache = true)
             },
         )
     }

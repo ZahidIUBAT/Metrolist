@@ -264,7 +264,6 @@ import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
-import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -512,7 +511,6 @@ fun MetrolistApp(
         HiddenHomeItemsSnackbar(snackbarHostState)
         UnavailableSongSnackbar(snackbarHostState)
         YouTubeSyncSnackbar(snackbarHostState)
-        LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
         PlaylistSaveFeedback(snackbarHostState)
         val addToPlaylist = rememberSongsPlaylistAdder(database)
         val downloadRequests by downloadManager.requests.collectAsState()

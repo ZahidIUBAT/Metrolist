@@ -3,8 +3,6 @@ package com.metrolist.shared.settings
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
-import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
-import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.TealAppPasswordKey
 
@@ -21,11 +19,6 @@ internal val secureSettingsKeys =
         "listenBrainzToken",
         SonosphereTokenKey,
         TealAppPasswordKey,
-        "lyricsAiApiKey",
-        "lyricsAiApiKeys",
-        LyricsOpenRouterOAuthKey,
-        LyricsOpenRouterOAuthSessionKey,
-        "lyricsDeepLApiKey",
         "accountName",
         "accountEmail",
         "accountChannelHandle",

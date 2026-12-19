@@ -82,22 +82,6 @@ class GoogleRomanizationFailureTest {
         }
 
     @Test
-    fun transientFailureUsesTheExistingTranslationRetry() =
-        runBlocking {
-            var requests = 0
-            HttpClient(
-                MockEngine {
-                    requests++
-                    respond(payload("annyeong"), if (requests == 1) HttpStatusCode.ServiceUnavailable else HttpStatusCode.OK)
-                },
-            ).use { http ->
-                val result = retryLyricsTranslation { romanize(http, listOf("안녕")) }
-                assertEquals(listOf("annyeong"), result.getOrThrow().romanizedLines)
-                assertEquals(2, requests)
-            }
-        }
-
-    @Test
     fun latinOnlyLyricsDoNotNeedANetworkRequest() =
         runBlocking {
             val lines = listOf("Stay", "", "123!")
