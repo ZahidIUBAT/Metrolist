@@ -14,10 +14,6 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
-import com.metrolist.shared.playlistimport.ImportException
-import com.metrolist.shared.playlistimport.PlaylistImportManager
-import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
-import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.PlaybackController
@@ -123,8 +119,6 @@ class RemoteApi(
     private val repository: YouTubeRepository,
     private val playback: PlaybackController,
 ) {
-    private val importManager = PlaylistImportManager(database, repository)
-
     val operations: ApiOperations =
         ApiOperations(
             listOf(
@@ -152,36 +146,6 @@ class RemoteApi(
                             stringProperty("playlist_id", "Playlist ID from list_playlists or create_playlist.")
                         },
                     handler = ::getPlaylist,
-                ),
-                ApiOperation(
-                    name = "create_playlist",
-                    description =
-                        "Create a library playlist. Songs without a video ID are matched on YouTube Music by title and artist. " +
-                            "Pass tracks, text in any format the playlist importer reads " +
-                            "(one \"Artist - Title\" per line, CSV, M3U or JSON), or both. " +
-                            "Returns the new playlist ID and the songs that could not be matched.",
-                    inputSchema =
-                        objectSchema(required = listOf("name")) {
-                            stringProperty("name", "Playlist name.")
-                            tracksProperty()
-                            stringProperty("text", "Playlist text, for example one \"Artist - Title\" per line.")
-                            booleanProperty(
-                                "sync_to_youtube",
-                                "Also create the playlist on the signed-in YouTube Music account. Defaults to false.",
-                            )
-                        },
-                    handler = ::createPlaylist,
-                ),
-                ApiOperation(
-                    name = "add_to_playlist",
-                    description = "Add songs to an editable library playlist. Accepts the same tracks and text as create_playlist.",
-                    inputSchema =
-                        objectSchema(required = listOf("playlist_id")) {
-                            stringProperty("playlist_id", "Playlist ID from list_playlists or create_playlist.")
-                            tracksProperty()
-                            stringProperty("text", "Playlist text, for example one \"Artist - Title\" per line.")
-                        },
-                    handler = ::addToPlaylist,
                 ),
                 ApiOperation(
                     name = "play",
@@ -252,74 +216,6 @@ class RemoteApi(
         return buildJsonObject {
             put("playlist", playlist.toJson(songs.size))
             putJsonArray("songs") { songs.forEach { add(it.toJson()) } }
-        }
-    }
-
-    private suspend fun createPlaylist(arguments: JsonObject): JsonElement {
-        val name = arguments.requireString("name")
-        val destination =
-            if (arguments.boolean("sync_to_youtube") == true) {
-                PlaylistImportManager.Destination.NewSynced
-            } else {
-                PlaylistImportManager.Destination.NewLocal
-            }
-        return importTracks(name, arguments.tracks(), destination)
-    }
-
-    private suspend fun addToPlaylist(arguments: JsonObject): JsonElement {
-        val playlist = requirePlaylist(arguments.requireString("playlist_id"))
-        if (!playlist.isEditable) throw ApiException("Playlist ${playlist.id} is not editable.")
-        return importTracks(playlist.name, arguments.tracks(), PlaylistImportManager.Destination.EXISTING(playlist))
-    }
-
-    private suspend fun importTracks(
-        name: String,
-        tracks: List<PlaylistImportManager.CsvTrack>,
-        destination: PlaylistImportManager.Destination,
-    ): JsonElement {
-        if (tracks.isEmpty()) throw ApiException("No tracks given. Pass tracks or text.")
-        if (tracks.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-            throw ApiException("Too many tracks; the limit is ${PlaylistImportManager.MAX_PLAYLIST_TRACKS}.")
-        }
-        val session = repository.playbackTrackingSession()
-        if (destination.isRemote && !repository.canManagePlaylists()) {
-            throw ApiException("Sign in to YouTube Music to create or edit a synced playlist.")
-        }
-        val matches = importManager.resolveImportTracks(tracks, destination, provider = null)
-        if (matches.isEmpty()) throw ApiException("None of the tracks matched a song on YouTube Music.")
-        if (destination != PlaylistImportManager.Destination.NewLocal && !repository.isPlaybackTrackingSessionCurrent(session)) {
-            throw ApiException("The account changed during matching. Try again.")
-        }
-        if (destination is PlaylistImportManager.Destination.EXISTING) requirePlaylist(destination.playlist.id)
-        val result =
-            importManager.importResolvedTracks(name, matches, destination, provider = null).getOrElse { error ->
-                if (error is CancellationException) throw error
-                val partial = error as? PlaylistImportManager.IncompleteImportException ?: throw error
-                // The playlist exists, so the client needs its ID to finish the import instead of creating a second one.
-                throw ApiException(
-                    "The playlist was created but only some songs were added. Use add_to_playlist with this playlist_id for the rest.",
-                    buildJsonObject {
-                        put("playlist", partial.playlist.toJson(songCount = null))
-                        put("added_songs", partial.importedSongCount)
-                        put("failed_songs", partial.failedSongCount)
-                    },
-                )
-            }
-        val unresolved = UnifiedPlaylistImporter.unresolvedTracks(tracks, matches)
-        return buildJsonObject {
-            put("playlist", result.playlist.toJson(songCount = null))
-            put("added_songs", result.importedSongCount)
-            putJsonArray("unmatched_tracks") {
-                unresolved.forEach { track ->
-                    add(
-                        buildJsonObject {
-                            put("title", track.title)
-                            put("artist", track.artist)
-                            track.videoId?.let { put("video_id", it) }
-                        },
-                    )
-                }
-            }
         }
     }
 
@@ -444,26 +340,6 @@ class RemoteApi(
         return videoIds.mapNotNull { id -> known[id] ?: fetched[id] }
     }
 
-    private fun JsonObject.tracks(): List<PlaylistImportManager.CsvTrack> {
-        val listed =
-            this["tracks"]
-                ?.let { it as? JsonArray ?: throw ApiException("Expected a tracks array.") }
-                ?.map { element ->
-                    val track = element as? JsonObject ?: throw ApiException("Expected a track object.")
-                    val videoId = track.string("video_id")?.let(UniversalPlaylistParser::extractVideoId)
-                    val title = track.string("title").orEmpty()
-                    if (title.isBlank() && videoId == null) throw ApiException("Each track needs a title or a valid video ID.")
-                    PlaylistImportManager.CsvTrack(title, track.string("artist").orEmpty(), videoId)
-                }.orEmpty()
-        val parsed =
-            try {
-                string("text")?.let(UniversalPlaylistParser::parseImportable).orEmpty()
-            } catch (_: ImportException) {
-                throw ApiException("The playlist text is invalid or unsupported.")
-            }
-        return listed + parsed
-    }
-
     private enum class PlaybackAction(
         val id: String,
     ) {
@@ -531,21 +407,6 @@ private class SchemaBuilder {
         name: String,
         description: String,
     ) = property(name, "boolean", description)
-
-    fun tracksProperty() {
-        objectProperty("tracks") {
-            put("type", "array")
-            put("description", "Songs to add. Give a video ID, or a title and artist to match.")
-            putJsonObject("items") {
-                put("type", "object")
-                putJsonObject("properties") {
-                    putJsonObject("title") { put("type", "string") }
-                    putJsonObject("artist") { put("type", "string") }
-                    putJsonObject("video_id") { put("type", "string") }
-                }
-            }
-        }
-    }
 
     private fun property(
         name: String,

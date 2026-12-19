@@ -91,22 +91,6 @@ fun rememberMetrolistSettingsRegistry(
                         listOf(
                             Res.string.action_backup,
                             Res.string.action_restore,
-                            Res.string.playlist_imports_title,
-                            Res.string.import_provider_spotify,
-                            Res.string.import_provider_apple_music,
-                            Res.string.import_provider_deezer,
-                            Res.string.import_provider_tidal,
-                            Res.string.import_provider_amazon,
-                            Res.string.import_provider_youtube,
-                        )
-                    }
-
-                    SettingsPageId.UPDATES -> {
-                        listOf(
-                            Res.string.updates_auto_check,
-                            Res.string.updates_notifications,
-                            Res.string.updates_changelogs,
-                            Res.string.updates_check,
                         )
                     }
 
@@ -161,24 +145,10 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.GOLD,
     )
     customPage(
-        SettingsPageId.UPDATES,
-        stringResource(Res.string.settings_updates_title),
-        settingsPageSubtitle(stringResource(Res.string.settings_updates_overview), host.updateSummary),
-        MetrolistIcons.Outlined.Update,
-        SettingsTone.NEUTRAL,
-    )
-    customPage(
         SettingsPageId.DEVTOOLS,
         stringResource(Res.string.devtools_title),
         stringResource(Res.string.settings_devtools_overview),
         MetrolistIcons.Outlined.Settings,
-        SettingsTone.NEUTRAL,
-    )
-    customPage(
-        SettingsPageId.UPDATE_DETAILS,
-        stringResource(Res.string.updates_title),
-        stringResource(Res.string.settings_release_overview),
-        MetrolistIcons.Outlined.Update,
         SettingsTone.NEUTRAL,
     )
     customPage(
@@ -217,7 +187,6 @@ fun rememberMetrolistSettingsRegistry(
     builder.rootGroup(
         stringResource(Res.string.settings_application_about),
         *listOf(
-            SettingsPageId.UPDATES,
             SettingsPageId.SUPPORTED_LINKS,
             SettingsPageId.DEVTOOLS,
         ).filter { it in host.availablePages }

@@ -67,8 +67,6 @@ internal val navigationSavedStateConfiguration =
                     subclass(Screen.History::class, Screen.History.serializer())
                     subclass(Screen.Storage::class, Screen.Storage.serializer())
                     subclass(Screen.BackupRestore::class, Screen.BackupRestore.serializer())
-                    subclass(Screen.Updates::class, Screen.Updates.serializer())
-                    subclass(Screen.UpdateDetails::class, Screen.UpdateDetails.serializer())
                     subclass(Screen.Devtools::class, Screen.Devtools.serializer())
                     subclass(Screen.PlaybackBenchmark::class, Screen.PlaybackBenchmark.serializer())
                     subclass(Screen.AutoPlaylist::class, Screen.AutoPlaylist.serializer())

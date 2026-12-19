@@ -118,7 +118,6 @@ internal fun OnboardingScreen(
     val notificationsDenied = stringResource(Res.string.onboarding_notifications_denied)
     val notificationsLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            Settings.shared.updateNotifications = granted
             if (granted) nextPage() else error = notificationsDenied
         }
     val safePageIndex = pages.indexOfFirst { it.name == currentPageName }.coerceAtLeast(0)
@@ -247,7 +246,6 @@ internal fun OnboardingScreen(
 
                     OnboardingPage.NOTIFICATIONS -> {
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            Settings.shared.updateNotifications = true
                             nextPage()
                         } else {
                             notificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -289,7 +287,6 @@ internal fun OnboardingScreen(
                     OnboardingPage.NOTIFICATIONS -> {
                         (
                             {
-                                Settings.shared.updateNotifications = false
                                 nextPage()
                             }
                         )

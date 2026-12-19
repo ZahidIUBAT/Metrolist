@@ -147,8 +147,6 @@ import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.home_load_failed
-import com.metrolist.shared.generated.resources.lastfm_session_expired_description
-import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.library
 import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.loading
@@ -184,7 +182,6 @@ import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.renameStoredPlaylist
 import com.metrolist.shared.playlist.updateStoredPlaylist
-import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -872,7 +869,6 @@ fun MobileApp(
                 Scaffold(
                     snackbarHost = {
                         Column(Modifier.fillMaxWidth()) {
-                            PlaylistImportProgressCard()
                             if (!playerSheetCoversSnackbars) {
                                 PlaylistSnackbarHost(
                                     hostState = snackbarHostState,

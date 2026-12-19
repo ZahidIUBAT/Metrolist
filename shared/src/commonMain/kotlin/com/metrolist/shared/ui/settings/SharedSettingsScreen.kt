@@ -100,7 +100,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.metrolist.shared.generated.resources.*
-import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.RefreshIndicator
@@ -272,9 +271,6 @@ internal fun SharedSettingsRegistryScreen(
                                     modifier = Modifier.singleLineMarquee(),
                                 )
                             }
-                            if (host.platform == SettingsPlatform.DESKTOP) {
-                                PlaylistImportProgressIndicator()
-                            }
                             IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                             }
@@ -395,11 +391,8 @@ private fun CompactSettingsHome(
                     }
                 },
                 actions = {
-                    if (host.platform == SettingsPlatform.DESKTOP) {
-                        PlaylistImportProgressIndicator()
-                        IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
-                        }
+                    IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
+                        Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                     }
                 },
                 colors =
@@ -478,9 +471,6 @@ private fun CompactSettingsDetail(
                     }
                 },
                 actions = {
-                    if (platform == SettingsPlatform.DESKTOP) {
-                        PlaylistImportProgressIndicator()
-                    }
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
