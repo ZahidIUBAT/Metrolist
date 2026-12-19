@@ -1165,13 +1165,7 @@ fun MetrolistApp(
                                                 navigationBarContentInset =
                                                     calculateNavigationContentInset(maxHeight, with(density) { size.height.toDp() })
                                             }
-                                        }.then(
-                                            if (activeImport != null) {
-                                                Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                                            } else {
-                                                Modifier
-                                            },
-                                        ),
+                                        },
                                 ) {
                                     var lastVisibleTopBarRoute by remember { mutableStateOf(navigationState.topLevelRoute) }
                                     val displayedTopBarRoute =
