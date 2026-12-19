@@ -1,3 +1,4 @@
+[versions]
 androidGradlePlugin = "9.5.3"
 androidNdk = "30.0.16248370"
 androidxCore = "1.19.1"
@@ -56,6 +57,7 @@ junit4 = "4.13.2"
 jmdns = "3.6.5"
 ktlintGradle = "14.2.0"
 
+[libraries]
 kotlin-annotations-jvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm", version.ref = "kotlin" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
@@ -144,6 +146,7 @@ multiplatform-settings-datastore = { module = "com.russhwolf:multiplatform-setti
 multiplatform-settings-coroutines = { module = "com.russhwolf:multiplatform-settings-coroutines", version.ref = "multiplatformSettings" }
 multiplatform-settings-test = { module = "com.russhwolf:multiplatform-settings-test", version.ref = "multiplatformSettings" }
 
+[plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
