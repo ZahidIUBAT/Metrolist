@@ -135,6 +135,11 @@ class CrashActivity : ComponentActivity() {
         CrashViewModel.Factory(crashLog)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         intent.getStringExtra(CrashHandler.EXTRA_CRASH_ID)?.let { CrashHandler.store(this).acknowledge(it) }
@@ -520,5 +525,3 @@ private class CrashViewModel(
         }
     }
 }
-
-@Composable
