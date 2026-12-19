@@ -885,7 +885,8 @@ class MusicService :
 
         mediaSession =
             MediaSession
-                .Builder(this, media3Player!!, AutomotiveSessionCallback())
+                .Builder(this, media3Player!!)
+                .setCallback(AutomotiveSessionCallback())
                 // Media3 reserves IDs process-wide until the previous session releases them.
                 .setId("$TAG-${sessionIds.incrementAndGet()}")
                 .setBitmapLoader(
