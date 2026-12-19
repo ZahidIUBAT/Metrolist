@@ -121,7 +121,6 @@ import com.metrolist.shared.generated.resources.lyrics_written_by
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.model.AgentInfo
 import com.metrolist.shared.model.LyricsEntry
-import com.metrolist.shared.model.LyricsTranslationProgress
 import com.metrolist.shared.model.MlxMeta
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.settings.PlayerBackgroundStyle
@@ -232,7 +231,6 @@ internal fun resolveLyricsTextColor(textColor: Color): Color =
 @Composable
 fun LyricsView(
     noLyricsText: String,
-    translationProgress: LyricsTranslationProgress = LyricsTranslationProgress(),
     autoScrollText: String,
     lyricsProvidedBy: (String) -> String,
     lyrics: List<LyricsEntry>,
@@ -266,8 +264,6 @@ fun LyricsView(
     val compactLines = LocalCompactPlayerLyrics.current
     val itemGap = if (compactLines) 2.dp else 16.dp
     val textColor = resolveLyricsTextColor(textColor)
-    val translationShimmer = rememberTranslationShimmer(translationProgress.isTranslating && isVisible)
-    val shimmerColor = MaterialTheme.colorScheme.primary
     val globalOffsetMs = Settings.shared.globalLyricsOffsetMs
     val effectiveOffsetMs = LyricsUtils.combinedLyricsOffsetMs(timingOffsetMs, globalOffsetMs)
     val isPlusLighter = isLiquidBackground && Settings.shared.lyricsPlusLighter && textColor.luminance() > 0.5f
@@ -1241,9 +1237,6 @@ fun LyricsView(
                                                     } else {
                                                         Color.Transparent
                                                     },
-                                                ).lyricsTranslationShimmer(
-                                                    translationShimmer.takeIf { index in translationProgress.lines },
-                                                    shimmerColor,
                                                 ),
                                         textAlign = providerTextAlign,
                                     )
@@ -1561,16 +1554,6 @@ fun LyricsView(
                                                             flipShifter = scrollShifter,
                                                             flipIndex = index,
                                                             isPlusLighter = isPlusLighter,
-                                                            translationShimmer =
-                                                                translationShimmer.takeIf {
-                                                                    idx in
-                                                                        translationProgress.lines
-                                                                },
-                                                            backgroundTranslationShimmer =
-                                                                translationShimmer.takeIf {
-                                                                    idx in
-                                                                        translationProgress.backgroundLines
-                                                                },
                                                         )
                                                     }
                                                 }

@@ -42,8 +42,6 @@ enum class SettingsPageId {
     PLAYER_ARTWORK,
     MINI_PLAYER_STYLE,
     LYRICS_SOURCES,
-    LYRICS_AI_TRANSLATION,
-    LYRICS_AI_SETUP,
     LYRICS_ROMANIZATION,
     HIDDEN_HOME_ITEMS,
     HIDDEN_LIBRARY_ITEMS,
@@ -63,7 +61,6 @@ enum class SettingsPageId {
 enum class SettingsChangeEffect {
     AUDIO,
     CONTENT,
-    SENTRY,
     AUTO_DOWNLOAD_ON_LIKE,
     AUTO_DOWNLOAD_SAVED_COLLECTIONS,
     RESTART,

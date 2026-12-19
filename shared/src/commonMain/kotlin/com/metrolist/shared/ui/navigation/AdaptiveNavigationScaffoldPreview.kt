@@ -50,18 +50,6 @@ private fun DesktopAdaptiveNavigationPreview() {
     AdaptiveNavigationPreview(AdaptiveFormFactor.DESKTOP)
 }
 
-@Preview(
-    name = "Automotive · medium",
-    group = "Adaptive navigation",
-    widthDp = 800,
-    heightDp = 480,
-    showBackground = true,
-)
-@Composable
-private fun AutomotiveAdaptiveNavigationPreview() {
-    AdaptiveNavigationPreview(AdaptiveFormFactor.AUTOMOTIVE)
-}
-
 @Composable
 private fun AdaptiveNavigationPreview(formFactor: AdaptiveFormFactor) {
     MaterialTheme {

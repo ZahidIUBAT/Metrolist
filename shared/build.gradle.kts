@@ -257,7 +257,6 @@ kotlin {
             create("jvmSharedMain") {
                 dependsOn(getByName("commonMain"))
                 dependencies {
-                    compileOnly(libs.sentry)
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.okhttp)

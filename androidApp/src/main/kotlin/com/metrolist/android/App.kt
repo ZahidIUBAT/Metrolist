@@ -45,7 +45,6 @@ import com.metrolist.android.recognition.MusicRecognitionService
 import com.metrolist.android.ui.GlobalPlaybackNetworkMonitor
 import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.IconUtils
-import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.createAppImageLoader
 import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
@@ -278,8 +277,6 @@ class App :
         if (hadLegacyInstallationAtStartup) Settings.shared.migrateLegacyV13AccountSettings()
         setPlaybackServicesEnabled(onboardingManager.isComplete)
 
-        if (onboardingManager.isComplete) SentryManager.initialize(this)
-
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
@@ -324,7 +321,6 @@ class App :
     fun completeOnboarding() {
         onboardingManager.complete()
         setPlaybackServicesEnabled(true)
-        SentryManager.initialize(this)
         startDatabaseDependentServices()
     }
 
@@ -351,7 +347,6 @@ class App :
         get<CoroutineScope>().launch(Dispatchers.IO) {
             SongLikeState.recoverDatabaseLikes(get<MusicDatabase>())
         }
-        get<CoroutineScope>().launch(Dispatchers.IO) { SentryManager.reportPlaybackClientStats() }
         get<CoroutineScope>().launch {
             MusicRecognitionService.status.collect {
                 try {

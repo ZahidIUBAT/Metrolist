@@ -31,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -802,8 +801,6 @@ internal fun InlineLyricsLine(
     flipShifter: LyricsScrollShifter? = null,
     flipIndex: Int = 0,
     isPlusLighter: Boolean = false,
-    translationShimmer: State<Float>? = null,
-    backgroundTranslationShimmer: State<Float>? = null,
 ) {
     val animStyle =
         remember(Settings.shared.lyricsAnimationStyle) {
@@ -1177,7 +1174,7 @@ internal fun InlineLyricsLine(
             val showRomanBg = !romanizeAsMainSetting && roman != null && romanBgText.isNotBlank()
 
             val mainContent: @Composable () -> Unit = {
-                Box(Modifier.lyricsTranslationShimmer(translationShimmer, colorScheme.primary)) {
+                Box {
                     if (isWordAnimEnabled && !mainWords.isNullOrEmpty()) {
                         WordLevelLyrics(
                             mainText = mainText,
@@ -1253,7 +1250,7 @@ internal fun InlineLyricsLine(
                                     },
                         ) {
                             if (hasBg && bgText.isNotBlank()) {
-                                Box(Modifier.lyricsTranslationShimmer(backgroundTranslationShimmer, colorScheme.primary)) {
+                                Box {
                                     if (isWordAnimEnabled && !bgWords.isNullOrEmpty()) {
                                         WordLevelLyrics(
                                             mainText = bgText,

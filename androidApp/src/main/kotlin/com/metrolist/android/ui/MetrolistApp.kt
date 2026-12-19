@@ -203,7 +203,6 @@ import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
 import com.metrolist.android.ui.theme.MetrolistTheme
 import com.metrolist.android.ui.utils.appBarScrollBehavior
 import com.metrolist.android.ui.utils.resetHeightOffset
-import com.metrolist.android.utils.isAndroidAutomotive
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.PlaybackViewModel
@@ -244,7 +243,6 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
-import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
@@ -266,7 +264,6 @@ import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
-import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -504,7 +501,6 @@ fun MetrolistApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
-        RemoteApiHost(database, playbackController)
         val downloadedSongIds by
             remember(database) {
                 database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { ids ->
@@ -515,7 +511,6 @@ fun MetrolistApp(
         HiddenHomeItemsSnackbar(snackbarHostState)
         UnavailableSongSnackbar(snackbarHostState)
         YouTubeSyncSnackbar(snackbarHostState)
-        LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
         PlaylistSaveFeedback(snackbarHostState)
         val addToPlaylist = rememberSongsPlaylistAdder(database)
         val downloadRequests by downloadManager.requests.collectAsState()
@@ -556,12 +551,7 @@ fun MetrolistApp(
         }
 
         var searchResultsVisible by rememberSaveable { mutableStateOf(false) }
-        val isAutomotive = remember(context) { context.isAndroidAutomotive() }
-        val adaptiveFormFactor =
-            when {
-                isAutomotive -> AdaptiveFormFactor.AUTOMOTIVE
-                else -> AdaptiveFormFactor.TOUCH
-            }
+        val adaptiveFormFactor = AdaptiveFormFactor.TOUCH
         val hasMouseDevice = rememberHasMouseDevice()
         val isDeskMode =
             LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK ==
@@ -582,7 +572,7 @@ fun MetrolistApp(
         val shouldShowNavigationBar =
             (useDesktopUi || currentRoute in topLevelRoutes) &&
                 !(currentRoute == Screen.Search && searchResultsVisible)
-        val usesDirectionalNavigation = isAutomotive
+        val usesDirectionalNavigation = false
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.

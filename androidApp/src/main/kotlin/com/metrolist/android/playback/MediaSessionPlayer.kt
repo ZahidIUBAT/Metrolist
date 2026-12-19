@@ -69,12 +69,11 @@ private data class QueuePeriodUid(
 )
 
 private fun SongItem.toMediaItem(
-    queueEntryKey: Long? = null,
     artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
 ): MediaItem =
     MediaItem
         .Builder()
-        .setMediaId(queueEntryKey?.takeIf { it >= 0 }?.let { AutomotiveMediaIds.queueSong(it, id) } ?: id)
+        .setMediaId(id)
         .setMediaMetadata(
             MediaMetadata
                 .Builder()
@@ -125,7 +124,7 @@ internal class MediaSessionItemCache(
             this.revision = revision
             this.aliases = aliases
             this.artworkRevision = artworkRevision
-            item = song?.let(SongMetadataState::apply)?.toMediaItem(entryKey, artworkUri)
+            item = song?.let(SongMetadataState::apply)?.toMediaItem(artworkUri = artworkUri)
         }
         return item
     }
@@ -139,7 +138,7 @@ internal fun mediaSessionTimeline(
     artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
 ): Timeline =
     object : Timeline() {
-        private val mediaItems = entries.map { entry -> lazy { entry.song.toMediaItem(entry.key, artworkUri) } }
+        private val mediaItems = entries.map { entry -> lazy { entry.song.toMediaItem(artworkUri = artworkUri) } }
 
         override fun getWindowCount(): Int = entries.size
 
@@ -299,8 +298,7 @@ class MediaSessionPlayer(
     private val queueTitle: StateFlow<String?> = MutableStateFlow(null),
     currentArtworkUri: (String?) -> Uri? = artworkUri,
     currentArtworkAuthority: String? = null,
-    private val automotivePlaybackRequestGate: AutomotivePlaybackRequestGate? = null,
-    private val isAutomotiveSongBlocked: (SongItem) -> Boolean = { it.isUnavailable || BlockedContent.isBlocked(it) },
+    private val isSongBlocked: (SongItem) -> Boolean = { it.isUnavailable || BlockedContent.isBlocked(it) },
     private val isDeviceConnectFollowing: () -> Boolean = { false },
     private val deviceConnectInterceptor: (DcPlaybackCommand, MusicQueueSnapshot?) -> Boolean = { _, _ -> false },
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob()),
@@ -592,7 +590,6 @@ class MediaSessionPlayer(
         cancelPendingSelections: Boolean = true,
     ) {
         if (mediaItemIndex !in 0 until mediaItemCount) return
-        if (cancelPendingSelections) automotivePlaybackRequestGate?.cancelPendingRequests()
         val position = positionMs.coerceAtLeast(0L)
         val action = if (mediaItemIndex == getCurrentMediaItemIndex()) DcPlaybackAction.SEEK else DcPlaybackAction.SELECT
         if (cancelPendingSelections && action == DcPlaybackAction.SELECT) PlaybackSelections.select()
@@ -755,7 +752,7 @@ class MediaSessionPlayer(
     override fun getMediaItemAt(index: Int): MediaItem =
         musicPlayer.queueState.value.entries
             .getOrNull(index)
-            ?.let { SongMetadataState.apply(it.song).toMediaItem(it.key, artworkUri) }
+            ?.let { SongMetadataState.apply(it.song).toMediaItem(artworkUri = artworkUri) }
             ?: musicPlayer.currentSong.value
                 ?.takeIf { index == 0 }
                 ?.let(SongMetadataState::apply)
@@ -1043,12 +1040,7 @@ class MediaSessionPlayer(
 
     private fun resolveMediaItem(mediaItem: MediaItem): SongItem? {
         val entries = musicPlayer.queueState.value.entries
-        AutomotiveMediaIds.queueSong(mediaItem.mediaId)?.let { queued ->
-            return entries.firstOrNull { it.key == queued.entryKey && it.song.id == queued.songId }?.song
-        }
-        val songId =
-            AutomotiveMediaIds.songId(mediaItem.mediaId)
-                ?: mediaItem.mediaId.takeUnless { it.startsWith("auto:") }
+        val songId = mediaItem.mediaId
         // A resolved request can select the same song from a different playlist.
         (mediaItem.localConfiguration?.tag as? SongItem)?.takeIf { it.id == songId }?.let { return it }
         return songId?.let { id -> entries.firstOrNull { it.song.id == id }?.song } ?: mediaItemResolver(mediaItem)
@@ -1061,104 +1053,48 @@ class MediaSessionPlayer(
         return null
     }
 
-    private fun applyQueueSelection(
-        mediaItems: List<MediaItem>,
-        positionMs: Long,
-        selectForAutomotivePlayback: Boolean,
-    ): Boolean {
-        val mediaId = mediaItems.singleOrNull()?.mediaId ?: return false
-        val queueState = musicPlayer.queueState.value
-        val selectedIndex = automotiveQueueIndex(mediaId, queueState.entries) ?: return false
-        if (selectForAutomotivePlayback || selectedIndex != queueState.currentIndex) {
-            // Applying an accepted selection must leave later requests free to resolve.
-            seekTo(selectedIndex, positionMs, cancelPendingSelections = !selectForAutomotivePlayback)
-            return true
-        }
-        if (musicPlayer.currentPosition.value != positionMs) seekTo(positionMs)
-        musicPlayer.resume()
-        return true
-    }
-
-    private fun reorderExistingQueue(mediaItems: List<MediaItem>): Boolean {
-        val requested = mediaItems.map { AutomotiveMediaIds.queueSong(it.mediaId) ?: return false }
-        val entries = musicPlayer.queueState.value.entries
-        if (requested.size != entries.size || requested.map { it.entryKey }.toSet() != entries.map { it.key }.toSet()) return false
-        val entriesByKey = entries.associateBy(MusicQueueEntry::key)
-        if (requested.any { entriesByKey[it.entryKey]?.song?.id != it.songId }) return false
-        // shortcut: Moves use indexes; use keyed batches if large Auto queues make reordering slow.
-        requested.forEachIndexed { targetIndex, item ->
-            val currentIndex =
-                musicPlayer.queueState.value.entries
-                    .indexOfFirst { it.key == item.entryKey }
-            if (currentIndex != targetIndex) musicPlayer.moveQueueItem(currentIndex, targetIndex)
-        }
-        return true
-    }
-
     private fun setResolvedMediaItems(
-        mediaItems: List<MediaItem>,
         songs: List<SongItem>,
         startIndex: Int,
         startPositionMs: Long,
-        automotiveSelection: AutomotiveMediaItemsApplication.Apply?,
+        requestedMediaId: String? = null,
     ) {
-        val playableIndices =
-            if (automotiveSelection == null) songs.indices.toList() else songs.indices.filterNot { isAutomotiveSongBlocked(songs[it]) }
-        val playableStartIndex = playableIndices.indexOf(startIndex)
-        if (automotiveSelection != null && playableStartIndex < 0) return
-        val playableMediaItems = if (automotiveSelection == null) mediaItems else playableIndices.map(mediaItems::get)
-        val playableSongs = if (automotiveSelection == null) songs else playableIndices.map(songs::get)
-        if (playableSongs.isEmpty()) {
+        if (songs.isEmpty()) {
             clearMediaItems()
             return
         }
-        val appliedStartIndex =
-            if (automotiveSelection?.shuffleModeEnabled == true) {
-                playableSongs.indices.random()
-            } else if (automotiveSelection == null) {
-                startIndex
-            } else {
-                playableStartIndex
-            }
-        if (automotiveSelection == null) PlaybackSelections.select()
-        if (applyQueueSelection(playableMediaItems, startPositionMs, automotiveSelection != null)) return
-        val stateBeforeReorder = musicPlayer.queueState.value
-        if (reorderExistingQueue(playableMediaItems)) {
-            val reordered = musicPlayer.queueState.value != stateBeforeReorder
-            if (reordered) onQueueChanged(false)
-            if (musicPlayer.currentMediaItemIndex.value != appliedStartIndex) {
-                musicPlayer.skipToQueueItem(appliedStartIndex, startPositionMs)
-                onLocalQueueEdit(stateBeforeReorder.entries, startPositionMs)
-            } else {
-                if (reordered) onLocalQueueEdit(stateBeforeReorder.entries, null)
-                if (musicPlayer.currentPosition.value != startPositionMs) {
-                    seekTo(getCurrentMediaItemIndex(), startPositionMs, cancelPendingSelections = automotiveSelection == null)
+        val appliedStartIndex = startIndex
+        PlaybackSelections.select()
+        // A single item that already sits in the queue seeks in place instead of rebuilding the queue.
+        if (requestedMediaId != null) {
+            val queueState = musicPlayer.queueState.value
+            val selectedIndex = queueState.entries.indexOfFirst { it.song.id == requestedMediaId }
+            if (selectedIndex >= 0) {
+                if (selectedIndex != queueState.currentIndex) {
+                    seekTo(selectedIndex, startPositionMs, cancelPendingSelections = true)
+                } else {
+                    if (musicPlayer.currentPosition.value != startPositionMs) seekTo(positionMs = startPositionMs)
+                    musicPlayer.resume()
                 }
-                musicPlayer.resume()
+                return
             }
-            return
         }
         val replaceQueue = {
             val previousState = musicPlayer.queueState.value
             musicPlayer.setQueue(
-                songs = playableSongs,
+                songs = songs,
                 startIndex = appliedStartIndex,
                 startPlaying = true,
                 startPositionMs = startPositionMs,
                 preparePlayback = true,
             )
-            if (automotiveSelection?.replacesQueue != true && musicPlayer.queueState.value != previousState) {
+            if (musicPlayer.queueState.value != previousState) {
                 onQueueChanged(true)
                 onLocalQueueEdit(previousState.entries, startPositionMs)
             }
         }
-        if (automotiveSelection?.replacesQueue == true) {
-            automotivePlaybackRequestGate?.replaceQueue(automotiveSelection, playableSongs, appliedStartIndex, replaceQueue)
-        } else {
-            replaceQueue()
-        }
+        replaceQueue()
     }
-
     override fun addMediaItem(mediaItem: MediaItem) {
         addMediaItems(mutableListOf(mediaItem))
     }
@@ -1178,7 +1114,7 @@ class MediaSessionPlayer(
         index: Int,
         mediaItems: MutableList<MediaItem>,
     ) {
-        resolveMediaItems(mediaItems)?.filterNot(isAutomotiveSongBlocked)?.takeIf { it.isNotEmpty() }?.let { songs ->
+        resolveMediaItems(mediaItems)?.filterNot(isSongBlocked)?.takeIf { it.isNotEmpty() }?.let { songs ->
             mutateQueueItems(replacesQueue = musicPlayer.currentSong.value == null) { insertResolvedMediaItems(index, songs) }
         }
     }
@@ -1313,12 +1249,8 @@ class MediaSessionPlayer(
         val retainPosition = !resetPosition && currentIndex in mediaItems.indices
         val startIndex = currentIndex.takeIf { retainPosition } ?: 0
         val startPositionMs = getCurrentPosition().coerceAtLeast(0L).takeIf { retainPosition } ?: 0L
-        val automotiveApplication = automotivePlaybackRequestGate?.consume(mediaItems, startIndex, startPositionMs)
-        if (automotiveApplication == AutomotiveMediaItemsApplication.Reject) return
-        val automotiveSelection = automotiveApplication as? AutomotiveMediaItemsApplication.Apply
-        val resolvedMediaItems = automotiveSelection?.mediaItems ?: mediaItems
-        val songs = resolveMediaItems(resolvedMediaItems) ?: return
-        setResolvedMediaItems(resolvedMediaItems, songs, startIndex, startPositionMs, automotiveSelection)
+        val songs = resolveMediaItems(mediaItems) ?: return
+        setResolvedMediaItems(songs, startIndex, startPositionMs, requestedMediaId = mediaItems.singleOrNull()?.mediaId)
     }
 
     override fun setMediaItems(
@@ -1331,15 +1263,11 @@ class MediaSessionPlayer(
             return
         }
         val positionMs = startPositionMs.takeUnless { it == C.TIME_UNSET }?.coerceAtLeast(0L) ?: 0L
-        val automotiveApplication = automotivePlaybackRequestGate?.consume(mediaItems, startIndex, positionMs)
-        if (automotiveApplication == AutomotiveMediaItemsApplication.Reject) return
-        val automotiveSelection = automotiveApplication as? AutomotiveMediaItemsApplication.Apply
-        val resolvedMediaItems = automotiveSelection?.mediaItems ?: mediaItems
-        val songs = resolveMediaItems(resolvedMediaItems) ?: return
+        val songs = resolveMediaItems(mediaItems) ?: return
         if (songs.isNotEmpty() && startIndex !in songs.indices) {
             throw IllegalSeekPositionException(Timeline.EMPTY, startIndex, startPositionMs)
         }
-        setResolvedMediaItems(resolvedMediaItems, songs, startIndex, positionMs, automotiveSelection)
+        setResolvedMediaItems(songs, startIndex, positionMs, requestedMediaId = mediaItems.singleOrNull()?.mediaId)
     }
 
     override fun replaceMediaItem(

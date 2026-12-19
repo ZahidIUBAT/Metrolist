@@ -38,9 +38,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.ai_translation_for_track
-import com.metrolist.shared.generated.resources.ai_translation_new_desc
-import com.metrolist.shared.generated.resources.ai_translation_new_title
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.copy
@@ -88,9 +85,7 @@ fun LyricsMenu(
     onSelectProvider: (LyricsProviderResult) -> Unit,
     onShowLyricsOffset: () -> Unit,
     onLyricsChanged: () -> Unit,
-    onManualAiTranslationChange: ((Boolean) -> Unit)? = null,
     onWebSearch: ((String) -> Boolean)? = null,
-    onNewAiTranslation: (() -> Unit)? = null,
     onCopied: (() -> Unit)? = null,
     onOpenLyricsSettings: () -> Unit = {},
 ) {
@@ -116,9 +111,6 @@ fun LyricsMenu(
         } else {
             Settings.shared.lyricsRomanizationEnabled
         }
-    var manualAiTranslationChecked by remember(lyricsUiState.manualAiTranslationEnabled) {
-        mutableStateOf(lyricsUiState.manualAiTranslationEnabled)
-    }
 
     PopupVisibility(visible = showEditDialog) {
         LyricsEditorScreen(
@@ -217,53 +209,6 @@ fun LyricsMenu(
             Material3MenuGroup(
                 items =
                     listOfNotNull(
-                        if (Settings.shared.lyricsAiTranslationEnabled || onNewAiTranslation != null) {
-                            Material3MenuItemData(
-                                title = { Text(stringResource(Res.string.ai_translation_for_track)) },
-                                icon = {
-                                    Icon(
-                                        imageVector = MetrolistIcons.Outlined.Translate,
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = {
-                                    if (Settings.shared.lyricsAiTranslationEnabled) {
-                                        manualAiTranslationChecked = !manualAiTranslationChecked
-                                        onManualAiTranslationChange?.invoke(manualAiTranslationChecked)
-                                    }
-                                },
-                                trailingContent = {
-                                    ExpressiveSwitch(
-                                        checked = manualAiTranslationChecked,
-                                        enabled = Settings.shared.lyricsAiTranslationEnabled,
-                                        onCheckedChange = {
-                                            manualAiTranslationChecked = it
-                                            onManualAiTranslationChange?.invoke(it)
-                                        },
-                                    )
-                                },
-                            )
-                        } else {
-                            null
-                        },
-                        onNewAiTranslation
-                            ?.takeIf { Settings.shared.lyricsAiTranslationEnabled && manualAiTranslationChecked }
-                            ?.let { translate ->
-                                Material3MenuItemData(
-                                    title = { Text(stringResource(Res.string.ai_translation_new_title)) },
-                                    description = { Text(stringResource(Res.string.ai_translation_new_desc)) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = MetrolistIcons.Outlined.Cached,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onClick = {
-                                        translate()
-                                        onDismiss()
-                                    },
-                                )
-                            },
                         if (lyricsUiState.lyrics.any {
                                 !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank()
                             }

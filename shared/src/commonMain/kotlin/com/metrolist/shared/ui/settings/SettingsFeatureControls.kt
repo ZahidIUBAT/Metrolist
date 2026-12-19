@@ -315,32 +315,6 @@ private fun lyricsProviderDescription(provider: LyricsProvider): String =
         },
     )
 
-@Composable
-internal fun lyricsAiProviderLabel(provider: String): String =
-    when (provider) {
-        "OpenRouter" -> stringResource(Res.string.brand_openrouter)
-        "OpenAI" -> stringResource(Res.string.brand_openai)
-        "OpenAI-compatible" -> stringResource(Res.string.ai_provider_compatible, stringResource(Res.string.brand_openai))
-        "Anthropic" -> stringResource(Res.string.brand_anthropic)
-        "Anthropic-compatible" -> stringResource(Res.string.ai_provider_compatible, stringResource(Res.string.brand_anthropic))
-        "Gemini" -> stringResource(Res.string.brand_gemini)
-        "Gemini-compatible" -> stringResource(Res.string.ai_provider_compatible, stringResource(Res.string.brand_gemini))
-        "Perplexity" -> stringResource(Res.string.brand_perplexity)
-        "Mistral" -> stringResource(Res.string.brand_mistral)
-        "XAi" -> stringResource(Res.string.brand_xai)
-        "OpenCodeZen" -> stringResource(Res.string.brand_opencode_zen)
-        "OpenCodeGo" -> stringResource(Res.string.brand_opencode_go)
-        "Kilo" -> stringResource(Res.string.ai_provider_keyless, stringResource(Res.string.brand_kilo))
-        "Groq" -> stringResource(Res.string.brand_groq)
-        "DeepSeek" -> stringResource(Res.string.brand_deepseek)
-        "Inception" -> stringResource(Res.string.brand_inception)
-        "DeepL" -> stringResource(Res.string.brand_deepl)
-        "DeepL (keyless)" -> stringResource(Res.string.ai_provider_keyless, stringResource(Res.string.brand_deepl))
-        "Google Translate" -> stringResource(Res.string.brand_google_translate)
-        "Custom" -> stringResource(Res.string.ai_provider_compatible, stringResource(Res.string.brand_openai))
-        else -> provider
-    }
-
 internal fun parseRomanizationLanguages(value: String): Map<String, Boolean> =
     value
         .split(',')

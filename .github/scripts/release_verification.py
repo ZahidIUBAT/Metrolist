@@ -110,7 +110,7 @@ def main():
                 stream.write(summary)
         return
     raise ValueError("Release blocked before packaging. " + " ".join(errors) +
-                     " Dispatch CI on the release tag, then retry the release. See docs/releasing.md.")
+                     " Dispatch CI on the release tag, then retry the release.")
 
 
 if __name__ == "__main__":

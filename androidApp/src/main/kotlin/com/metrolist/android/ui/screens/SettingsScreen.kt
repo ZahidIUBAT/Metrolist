@@ -56,7 +56,6 @@ import com.metrolist.android.utils.AppFontManager
 import com.metrolist.android.utils.AppIcon
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
-import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.HomeViewModel
@@ -334,7 +333,6 @@ fun SettingsScreen(
             add(SettingsPageId.PLAYER_ARTWORK)
             add(SettingsPageId.MINI_PLAYER_STYLE)
             add(SettingsPageId.LYRICS_SOURCES)
-            add(SettingsPageId.LYRICS_AI_TRANSLATION)
             add(SettingsPageId.LYRICS_ROMANIZATION)
             add(SettingsPageId.HIDDEN_HOME_ITEMS)
             add(SettingsPageId.HIDDEN_LIBRARY_ITEMS)
@@ -493,10 +491,6 @@ fun SettingsScreen(
 
                             SettingsChangeEffect.VIDEO_PLAYBACK -> {
                                 if (value == false) playerConnection?.setVideoMode(false)
-                            }
-
-                            SettingsChangeEffect.SENTRY -> {
-                                value?.let(SentryManager::setEnabled)
                             }
 
                             SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE -> {

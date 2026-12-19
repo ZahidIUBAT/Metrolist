@@ -1,24 +1,12 @@
 package com.metrolist.android.playback
 
 import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
-import com.metrolist.innertubex.extraction.StreamResolveException
-import com.metrolist.shared.deviceconnect.DcRepeatMode
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.MusicQueueEntry
-import com.metrolist.shared.playback.PlaybackFailureCategory
-import com.metrolist.shared.playback.PlaybackFailureClassifier
-import com.metrolist.shared.playback.QueuePlaybackRequest
-import com.metrolist.shared.settings.AutomotiveSongPlaybackMode
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import timber.log.Timber
 
@@ -28,17 +16,6 @@ internal fun nextMediaSessionRepeatMode(mode: Int): Int =
         Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
         else -> Player.REPEAT_MODE_OFF
     }
-
-internal fun canResolveMediaSessionItems(
-    canBrowse: Boolean,
-    isAssistant: Boolean,
-    mediaItems: List<MediaItem>,
-    entries: List<MusicQueueEntry>,
-): Boolean {
-    if (canBrowse || isAssistant) return true
-    val item = mediaItems.singleOrNull() ?: return false
-    return item.requestMetadata.searchQuery == null && automotiveQueueIndex(item.mediaId, entries) != null
-}
 
 internal suspend fun offlineAutomotiveQueue(
     queue: AutomotiveSongResolution,
@@ -83,27 +60,12 @@ internal suspend fun nextOfflineQueueIndex(
     return indices.firstOrNull { isPlayable(songs[it]) }
 }
 
-internal fun automotivePlaybackErrorCode(error: Throwable?): Int {
-    val requiresLogin =
-        generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }
-            .filterIsInstance<StreamResolveException>()
-            .any { failure -> failure.diagnostics?.attempts?.any { it.outcome == "playability:LOGIN_REQUIRED" } == true }
-    if (requiresLogin) return PlaybackException.ERROR_CODE_AUTHENTICATION_EXPIRED
-    return when (PlaybackFailureClassifier.fromThrowable(error)) {
-        PlaybackFailureCategory.NETWORK -> PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
-        PlaybackFailureCategory.TIMEOUT -> PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
-        PlaybackFailureCategory.DECODER -> PlaybackException.ERROR_CODE_DECODING_FAILED
-        PlaybackFailureCategory.UNAVAILABLE -> PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
-        else -> PlaybackException.ERROR_CODE_UNSPECIFIED
-    }
-}
-
 internal suspend fun addAutomotiveSongToQueue(
     mediaId: String?,
     resolve: suspend (MediaItem) -> List<MediaItem>,
     append: (List<MediaItem>) -> Unit,
 ): SessionResult {
-    if (mediaId == null || AutomotiveMediaIds.songId(mediaId).isNullOrBlank()) {
+    if (mediaId.isNullOrBlank()) {
         return SessionResult(SessionError.ERROR_BAD_VALUE)
     }
     return try {
@@ -126,101 +88,3 @@ internal suspend fun addAutomotiveSongToQueue(
     }
 }
 
-internal suspend fun resolveAutomotiveSearchSongQueue(
-    item: MediaItem,
-    library: AutomotiveMediaLibrary,
-    mode: AutomotiveSongPlaybackMode,
-): AutomotiveSongQueue? {
-    val isSearchSong =
-        AutomotiveMediaIds
-            .browseSong(item.mediaId)
-            ?.parentId
-            ?.startsWith("auto:search:") == true
-
-    if (isSearchSong && mode != AutomotiveSongPlaybackMode.QUEUE) {
-        return library.resolveSong(item)?.let { song ->
-            val effectiveMode =
-                if (
-                    mode == AutomotiveSongPlaybackMode.RADIO &&
-                    (song.isLocal || song.isPodcast || song.id.startsWith("local_"))
-                ) {
-                    AutomotiveSongPlaybackMode.SINGLE_SONG
-                } else {
-                    mode
-                }
-            AutomotiveSongQueue(songs = listOf(song), startIndex = 0, songPlaybackMode = effectiveMode)
-        } ?: library.resolveSongQueue(item)
-    }
-    return library.resolveSongQueue(item)
-}
-
-internal data class AutomotivePlaybackIntent(
-    val selectedSongOnly: Boolean,
-    val radioSeed: Boolean,
-    val remoteRepeatMode: DcRepeatMode?,
-)
-
-internal fun automotivePlaybackIntent(mode: AutomotiveSongPlaybackMode?): AutomotivePlaybackIntent =
-    AutomotivePlaybackIntent(
-        selectedSongOnly = mode == AutomotiveSongPlaybackMode.SINGLE_SONG,
-        radioSeed = mode == AutomotiveSongPlaybackMode.RADIO,
-        remoteRepeatMode = DcRepeatMode.OFF.takeIf { mode == AutomotiveSongPlaybackMode.RADIO },
-    )
-
-private data class AutomotiveRadioSeedState(
-    val request: QueuePlaybackRequest,
-    val currentIsSeed: Boolean,
-    val playing: Boolean,
-    val transitionPending: Boolean,
-)
-
-internal suspend fun awaitAutomotiveRadioSeed(
-    song: SongItem,
-    initialRequestId: Long,
-    requests: SharedFlow<QueuePlaybackRequest>,
-    currentSong: StateFlow<SongItem?>,
-    isPlaying: Flow<Boolean>,
-    isPlayingNow: () -> Boolean,
-    transitionPending: StateFlow<Boolean>,
-    latestRequestId: () -> Long,
-    isCurrentSession: () -> Boolean,
-    onAbandoned: () -> Unit,
-    playMix: (SongItem, Boolean) -> Unit,
-) {
-    val selectedId = song.originalQueueItemId ?: song.id
-
-    fun isSeedSong(candidate: SongItem): Boolean = candidate.id == song.id || (candidate.originalQueueItemId ?: candidate.id) == selectedId
-
-    var unrelatedSelection = false
-    combine(requests, currentSong, isPlaying, transitionPending) { request, current, playing, pending ->
-        AutomotiveRadioSeedState(request, current?.let { isSeedSong(it) } == true, playing, pending)
-    }.first { state ->
-        when {
-            state.request.requestId <= initialRequestId -> {
-                false
-            }
-
-            !isSeedSong(state.request.song) -> {
-                unrelatedSelection = true
-                true
-            }
-
-            else -> {
-                state.currentIsSeed && state.playing && !state.transitionPending
-            }
-        }
-    }
-    // A seek or resume can supersede the seed request while it is still resolving;
-    // follow the newest request instead of the one that started the wait.
-    val newest = requests.replayCache.lastOrNull()?.takeIf { it.requestId > initialRequestId }
-    val committed = currentSong.value
-    if (newest == null || unrelatedSelection || !isSeedSong(newest.song) ||
-        newest.requestId != latestRequestId() || !isCurrentSession() ||
-        committed == null || !isSeedSong(committed)
-    ) {
-        onAbandoned()
-        return
-    }
-    // A pause after readiness must not re-enable playback inside playMix.
-    playMix(committed, isPlayingNow())
-}

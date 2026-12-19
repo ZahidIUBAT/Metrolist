@@ -12,11 +12,9 @@ import com.metrolist.innertubex.extraction.strategy.ClientFallbackStrategy
 import com.metrolist.innertubex.extraction.strategy.ClientHealthMonitor
 import com.metrolist.innertubex.extraction.strategy.ContentAwareFallbackStrategy
 import com.metrolist.shared.BuildConfig
-import com.metrolist.shared.api.lyrics.AiModelCatalog
 import com.metrolist.shared.api.lyrics.LyprioLyricsProvider
 import com.metrolist.shared.api.lyrics.LyricsClient
 import com.metrolist.shared.api.lyrics.LyricsFetcher
-import com.metrolist.shared.api.lyrics.LyricsTranslationClient
 import com.metrolist.shared.api.lyrics.YouTubeLyricsApi
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.repository.LyricsRepository
@@ -101,13 +99,9 @@ val sharedModule =
             )
         }
         single<LyricsFetcher> { get<LyricsClient>() }
-        single { LyricsTranslationClient(get(), get()) }
-        single { AiModelCatalog(get()) }
         single {
             LyricsRepository(
                 lyricsClient = get(),
-                lyricsTranslationClient = get(),
-                aiModelCatalog = get(),
                 databaseDao = getOrNull(),
                 youtubeLyricsApi = get(),
             )
