@@ -1204,31 +1204,21 @@ class MusicService :
             combine(player.currentSong, player.currentPlaybackResource) { _, _ ->
                 player.currentSong.value to player.currentPlaybackResource.value
             }.distinctUntilChanged().collect { (song, resource) ->
-                when {
-                    song == null -> {
-                        PlaybackErrorReporter.clearActivePlayback()
-                    }
-
-                    resource?.videoId == song.id -> {
-                        PlaybackErrorReporter.setActivePlayback(song, resource)
-                    }
-
-                    resource != null -> {
-                        PlaybackEventLog.warn(
-                            PlaybackEventKind.PLAYER,
-                            "Android playback media and metadata IDs differ.",
-                            videoId = resource.videoId,
-                            details =
-                                mapOf(
-                                    "mediaId" to resource.videoId,
-                                    "metadataId" to song.id,
-                                    "queueRequestId" to player.latestQueuePlaybackRequestId.toString(),
-                                    "playbackInstanceId" to player.currentPlaybackInstanceId.toString(),
-                                    "isPlaying" to player.isPlaying.value.toString(),
-                                    "transitionPending" to player.playbackTransitionPending.value.toString(),
-                                ),
-                        )
-                    }
+                if (song != null && resource != null && resource.videoId != song.id) {
+                    PlaybackEventLog.warn(
+                        PlaybackEventKind.PLAYER,
+                        "Android playback media and metadata IDs differ.",
+                        videoId = resource.videoId,
+                        details =
+                            mapOf(
+                                "mediaId" to resource.videoId,
+                                "metadataId" to song.id,
+                                "queueRequestId" to player.latestQueuePlaybackRequestId.toString(),
+                                "playbackInstanceId" to player.currentPlaybackInstanceId.toString(),
+                                "isPlaying" to player.isPlaying.value.toString(),
+                                "transitionPending" to player.playbackTransitionPending.value.toString(),
+                            ),
+                    )
                 }
             }
         }
@@ -1394,12 +1384,6 @@ class MusicService :
         transitions.cancelAndroidCrossfade()
         transitions.cancelNextTrackPreload()
         if (!PlaybackRecoveryPolicy.canRecover(failure)) {
-            failure.cause?.let { cause ->
-                PlaybackErrorReporter.report(
-                    cause,
-                    PlaybackErrorContext(stage = failure.stage, videoId = videoId, recovered = false, song = song),
-                )
-            }
             player.finishInterruptedPlayback(failedPlaybackInstanceId, failure.playbackPositionMs)
             if (shouldAdvanceAfterPlaybackFailure(
                     player.wantsPlayback,
@@ -1661,18 +1645,6 @@ class MusicService :
             player.currentSong.value?.id == videoId
         ) {
             Timber.tag(TAG).e("Stream recovery exhausted type=%s", lastFailure::class.simpleName)
-            PlaybackErrorReporter.report(
-                lastFailure,
-                PlaybackErrorContext(
-                    stage = "stream_retry_exhausted",
-                    videoId = videoId,
-                    clientName = failedResource?.clientName,
-                    profileId = failedResource?.profileId,
-                    recovered = false,
-                    song = song,
-                    resource = failedResource,
-                ),
-            )
             PlaybackEventLog.error(
                 kind = PlaybackEventKind.RECOVERY,
                 message = "Android playback recovery exhausted.",
@@ -2074,12 +2046,6 @@ class MusicService :
                     player.pause()
                 }
                 return false
-            }
-            playbackFailure?.let { error ->
-                PlaybackErrorReporter.report(
-                    error,
-                    PlaybackErrorContext(stage = "queue_start", videoId = playbackSong.id, recovered = false, song = playbackSong),
-                )
             }
             PlaybackEventLog.error(
                 kind = PlaybackEventKind.PLAYER,

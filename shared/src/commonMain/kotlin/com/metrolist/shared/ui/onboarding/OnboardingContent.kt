@@ -82,9 +82,6 @@ import com.metrolist.shared.generated.resources.onboarding_notification_download
 import com.metrolist.shared.generated.resources.onboarding_notification_playback
 import com.metrolist.shared.generated.resources.onboarding_privacy_open_failed
 import com.metrolist.shared.generated.resources.onboarding_privacy_policy
-import com.metrolist.shared.generated.resources.onboarding_sentry_diagnostics
-import com.metrolist.shared.generated.resources.onboarding_sentry_opt_in
-import com.metrolist.shared.generated.resources.onboarding_sentry_private
 import com.metrolist.shared.generated.resources.onboarding_step_of
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play

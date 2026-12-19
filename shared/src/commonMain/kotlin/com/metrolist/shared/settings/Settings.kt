@@ -194,7 +194,6 @@ import com.metrolist.shared.constants.ReplaceSystemPreviousWithLikeKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
-import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
 import com.metrolist.shared.constants.ShowBottomNavLibraryKey
 import com.metrolist.shared.constants.ShowBottomNavSearchKey
@@ -688,7 +687,6 @@ class Settings(
     var androidLastTrackedPlaylistSync by preference(AndroidLastTrackedPlaylistSyncKey, 0L)
 
     var enableLogging by preference(false)
-    var sentryEnabled by preference(SentryEnabledKey, false)
     var blockScreenshots by preference(false)
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
     var enableDiscordIntegration by preference(false)
@@ -1019,7 +1017,6 @@ class Settings(
     var macDefaultFrameApplied by preference(false)
     var desktopOnboardingComplete by preference(false)
     var desktopOnboardingInitialized by preference(false)
-    var desktopPendingOnboardingSentryConsent by preference("")
     var iosOnboardingComplete by preference(IosOnboardingCompleteKey, false)
     var sidebarNavItems by preference(
         listOf(
@@ -1473,9 +1470,7 @@ class Settings(
                     "hasNewUploads",
                     "desktopOnboardingComplete",
                     "desktopOnboardingInitialized",
-                    "desktopPendingOnboardingSentryConsent",
                     IosOnboardingCompleteKey,
-                    SentryEnabledKey,
                     IosCustomFontFileKey,
                     CollectionCoversKey,
                     IosCustomFontNameKey,

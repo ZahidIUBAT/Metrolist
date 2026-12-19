@@ -56,7 +56,6 @@ import com.metrolist.android.utils.AppFontManager
 import com.metrolist.android.utils.AppIcon
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
-import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.HomeViewModel
@@ -493,10 +492,6 @@ fun SettingsScreen(
 
                             SettingsChangeEffect.VIDEO_PLAYBACK -> {
                                 if (value == false) playerConnection?.setVideoMode(false)
-                            }
-
-                            SettingsChangeEffect.SENTRY -> {
-                                value?.let(SentryManager::setEnabled)
                             }
 
                             SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE -> {

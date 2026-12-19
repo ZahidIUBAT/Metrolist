@@ -181,7 +181,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.sentry.android)
 }
 
 java {
@@ -190,10 +189,7 @@ java {
     }
 }
 
-val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = providers.gradleProperty("appVersion").get()
-// Match isCrashReportingAvailable. Nightlies never initialize Sentry.
-val includeCrashReporting = '+' !in appVersion
 val bundledLanguageParser =
     DocumentBuilderFactory
         .newInstance()
@@ -224,34 +220,6 @@ val bundledLanguageTags =
         .sorted()
         .toList()
         .also { require(it.isNotEmpty()) { "No bundled language resources were found" } }
-
-sentry {
-    // The plugin starts telemetry for the whole build when it configures standardRelease.
-    telemetry.set(gradle.startParameter.taskNames.none { it.contains("foss", ignoreCase = true) })
-    includeProguardMapping.set(true)
-    includeSourceContext.set(sentryAuthToken.isPresent)
-    autoUploadSourceContext.set(sentryAuthToken.isPresent)
-    autoUploadProguardMapping.set(sentryAuthToken.isPresent)
-    uploadNativeSymbols.set(sentryAuthToken.isPresent)
-    autoUploadNativeSymbols.set(sentryAuthToken.isPresent)
-    additionalSourceDirsForSourceContext.set(
-        setOf(
-            rootProject.file("shared/src/commonMain/kotlin").absolutePath,
-            rootProject.file("shared/src/androidMain/kotlin").absolutePath,
-        ),
-    )
-    autoInstallation {
-        enabled.set(false)
-    }
-    ignoredBuildTypes.set(setOf("debug", "benchmark"))
-    // The foss flavor ships without Sentry, so it is ignored by flavor rather than by build type.
-    ignoredFlavors.set(setOf("foss"))
-    if (!includeCrashReporting) ignoredBuildTypes.add("release")
-    tracingInstrumentation.enabled.set(false)
-    org.set("metrolistgroup")
-    projectName.set("metrolist-kmp")
-    authToken.set(sentryAuthToken)
-}
 
 android {
     namespace = "com.metrolist.android"
@@ -293,7 +261,7 @@ android {
         create("standard") {
             dimension = "store"
         }
-        // The free build ships without Sentry, the in-app updater or install permissions.
+        // The free build ships without the in-app updater or install permissions.
         create("foss") {
             dimension = "store"
         }
@@ -367,8 +335,6 @@ android {
                 .dir("generated/assets/copyAndroidMainComposeResourcesToAndroidAssets")
                 .get()
                 .asFile.absolutePath
-        // The debug source set holds the no-op Sentry reporters; the foss flavor ships without crash reporting.
-        getByName("foss").kotlin.directories += "src/debug/kotlin"
     }
 
     packaging {
@@ -391,8 +357,6 @@ android {
                     "**/libdatastore_shared_counter.so",
                     // Already stripped by LLD; another NDK strip rewrites its ELF section table.
                     "**/libopusV2JNI.so",
-                    "**/libsentry-android.so",
-                    "**/libsentry.so",
                 )
         }
     }
@@ -443,13 +407,6 @@ androidComponents {
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
-        // Debug builds and the foss flavor keep the no-op reporters from src/debug/kotlin, so only the
-        // shipping store builds take the crash-reporting implementations.
-        if (variant.flavorName == "standard" && variant.buildType != "debug") {
-            val kotlinSources =
-                checkNotNull(variant.sources.kotlin) { "Kotlin sources are not registered for ${variant.name}" }
-            kotlinSources.addStaticSourceDirectory(if (includeCrashReporting) "src/sentry/kotlin" else "src/debug/kotlin")
-        }
         val variantName = variant.name.replaceFirstChar(Char::uppercaseChar)
         val verification =
             tasks.register<VerifyComposeResourcesTask>("verify${variantName}ComposeResources") {
@@ -532,11 +489,6 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.splashscreen)
     implementation(libs.androidx.profileinstaller)
-
-    if (includeCrashReporting) {
-        standardReleaseImplementation(libs.sentry.android.ndk)
-        standardBenchmarkImplementation(libs.sentry.android.ndk)
-    }
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.junit4)
