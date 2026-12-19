@@ -3,11 +3,9 @@
 package com.metrolist.android.ui.screens.settings
 
 import android.content.ClipData
-import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -235,14 +233,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             contract = ActivityResultContracts.OpenDocument(),
         ) { uri ->
             if (uri != null) {
-                scope.launch {
-                    val fileName = context.displayNameOf(uri)
-                    if (fileName.isPlaylistFileName()) {
-                        importPlaylistFile(uri, fileName)
-                    } else {
-                        restoreUri = uri
-                    }
-                }
+                restoreUri = uri
             }
         }
 
@@ -648,29 +639,4 @@ private suspend fun Context.shareBackup(
         }
     startActivitySafely(Intent.createChooser(intent, chooserTitle))
     return true
-}
-
-private suspend fun Context.displayNameOf(uri: Uri): String? =
-    withContext(Dispatchers.IO) {
-        getDisplayName(uri) ?: uri.lastPathSegment?.substringAfterLast('/')
-    }
-
-private val PLAYLIST_FILE_EXTENSIONS = setOf("csv", "tsv", "m3u", "m3u8", "json", "txt")
-
-private fun String?.isPlaylistFileName(): Boolean = this?.substringAfterLast('.', "")?.lowercase() in PLAYLIST_FILE_EXTENSIONS
-
-private fun Context.getDisplayName(uri: Uri): String? {
-    if (uri.scheme == ContentResolver.SCHEME_CONTENT) {
-        runCatching {
-            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (index != -1) cursor.getString(index) else cursor.getString(0)
-                } else {
-                    null
-                }
-            }
-        }.getOrNull()?.let { return it }
-    }
-    return uri.lastPathSegment?.substringAfterLast('/')
 }
