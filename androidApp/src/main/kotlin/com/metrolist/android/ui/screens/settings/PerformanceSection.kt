@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.metrolist.android.performance.FrameStats
 import com.metrolist.android.performance.PerformanceMonitor
@@ -127,7 +128,14 @@ private fun PerformanceDetails(
         SectionLabel("Process")
         PerfLine("Cold start (content ready)", snapshot.coldStartMs?.let { "$it ms" } ?: "not measured yet")
         PerfLine("Uptime", formatUptime(snapshot.uptimeMs))
-        PerfLine("CPU used", if (snapshot.cpuMs >= 0) formatCpu(snapshot.cpuMs, snapshot.uptimeMs) else "—")
+        PerfLine(
+            "CPU used",
+            if (snapshot.cpuMs >= 0) {
+                formatCpu(snapshot.cpuMs, snapshot.uptimeMs, snapshot.cpuPercentRecent)
+            } else {
+                "—"
+            },
+        )
         PerfLine("Threads", snapshot.threads.toString())
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -201,14 +209,19 @@ private fun PerfLine(
     label: String,
     value: String,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f).padding(end = 12.dp),
         )
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.End,
+        )
     }
 }
 
@@ -226,10 +239,17 @@ private fun bytesToMb(bytes: Long): String = String.format(Locale.US, "%d", byte
 private fun formatCpu(
     cpuMs: Long,
     uptimeMs: Long,
+    recentPercent: Double,
 ): String {
     val seconds = cpuMs / 1000.0
     val share = if (uptimeMs > 0) cpuMs * 100.0 / uptimeMs else 0.0
-    return String.format(Locale.US, "%.1f s (%.1f%% of uptime)", seconds, share)
+    val base = String.format(Locale.US, "%.1f s (%.1f%% of uptime)", seconds, share)
+    // "now" = CPU% over the last sampler tick; absent until two consecutive samples exist.
+    return if (recentPercent >= 0.0) {
+        String.format(Locale.US, "%s · now %.1f%%", base, recentPercent)
+    } else {
+        base
+    }
 }
 
 private fun formatUptime(ms: Long): String {

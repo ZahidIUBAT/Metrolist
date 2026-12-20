@@ -50,6 +50,9 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     @Volatile
     private var framePeriodNs = 16_666_667L
 
+    private var lastCpuSampleWallMs = 0L
+    private var lastCpuSampleCpuMs = -1L
+
     private val ring = LongArray(RING_CAPACITY)
     private var ringIndex = 0
     private var ringFilled = 0
@@ -119,10 +122,29 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     suspend fun snapshot(): PerformanceSnapshot =
         withContext(Dispatchers.IO) {
             val frames = synchronized(lock) { buildFrameStats() }
+            val cpuMs = readProcessCpuMs()
+            val wallMs = SystemClock.elapsedRealtime()
+            val cpuPercentRecent =
+                synchronized(lock) {
+                    val previousWallMs = lastCpuSampleWallMs
+                    val previousCpuMs = lastCpuSampleCpuMs
+                    lastCpuSampleWallMs = wallMs
+                    lastCpuSampleCpuMs = cpuMs
+                    // Delta only between consecutive sampler ticks (≤ 5s apart); a gap means
+                    // the section was closed — an average over the gap would mislead as "now".
+                    if (previousWallMs > 0L && previousCpuMs >= 0L && cpuMs >= 0L &&
+                        wallMs > previousWallMs && wallMs - previousWallMs <= 5_000L
+                    ) {
+                        (cpuMs - previousCpuMs) * 100.0 / (wallMs - previousWallMs)
+                    } else {
+                        -1.0
+                    }
+                }
             PerformanceSnapshot(
                 coldStartMs = contentShownElapsedMs?.let { it - Process.getStartElapsedRealtime() },
-                uptimeMs = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime(),
-                cpuMs = readProcessCpuMs(),
+                uptimeMs = wallMs - Process.getStartElapsedRealtime(),
+                cpuMs = cpuMs,
+                cpuPercentRecent = cpuPercentRecent,
                 threads = readThreadCount(),
                 memory = readMemoryStats(),
                 frames = frames,
@@ -171,13 +193,10 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
         droppedCount: Int,
     ) {
         val total = saneMetric(metrics, FrameMetrics.TOTAL_DURATION)
-        val deadline =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                saneMetric(metrics, FrameMetrics.DEADLINE)
-            } else {
-                0L
-            }
-        val isJanky = if (deadline > 0) total >= deadline else total > framePeriodNs
+        // Jank = frame work longer than one refresh period. The platform DEADLINE metric
+        // reports a far more generous budget than the vsync period on some devices (it
+        // yielded 0% janky on a device with p90 = 18 ms), so the period test is the truth.
+        val isJanky = total > framePeriodNs
         val name = (window.context as? Activity)?.javaClass?.simpleName ?: "unknown"
         synchronized(lock) {
             ring[ringIndex] = total
@@ -298,6 +317,7 @@ internal data class PerformanceSnapshot(
     val coldStartMs: Long?,
     val uptimeMs: Long,
     val cpuMs: Long,
+    val cpuPercentRecent: Double,
     val threads: Int,
     val memory: MemoryStats,
     val frames: FrameStats?,
