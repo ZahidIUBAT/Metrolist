@@ -140,7 +140,13 @@ private fun PerformanceDetails(
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         SectionLabel("Memory")
-        PerfLine("Total PSS", "${kbToMb(memory.totalPssKb)} MB")
+        val peakPssSuffix =
+            if (snapshot.peakTotalPssKb > memory.totalPssKb) {
+                " · peak ${kbToMb(snapshot.peakTotalPssKb)} MB"
+            } else {
+                ""
+            }
+        PerfLine("Total PSS", "${kbToMb(memory.totalPssKb)} MB$peakPssSuffix")
         PerfLine("Java heap (used / max)", "${bytesToMb(memory.javaUsedBytes)} / ${bytesToMb(memory.javaMaxBytes)} MB")
         PerfLine("Native heap (used / size)", "${bytesToMb(memory.nativeAllocBytes)} / ${bytesToMb(memory.nativeSizeBytes)} MB")
         PerfLine("Code", "${kbToMb(memory.codeKb)} MB")

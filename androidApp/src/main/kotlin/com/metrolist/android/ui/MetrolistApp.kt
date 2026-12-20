@@ -159,6 +159,7 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
+import com.metrolist.android.performance.PerformanceMonitor
 import com.metrolist.android.playback.AndroidPlaybackController
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
@@ -434,6 +435,9 @@ fun MetrolistApp(
         val currentRoute = navigationState.backStacks[navigationState.topLevelRoute]?.last()
         val startupPresentation = LocalStartupPresentation.current
         SideEffect { startupPresentation?.homeRequired = currentRoute == Screen.Home }
+        LaunchedEffect(currentRoute) {
+            PerformanceMonitor.markScreen(currentRoute?.let { it::class.simpleName } ?: "unknown")
+        }
         val navigator = remember(navigationState) { Navigator(navigationState) }
         val homeScrollToTopEvents =
             remember {

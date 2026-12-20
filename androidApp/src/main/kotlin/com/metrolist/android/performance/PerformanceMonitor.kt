@@ -50,6 +50,12 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     @Volatile
     private var framePeriodNs = 16_666_667L
 
+    @Volatile
+    private var currentScreen: String = "unknown"
+
+    @Volatile
+    private var peakTotalPssKb = 0L
+
     private var lastCpuSampleWallMs = 0L
     private var lastCpuSampleCpuMs = -1L
 
@@ -84,6 +90,11 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
         if (contentShownElapsedMs == null) {
             contentShownElapsedMs = SystemClock.elapsedRealtime()
         }
+    }
+
+    /** Publishes the current navigation route so frames are attributed per screen. */
+    fun markScreen(name: String) {
+        currentScreen = name
     }
 
     fun startCapture() {
@@ -140,13 +151,18 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
                         -1.0
                     }
                 }
+            val memory = readMemoryStats()
+            if (memory.totalPssKb > peakTotalPssKb) {
+                peakTotalPssKb = memory.totalPssKb
+            }
             PerformanceSnapshot(
                 coldStartMs = contentShownElapsedMs?.let { it - Process.getStartElapsedRealtime() },
                 uptimeMs = wallMs - Process.getStartElapsedRealtime(),
                 cpuMs = cpuMs,
                 cpuPercentRecent = cpuPercentRecent,
                 threads = readThreadCount(),
-                memory = readMemoryStats(),
+                memory = memory,
+                peakTotalPssKb = peakTotalPssKb,
                 frames = frames,
                 capturing = isCapturing,
             )
@@ -197,7 +213,8 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
         // reports a far more generous budget than the vsync period on some devices (it
         // yielded 0% janky on a device with p90 = 18 ms), so the period test is the truth.
         val isJanky = total > framePeriodNs
-        val name = (window.context as? Activity)?.javaClass?.simpleName ?: "unknown"
+        val route = currentScreen
+        val name = if (route != "unknown") route else (window.context as? Activity)?.javaClass?.simpleName ?: "unknown"
         synchronized(lock) {
             ring[ringIndex] = total
             ringIndex = (ringIndex + 1) % RING_CAPACITY
@@ -320,6 +337,7 @@ internal data class PerformanceSnapshot(
     val cpuPercentRecent: Double,
     val threads: Int,
     val memory: MemoryStats,
+    val peakTotalPssKb: Long,
     val frames: FrameStats?,
     val capturing: Boolean,
 )
