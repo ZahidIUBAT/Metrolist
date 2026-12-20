@@ -2,18 +2,31 @@ package com.metrolist.android.performance
 
 import android.app.Activity
 import android.app.Application
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.os.Debug
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.FrameMetrics
 import android.view.Window
 import java.io.File
 import java.lang.ref.WeakReference
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -29,6 +42,9 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     private const val RING_CAPACITY = 600
     private const val USER_HZ = 100L
     private const val MAX_REASONABLE_FRAME_NS = 60_000_000_000L
+    private const val SERIES_INTERVAL_MS = 1_000L
+    private const val MAX_CAPTURE_MS = 15L * 60L * 1_000L
+    private const val REPORT_FILE_NAME = "Metrolist-perf-report.txt"
 
     private val lock = Any()
     private val handler = Handler(Looper.getMainLooper())
@@ -59,6 +75,16 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     private var lastCpuSampleWallMs = 0L
     private var lastCpuSampleCpuMs = -1L
 
+    private var appContext: Context? = null
+    private val captureScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var seriesJob: Job? = null
+    private val series = mutableListOf<String>()
+    private var captureStartedAtMs = 0L
+
+    @Volatile
+    var lastReportPath: String? = null
+        private set
+
     private val ring = LongArray(RING_CAPACITY)
     private var ringIndex = 0
     private var ringFilled = 0
@@ -83,6 +109,7 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     }
 
     fun register(application: Application) {
+        appContext = application
         application.registerActivityLifecycleCallbacks(this)
     }
 
@@ -100,13 +127,36 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
     fun startCapture() {
         if (isCapturing) return
         isCapturing = true
+        lastReportPath = null
+        captureStartedAtMs = SystemClock.elapsedRealtime()
+        seriesJob?.cancel()
+        synchronized(lock) { series.clear() }
+        captureScope.launch { deleteReportFile() }
         resumedActivity?.get()?.let(::attachTo)
+        seriesJob = captureScope.launch {
+            while (isCapturing) {
+                delay(SERIES_INTERVAL_MS)
+                if (!isCapturing) break
+                val sample = snapshot()
+                val elapsedSec = (SystemClock.elapsedRealtime() - captureStartedAtMs) / 1000L
+                synchronized(lock) { series.add(formatSeriesLine(elapsedSec, sample)) }
+                if (SystemClock.elapsedRealtime() - captureStartedAtMs >= MAX_CAPTURE_MS) {
+                    stopCapture()
+                    break
+                }
+            }
+        }
     }
 
     fun stopCapture() {
         if (!isCapturing) return
         isCapturing = false
         detach()
+        captureScope.launch {
+            val finalSnapshot = snapshot()
+            val lines = synchronized(lock) { series.toList() }
+            lastReportPath = saveReportFile(buildReport(finalSnapshot, lines))
+        }
     }
 
     fun resetFrames() {
@@ -328,6 +378,181 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
         info: Debug.MemoryInfo,
         stat: String,
     ): Long = info.getMemoryStat(stat)?.toLongOrNull() ?: 0L
+
+    private fun formatSeriesLine(
+        elapsedSec: Long,
+        sample: PerformanceSnapshot,
+    ): String {
+        val frames = sample.frames
+        val cpuNow =
+            if (sample.cpuPercentRecent >= 0.0) {
+                String.format(Locale.US, "%.1f", sample.cpuPercentRecent)
+            } else {
+                "-"
+            }
+        val cpuCum = if (sample.uptimeMs > 0) sample.cpuMs * 100.0 / sample.uptimeMs else 0.0
+        val base =
+            String.format(
+                Locale.US,
+                "t=%ds cpuNow=%s%% cpuCum=%.1f%% pss=%dMB peak=%dMB threads=%d",
+                elapsedSec,
+                cpuNow,
+                cpuCum,
+                sample.memory.totalPssKb / 1024,
+                sample.peakTotalPssKb / 1024,
+                sample.threads,
+            )
+        if (frames == null) return "$base frames=-"
+        return String.format(
+            Locale.US,
+            "%s frames=%d janky=%s p50=%s p90=%s max=%s dropped=%d",
+            base,
+            frames.frames,
+            percentText(frames.janky, frames.frames),
+            msText(frames.p50Ns),
+            msText(frames.p90Ns),
+            msText(frames.maxNs),
+            frames.dropped,
+        )
+    }
+
+    private fun percentText(
+        part: Long,
+        whole: Long,
+    ): String =
+        if (whole <= 0L) {
+            "0.0%"
+        } else {
+            String.format(Locale.US, "%.1f%%", part * 100.0 / whole)
+        }
+
+    private fun msText(ns: Long): String = String.format(Locale.US, "%.1f", ns / 1_000_000.0)
+
+    private fun formatUptimeMs(ms: Long): String {
+        val totalSeconds = ms / 1000
+        val hours = totalSeconds / 3600
+        val minutes = (totalSeconds % 3600) / 60
+        val seconds = totalSeconds % 60
+        return when {
+            hours > 0 -> String.format(Locale.US, "%dh %dm", hours, minutes)
+            minutes > 0 -> String.format(Locale.US, "%dm %ds", minutes, seconds)
+            else -> String.format(Locale.US, "%ds", seconds)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun buildReport(
+        final: PerformanceSnapshot,
+        seriesLines: List<String>,
+    ): String {
+        val generated = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
+        val versionName =
+            appContext?.let { ctx ->
+                runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull()
+            } ?: "-"
+        val durationSec = (SystemClock.elapsedRealtime() - captureStartedAtMs) / 1000L
+        val memory = final.memory
+        val frames = final.frames
+        val cpuNowText =
+            if (final.cpuPercentRecent >= 0.0) {
+                String.format(Locale.US, "%.1f%%", final.cpuPercentRecent)
+            } else {
+                "n/a"
+            }
+        return buildString {
+            appendLine("Metrolist performance report")
+            appendLine("Generated: $generated")
+            appendLine("App: $versionName · Device: ${Build.MANUFACTURER} ${Build.MODEL} · API ${Build.VERSION.SDK_INT}")
+            appendLine("Capture: ${durationSec}s · samples: ${seriesLines.size}")
+            appendLine()
+            appendLine("-- Final state --")
+            appendLine("Cold start: ${final.coldStartMs?.let { "$it ms" } ?: "n/a"} · uptime: ${formatUptimeMs(final.uptimeMs)}")
+            appendLine(
+                "CPU: ${String.format(Locale.US, "%.1f", final.cpuMs / 1000.0)}s " +
+                    "(${String.format(Locale.US, "%.1f", if (final.uptimeMs > 0) final.cpuMs * 100.0 / final.uptimeMs else 0.0)}% of uptime), last-second $cpuNowText",
+            )
+            appendLine("Threads: ${final.threads}")
+            appendLine(
+                "Memory: total ${memory.totalPssKb / 1024} MB (peak ${final.peakTotalPssKb / 1024} MB) · " +
+                    "java ${memory.javaUsedBytes / (1024 * 1024)}/${memory.javaMaxBytes / (1024 * 1024)} MB · " +
+                    "native ${memory.nativeAllocBytes / (1024 * 1024)}/${memory.nativeSizeBytes / (1024 * 1024)} MB · " +
+                    "code ${memory.codeKb / 1024} MB · graphics ${memory.graphicsKb / 1024} MB · " +
+                    "stack ${memory.stackKb / 1024} MB · private-other ${memory.privateOtherKb / 1024} MB · " +
+                    "system ${memory.systemKb / 1024} MB",
+            )
+            if (frames != null) {
+                appendLine("Frames: ${frames.frames} · janky ${frames.janky} (${percentText(frames.janky, frames.frames)}) · dropped ${frames.dropped}")
+                appendLine(
+                    "Frame time ms: p50 ${msText(frames.p50Ns)} p90 ${msText(frames.p90Ns)} " +
+                        "p95 ${msText(frames.p95Ns)} p99 ${msText(frames.p99Ns)} max ${msText(frames.maxNs)}",
+                )
+                appendLine(
+                    "Average ms: draw ${msText(frames.avgDrawNs)} layout ${msText(frames.avgLayoutNs)} " +
+                        "anim ${msText(frames.avgAnimNs)} input ${msText(frames.avgInputNs)} " +
+                        "delay ${msText(frames.avgDelayNs)} command ${msText(frames.avgCommandNs)} " +
+                        "gpu ${msText(frames.gpuAvgNs)}",
+                )
+                if (frames.perActivity.isNotEmpty()) {
+                    appendLine("By screen:")
+                    frames.perActivity.forEach { activity ->
+                        appendLine(
+                            "  ${activity.name}: ${activity.frames} frames · " +
+                                "${percentText(activity.janky, activity.frames)} janky · max ${msText(activity.maxNs)} ms",
+                        )
+                    }
+                }
+            } else {
+                appendLine("Frames: none captured")
+            }
+            appendLine()
+            appendLine("-- 1s series (capturing while using the app normally) --")
+            seriesLines.forEach { appendLine(it) }
+        }
+    }
+
+    private fun deleteReportFile() {
+        val context = appContext ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val resolver = context.contentResolver
+                val projection = arrayOf(MediaStore.MediaColumns._ID)
+                val selection = "${MediaStore.MediaColumns.DISPLAY_NAME}=?"
+                resolver
+                    .query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, projection, selection, arrayOf(REPORT_FILE_NAME), null)
+                    ?.use { cursor ->
+                        while (cursor.moveToNext()) {
+                            val id = cursor.getLong(0)
+                            resolver.delete(ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id), null, null)
+                        }
+                    }
+            } else {
+                File(context.getExternalFilesDir(null) ?: context.filesDir, REPORT_FILE_NAME).delete()
+            }
+        }
+    }
+
+    private fun saveReportFile(text: String): String? {
+        val context = appContext ?: return null
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                deleteReportFile()
+                val resolver = context.contentResolver
+                val values =
+                    ContentValues().apply {
+                        put(MediaStore.MediaColumns.DISPLAY_NAME, REPORT_FILE_NAME)
+                        put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    }
+                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
+                resolver.openOutputStream(uri)?.use { out -> out.write(text.toByteArray(Charsets.UTF_8)) } ?: return null
+                "Downloads/$REPORT_FILE_NAME"
+            } else {
+                val file = File(context.getExternalFilesDir(null) ?: context.filesDir, REPORT_FILE_NAME)
+                file.writeText(text)
+                file.absolutePath
+            }
+        }.getOrNull()
+    }
 }
 
 internal data class PerformanceSnapshot(

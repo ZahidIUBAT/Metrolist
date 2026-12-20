@@ -47,12 +47,14 @@ internal fun PerformanceSection() {
     var expanded by remember { mutableStateOf(false) }
     var snapshot by remember { mutableStateOf<PerformanceSnapshot?>(null) }
     var capturing by remember { mutableStateOf(PerformanceMonitor.isCapturing) }
+    var reportPath by remember { mutableStateOf(PerformanceMonitor.lastReportPath) }
 
     LaunchedEffect(expanded) {
         if (!expanded) return@LaunchedEffect
         while (true) {
             snapshot = PerformanceMonitor.snapshot()
             capturing = PerformanceMonitor.isCapturing
+            reportPath = PerformanceMonitor.lastReportPath
             delay(1_000)
         }
     }
@@ -98,6 +100,7 @@ internal fun PerformanceSection() {
                         PerformanceDetails(
                             snapshot = current,
                             capturing = capturing,
+                            reportPath = reportPath,
                             onStart = {
                                 PerformanceMonitor.startCapture()
                                 capturing = true
@@ -119,6 +122,7 @@ internal fun PerformanceSection() {
 private fun PerformanceDetails(
     snapshot: PerformanceSnapshot,
     capturing: Boolean,
+    reportPath: String?,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onReset: () -> Unit,
@@ -161,6 +165,19 @@ private fun PerformanceDetails(
             TextButton(onClick = onStart, enabled = !capturing) { Text("Start capture") }
             TextButton(onClick = onStop, enabled = capturing) { Text("Stop") }
             TextButton(onClick = onReset) { Text("Reset") }
+        }
+        if (capturing) {
+            Text(
+                "Recording 1s series — report saves to Downloads on Stop (auto after 15 min).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else if (reportPath != null) {
+            Text(
+                "Report saved: $reportPath",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         val frames = snapshot.frames
         if (frames == null) {
