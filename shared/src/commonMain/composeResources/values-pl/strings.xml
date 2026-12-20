@@ -265,7 +265,6 @@
     <string name="credits_wearos_designer">Projektant wersji dla WearOS</string>
     <string name="open_website">Otwórz stronę internetową</string>
     <string name="open_github_profile">Otwórz profil na GitHubie</string>
-    <string name="sponsor_developer">Wesprzyj</string>
     <string name="credits_license_name">Licencja</string>
     <string name="credits_license_desc">Aplikacja Metrolist jest dostępna na licencji GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Tryb programisty jest już aktywny</string>
@@ -2817,9 +2816,6 @@
     <string name="desktop_show_taskbar_progress_desc">Wyświetla postęp bieżącego utworu na ikonie na pasku zadań</string>
     <string name="tray_hide_miniplayer">Ukryj miniodtwarzacz</string>
     <string name="clearing_search_history">Czyszczenie historii wyszukiwania…</string>
-    <string name="support_prompt_title">Podoba Ci się aplikacja?</string>
-    <string name="support_prompt_message">Wesprzyj twórców aplikacji, aby pomóc w rozwoju Metrolist. Dotknij wybranej osoby, aby otworzyć jej stronę wsparcia.</string>
-    <string name="support_prompt_never_show">Nigdy nie pokazuj tego ponownie</string>
     <string name="automatic_backup">Automatyczna kopia zapasowa</string>
     <string name="automatic_backup_description">Automatycznie zapisuj lokalne kopie zapasowe i zachowuj 10 najnowszych kopii.</string>
     <string name="automatic_backup_frequency">Częstotliwość zapisywania</string>

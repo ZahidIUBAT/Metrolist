@@ -159,7 +159,6 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
-import com.metrolist.android.performance.PerformanceMonitor
 import com.metrolist.android.playback.AndroidPlaybackController
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
@@ -302,7 +301,6 @@ import com.metrolist.shared.ui.navigation.withPointerInput
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
-import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -435,9 +433,6 @@ fun MetrolistApp(
         val currentRoute = navigationState.backStacks[navigationState.topLevelRoute]?.last()
         val startupPresentation = LocalStartupPresentation.current
         SideEffect { startupPresentation?.homeRequired = currentRoute == Screen.Home }
-        LaunchedEffect(currentRoute) {
-            PerformanceMonitor.markScreen(currentRoute?.let { it::class.simpleName } ?: "unknown")
-        }
         val navigator = remember(navigationState) { Navigator(navigationState) }
         val homeScrollToTopEvents =
             remember {
@@ -493,8 +488,6 @@ fun MetrolistApp(
         var pendingCancelAllDownloads by rememberSaveable { mutableStateOf(false) }
         var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
-
-        SupportPrompt()
 
         val playerConnection = playbackViewModel.playerConnection
         val playbackController = remember(playerConnection) { AndroidPlaybackController(playerConnection, coroutineScope) }

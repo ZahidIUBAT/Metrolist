@@ -257,7 +257,6 @@
     <string name="credits_wearos_designer">Designer Wear OS</string>
     <string name="open_website">Apri sito web</string>
     <string name="open_github_profile">Apri profilo GitHub</string>
-    <string name="sponsor_developer">Sostieni lo sviluppatore</string>
     <string name="credits_license_name">Licenza</string>
     <string name="credits_license_desc">Metrolist è concesso in licenza sotto GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">La modalità sviluppatore è già attiva</string>
@@ -2616,9 +2615,6 @@
         <item quantity="many">%1$d giorni</item>
         <item quantity="other">%1$d giorni</item>
     </plurals>
-    <string name="support_prompt_title">Ti piace l'app?</string>
-    <string name="support_prompt_message">Sostieni lo sviluppo di Metrolist supportando gli sviluppatori dietro il progetto. Tocca uno di loro per aprire la loro pagina di supporto.</string>
-    <string name="support_prompt_never_show">Non mostrarmelo più</string>
     <string name="account_downloading_nightly_update">Scarica aggiornamento nightly</string>
     <string name="account_nightly_update_available">Nuova nightly disponibile</string>
     <string name="lastfm_session_expired_title">Sessione Last.fm scaduta</string>

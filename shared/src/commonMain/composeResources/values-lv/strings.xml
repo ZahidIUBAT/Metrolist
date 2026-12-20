@@ -1167,7 +1167,6 @@
     <string name="settings_release_overview">Laidiena piezīmes un instalēšanas opcijas</string>
     <string name="menu_play_next">Atskaņot nākamo</string>
     <string name="size_used">Izmantots: %1$s</string>
-    <string name="sponsor_developer">Finansiāli atbalstīt izstrādātāju</string>
     <string name="updates_action">Atjaunināt</string>
     <string name="discord_status_authorized">Autorizēts</string>
     <string name="ai_api_key_label">API atslēga</string>
@@ -2358,9 +2357,6 @@
     <string name="clearing_search_history">Notīra meklēšanas vēsturi…</string>
     <string name="clearing_search_history_progress">Notīra meklēšanas vēsturi… Dzēšanai pakalpojumā YouTube Music nosūtīts: %1$d</string>
     <string name="credits_desktop_lead">Vadošais datora versijas izstrādātājs</string>
-    <string name="support_prompt_title">Patīk lietotne?</string>
-    <string name="support_prompt_message">Atbalsti Metrolist izstrādi, finansiāli palīdzot tās izstrādātājiem. Pieskaries izstrādātāja vārdam, lai atvērtu atbalsta lapu.</string>
-    <string name="support_prompt_never_show">Vairs nerādīt</string>
     <string name="discord_activity_sharing_hint">Ja citi neredz, ko klausies, pārbaudi šī Discord konta iestatījumu “Kopīgot manas darbības”.</string>
     <string name="discord_browsing">Pārlūkošana</string>
     <string name="metro_easter_egg_enabled">🚇 Laipni lūdzam metro! Uzmanies no spraugas starp vilcienu un peronu.</string>

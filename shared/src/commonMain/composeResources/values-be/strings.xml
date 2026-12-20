@@ -1236,7 +1236,6 @@
     <string name="import_amazon_music_session_sign_in">Каб працягнуць, увайдзіце ва ўліковы запіс Amazon у акне вышэй.</string>
     <string name="settings_release_overview">Звесткі пра выпуск і варыянты ўсталявання</string>
     <string name="menu_play_next">Прайграць наступным</string>
-    <string name="sponsor_developer">Падтрымаць распрацоўшчыка</string>
     <string name="updates_action">Абнавіць</string>
     <string name="discord_status_authorized">Аўтарызацыя пройдзена</string>
     <string name="ai_api_key_label">Ключ API</string>
@@ -2396,9 +2395,6 @@
     <string name="clearing_search_history">Ачыстка гісторыі пошуку…</string>
     <string name="clearing_search_history_progress">Ачыстка гісторыі пошуку… Перададзена ў YouTube Music для выдалення: %1$d</string>
     <string name="credits_desktop_lead">Вядучы распрацоўшчык настольнай версіі</string>
-    <string name="support_prompt_title">Вам падабаецца праграма?</string>
-    <string name="support_prompt_message">Дапамажыце развіццю Metrolist, падтрымаўшы распрацоўшчыкаў. Націсніце на імя, каб адкрыць старонку падтрымкі.</string>
-    <string name="support_prompt_never_show">Больш не паказваць</string>
     <string name="discord_activity_sharing_hint">Калі іншыя не бачаць вашу музыку, праверце параметр «Дзяліцца маёй актыўнасцю» ў наладах гэтага ўліковага запісу Discord.</string>
     <string name="discord_browsing">Прагляд</string>
     <string name="metro_easter_egg_enabled">🚇 Вітаем у метро! Асцярожна, паміж вагонам і платформай ёсць прамежак.</string>

@@ -327,10 +327,6 @@
     <string name="credits_wearos_designer">Perancang WearOS</string>
     <string name="open_website">Bukak situs wèb</string>
     <string name="open_github_profile">Bukak profil GitHub</string>
-    <string name="sponsor_developer">Dadi sponsor pangembang</string>
-    <string name="support_prompt_title">Seneng nganggo aplikasi iki?</string>
-    <string name="support_prompt_message">Sengkuyung pangembangan Metrolist kanthi nyengkuyung para pangembangé. Tutul jenengé kanggo mbukak kaca dhukungané.</string>
-    <string name="support_prompt_never_show">Aja ditampilaké manèh</string>
     <string name="credits_license_name">Lisènsi</string>
     <string name="credits_license_desc">Metrolist nganggo lisènsi GPL-3.0</string>
     <string name="credits_collaborators_section">Para mitra</string>

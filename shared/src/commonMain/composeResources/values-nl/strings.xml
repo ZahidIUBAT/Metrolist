@@ -249,7 +249,6 @@
     <string name="credits_wearos_designer">WearOS-ontwerper</string>
     <string name="open_website">Open website</string>
     <string name="open_github_profile">GitHub-profiel openen</string>
-    <string name="sponsor_developer">Sponsor ontwikkelaar</string>
     <string name="credits_license_name">Licentie</string>
     <string name="credits_license_desc">Metrolist valt onder de GPL-3.0-licentie.</string>
     <string name="devmode_already_active" translatable="true">Ontwikkelaarsmodus is al actief</string>
@@ -2397,9 +2396,6 @@
     <string name="unblock_artist_message">“%1$s” opnieuw toestaan in wachtrijen, aanbevelingen en statistieken?</string>
     <string name="bottom_sheet_pane_title">Onderste paneel</string>
     <string name="credits_multiplatform_developer">Multiplatform-ontwikkelaar</string>
-    <string name="support_prompt_title">Bevalt de app?</string>
-    <string name="support_prompt_message">Steun Metrolist door de ontwikkelaars erachter te steunen. Tik op iemand om diens donatiepagina te openen.</string>
-    <string name="support_prompt_never_show">Toon dit nooit meer</string>
     <string name="credits_collaborators_section">Medeontwikkelaars</string>
     <string name="credits_leads_section">Projectleiders</string>
     <string name="credits_creator_section">Maker</string>

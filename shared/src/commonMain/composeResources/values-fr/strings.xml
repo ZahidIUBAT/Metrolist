@@ -257,7 +257,6 @@
     <string name="credits_wearos_designer">Designer WearOS</string>
     <string name="open_website">Site web</string>
     <string name="open_github_profile">Ouvrir le profil GitHub</string>
-    <string name="sponsor_developer">Soutenir</string>
     <string name="credits_license_name">Licence</string>
     <string name="credits_license_desc">Metrolist est distribué sous licence GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Mode développeur déjà actif</string>
@@ -2613,9 +2612,6 @@
     <string name="ai_api_key_optional">Optionnel, les modèles gratuits fonctionnent sans clé</string>
     <string name="lastfm_session_expired_title">La connexion à Last.fm a expiré</string>
     <string name="lastfm_session_expired">Se reconnecter à Last.fm</string>
-    <string name="support_prompt_never_show">Ne plus afficher</string>
-    <string name="support_prompt_message">Aidez au développement de Metrolist en soutenant ses développeurs. Appuyez sur l'un deux pour accéder à sa page de soutien.</string>
-    <string name="support_prompt_title">L'application vous plait ?</string>
     <string name="duration_two_units">%1$s, %2$s</string>
     <plurals name="days">
         <item quantity="one">%1$d jour</item>

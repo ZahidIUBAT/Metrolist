@@ -337,10 +337,6 @@
     <string name="credits_wearos_designer">WearOS dizayneri</string>
     <string name="open_website">Veb-saytı aç</string>
     <string name="open_github_profile">GitHub profilini aç</string>
-    <string name="sponsor_developer">Tərtibatçıya sponsor ol</string>
-    <string name="support_prompt_title">Tətbiqi bəyənirsiniz?</string>
-    <string name="support_prompt_message">Tərtibatçılara dəstək verməklə Metrolist-in inkişafına kömək edin. Dəstək səhifəsini açmaq üçün tərtibatçının adına toxunun.</string>
-    <string name="support_prompt_never_show">Bir daha göstərmə</string>
     <string name="credits_license_name">Lisenziya</string>
     <string name="credits_license_desc">Metrolist GPL-3.0 lisenziyası ilə yayımlanır</string>
     <string name="credits_collaborators_section">Əməkdaşlar</string>

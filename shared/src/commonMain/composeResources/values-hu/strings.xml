@@ -1223,7 +1223,6 @@
     <string name="playback_error_sabr_attestation">A YouTube elutasította a SABR-adatfolyam hitelesítését.</string>
     <string name="import_amazon_music_session_sign_in">A folytatáshoz jelentkezz be az Amazon-fiókoddal a fenti ablakban.</string>
     <string name="menu_play_next">Lejátszás következőként</string>
-    <string name="sponsor_developer">Fejlesztő támogatása</string>
     <string name="updates_action">Frissítés</string>
     <string name="ai_api_key_label">API-kulcs</string>
     <string name="listen_together_log_user_left">Egy felhasználó kilépett</string>
@@ -2398,9 +2397,6 @@
     <string name="clearing_search_history">Keresési előzmények törlése…</string>
     <string name="clearing_search_history_progress">Keresési előzmények törlése… %1$d törlési kérés elküldve a YouTube Musicnak</string>
     <string name="credits_desktop_lead">Az asztali alkalmazás vezető fejlesztője</string>
-    <string name="support_prompt_title">Tetszik az alkalmazás?</string>
-    <string name="support_prompt_message">A fejlesztők támogatásával segítheted a Metrolist fejlesztését. Koppints egy fejlesztőre a támogatási oldalának megnyitásához.</string>
-    <string name="support_prompt_never_show">Ne jelenjen meg többé</string>
     <string name="discord_activity_sharing_hint">Ha mások nem látják, mit hallgatsz, ellenőrizd a tevékenységmegosztást a fiók Discord-beállításaiban.</string>
     <string name="discord_browsing">Böngészés</string>
     <string name="metro_easter_egg_enabled">🚇 Üdv a metrón! Vigyázz a peron és a szerelvény közötti résre!</string>

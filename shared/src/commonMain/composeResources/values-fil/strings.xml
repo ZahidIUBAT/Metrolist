@@ -2180,7 +2180,6 @@
     <string name="updates_installing_title">Ini-install ang update</string>
     <string name="varispeed_description">Iugnay ang tono sa bilis ng pagpapatugtog para bumilis at bumagal na parang tape</string>
     <string name="current_version">Kasalukuyang bersyon</string>
-    <string name="sponsor_developer">Mag-sponsor ng developer</string>
     <string name="selected">Napili</string>
     <string name="theme_palette_content">Nilalaman</string>
     <string name="slider_standard">Karaniwan</string>
@@ -2529,9 +2528,6 @@
     <string name="classic_recommendations">Mga klasikong rekomendasyon</string>
     <string name="clearing_search_history">Inaalis ang history ng paghahanap…</string>
     <string name="clearing_search_history_progress">Inaalis ang history ng paghahanap… %1$d na ang ipinadala sa YouTube Music para alisin</string>
-    <string name="support_prompt_title">Nagugustuhan mo ba ang app?</string>
-    <string name="support_prompt_message">Tumulong sa pagbuo ng Metrolist sa pamamagitan ng pagsuporta sa mga developer nito. Mag-tap ng pangalan para buksan ang page ng developer para sa suporta.</string>
-    <string name="support_prompt_never_show">Huwag na itong ipakita</string>
     <string name="discord_activity_sharing_hint">Kung hindi nakikita ng iba ang musika mo, tingnan ang Ibahagi ang aking aktibidad sa mga setting ng Discord ng account na ito.</string>
     <string name="discord_browsing">Nagba-browse</string>
     <string name="metro_easter_egg_enabled">🚇 Maligayang pagdating sa Metro! Mag-ingat sa puwang sa pagitan ng tren at platform.</string>

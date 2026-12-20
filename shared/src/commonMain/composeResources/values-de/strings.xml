@@ -249,7 +249,6 @@
     <string name="credits_wearos_designer">WearOS-Designer</string>
     <string name="open_website">Website öffnen</string>
     <string name="open_github_profile">GitHub-Profil öffnen</string>
-    <string name="sponsor_developer">Entwickler unterstützen</string>
     <string name="credits_license_name">Lizenz</string>
     <string name="credits_license_desc">Metrolist ist unter GPL-3.0 lizenziert</string>
     <string name="devmode_already_active" translatable="true">Entwicklermodus ist bereits aktiv</string>
@@ -2502,9 +2501,6 @@
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>
     <string name="sync_playlist">Playlist synchronisieren</string>
     <string name="auto_download_saved_collections">Gespeicherte Alben und Playlisten automatisch herunterladen</string>
-    <string name="support_prompt_title">Gefällt dir die App?</string>
-    <string name="support_prompt_message">Unterstütze die Entwickler von Metrolist bei der Weiterentwicklung der App. Tippe auf einen Namen, um die jeweilige Unterstützungsseite zu öffnen.</string>
-    <string name="support_prompt_never_show">Nie mehr anzeigen</string>
     <string name="devtools_playback_log_title">Anwendungsereignisprotokoll</string>
     <string name="devtools_playback_log_count">%1$d Ereignisse erfasst</string>
     <string name="devtools_playback_log_cleared">Anwendungsprotokoll gelöscht</string>

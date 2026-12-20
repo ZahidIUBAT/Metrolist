@@ -255,7 +255,6 @@
     <string name="credits_wearos_designer">Designer do WearOS</string>
     <string name="open_website">Abrir website</string>
     <string name="open_github_profile">Abrir perfil do GitHub</string>
-    <string name="sponsor_developer">Patrocinar programador</string>
     <string name="credits_license_name">Licença</string>
     <string name="credits_license_desc">O Metrolist está licenciado ao abrigo da GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">O modo de programador já está ativo</string>
@@ -2302,9 +2301,6 @@
     <string name="classic_recommendations_desc">Criar as Escolhas rápidas com base no teu histórico de reprodução e reproduzir por ordem as sugestões personalizadas do YouTube para ouvir a seguir, como no Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Reproduzir por ordem as sugestões personalizadas do YouTube para ouvir a seguir, como no Metrolist 13</string>
     <string name="clearing_search_history">A limpar histórico de pesquisa…</string>
-    <string name="support_prompt_title">Estás a gostar da aplicação?</string>
-    <string name="support_prompt_message">Apoia o desenvolvimento do Metrolist com um donativo aos programadores. Toca numa pessoa para abrir a respetiva página de apoio.</string>
-    <string name="support_prompt_never_show">Nunca mostrar isto novamente</string>
     <string name="devtools_render_backend">Motor de renderização</string>
     <string name="devtools_render_backend_description">As alterações entram em vigor após reiniciar. As definições da API de renderização no ambiente e na JVM têm prioridade. Se não conseguir iniciar o motor selecionado, o Skiko pode usar outro.</string>
     <string name="devtools_playback_log_title">Registo de eventos da aplicação</string>

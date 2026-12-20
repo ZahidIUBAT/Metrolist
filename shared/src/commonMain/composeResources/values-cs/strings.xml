@@ -265,7 +265,6 @@
     <string name="credits_wearos_designer">Vývojář pro WearOS</string>
     <string name="open_website">Otevřít stránku</string>
     <string name="open_github_profile">Otevřít GitHub profil</string>
-    <string name="sponsor_developer">Podpořit vývojáře</string>
     <string name="credits_license_name">Licence</string>
     <string name="credits_license_desc">Metrolist je licencován pod GPL-3.0</string>
     <string name="credits_collaborators_section">Přispěvatelé</string>
@@ -2590,9 +2589,6 @@
     <string name="credits_creator_section">Autor</string>
     <string name="devtools_render_backend">Vykreslovací backend</string>
     <string name="devtools_render_backend_description">Změny se projeví po restartu. Přednost mají předvolby z prostředí a JVM renderovacího API. Pokud se vybraný backend nepodaří inicializovat, Skiko může přepnout na záložní.</string>
-    <string name="support_prompt_title">Užíváte si aplikaci?</string>
-    <string name="support_prompt_message">Podpořte vývoj aplikace Metrolist tím, že podpoříte její vývojáře. Klepnutím na někoho otevřete jeho stránku podpory.</string>
-    <string name="support_prompt_never_show">Už znovu nezobrazovat</string>
     <string name="lyrics_active_by_real_timing">Zvýrazňovat text skladby podle časových značek</string>
     <string name="lyrics_plus_lighter">Aditivní zesvětlení</string>
     <string name="lyrics_plus_lighter_desc">Zesvětlí text pomocí režimu prolnutí aditivního zesvětlení na plynulém animovaném pozadí</string>

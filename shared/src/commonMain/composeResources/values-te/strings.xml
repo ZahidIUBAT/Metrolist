@@ -248,7 +248,6 @@
     <string name="credits_wearos_designer">WearOS డిజైనర్</string>
     <string name="open_website">వెబ్‌సైట్ తెరవండి</string>
     <string name="open_github_profile">GitHub ప్రొఫైల్ తెరవండి</string>
-    <string name="sponsor_developer">డెవలపర్‌కు ఆర్థిక సహాయం చేయండి</string>
     <string name="credits_license_name">లైసెన్స్</string>
     <string name="credits_license_desc">Metrolistకు GPL-3.0 లైసెన్స్ వర్తిస్తుంది</string>
     <string name="devmode_already_active" translatable="true">డెవలపర్ మోడ్ ఇప్పటికే పని చేస్తోంది</string>
@@ -2385,11 +2384,8 @@
     <string name="classic_recommendations">పాత పద్ధతిలో సిఫార్సులు</string>
     <string name="classic_recommendations_desc">మీ వినికిడి చరిత్రతో త్వరిత ఎంపికలను రూపొందించి, Metrolist 13లో లాగా YouTube మీ కోసం ఎంచుకున్న తదుపరి పాటలను వరుసగా ప్లే చేయండి</string>
     <string name="classic_recommendations_desc_desktop">Metrolist 13లో లాగా YouTube మీ కోసం ఎంచుకున్న తదుపరి పాటలను వరుసగా ప్లే చేయండి</string>
-    <string name="support_prompt_title">యాప్ నచ్చిందా?</string>
-    <string name="support_prompt_message">Metrolist డెవలపర్లకు మద్దతు ఇచ్చి యాప్ అభివృద్ధికి సహాయపడండి. ఎవరి సహాయ పేజీని తెరవాలనుకుంటే వారి పేరు నొక్కండి.</string>
     <string name="hide_short_songs_desc">సెట్ చేసిన వ్యవధి కంటే తక్కువ నిడివి ఉన్న ప్రివ్యూలు, Shorts ఆడియో, ఇతర పాటలను దాచండి</string>
     <string name="minimum_song_duration">కనీస పాట వ్యవధి</string>
-    <string name="support_prompt_never_show">దీన్ని మళ్లీ చూపించవద్దు</string>
     <string name="clearing_search_history">శోధన చరిత్రను క్లియర్ చేస్తోంది…</string>
     <string name="devtools_playback_log_title">అప్లికేషన్ ఘటనల నమోదు</string>
     <string name="devtools_playback_log_count">%1$d ఈవెంట్‌లు నమోదయ్యాయి</string>

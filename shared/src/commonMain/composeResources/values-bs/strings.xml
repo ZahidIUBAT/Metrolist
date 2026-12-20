@@ -1268,7 +1268,6 @@
     <string name="import_amazon_music_session_sign_in">Za nastavak se u gornjem prozoru prijavite svojim računom za Amazon.</string>
     <string name="settings_release_overview">Bilješke o izdanjima i opcije instalacije</string>
     <string name="menu_play_next">Reproduciraj sljedeće</string>
-    <string name="sponsor_developer">Sponzoriraj programera</string>
     <string name="updates_action">Ažuriraj</string>
     <string name="discord_status_authorized">Autorizirano</string>
     <string name="ai_api_key_label">API ključ</string>
@@ -2408,9 +2407,6 @@
     <string name="clearing_search_history">Brisanje historije pretraživanja…</string>
     <string name="clearing_search_history_progress">Brisanje historije pretraživanja… Broj upita poslanih YouTube Musicu za uklanjanje: %1$d</string>
     <string name="credits_desktop_lead">Glavni programer za desktop</string>
-    <string name="support_prompt_title">Sviđa vam se aplikacija?</string>
-    <string name="support_prompt_message">Podržite razvoj Metrolista donacijom njegovim programerima. Dodirnite ime da otvorite stranicu za podršku toj osobi.</string>
-    <string name="support_prompt_never_show">Ne prikazuj više</string>
     <string name="discord_activity_sharing_hint">Ako drugi ne vide šta slušate, provjerite opciju „Dijeli moju aktivnost” u podešavanjima ovog Discord računa.</string>
     <string name="discord_browsing">Pregledavanje</string>
     <string name="metro_easter_egg_enabled">🚇 Dobro došli u metro! Pazite na razmak između voza i perona.</string>

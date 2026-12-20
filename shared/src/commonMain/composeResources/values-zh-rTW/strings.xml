@@ -236,7 +236,6 @@
     <string name="credits_wearos_designer">WearOS 設計師</string>
     <string name="open_website">開啟網站</string>
     <string name="open_github_profile">開啟GitHub個人資料</string>
-    <string name="sponsor_developer">贊助開發者</string>
     <string name="credits_license_name">授權</string>
     <string name="credits_license_desc">Metrolist 依據 GPL-3.0 授權</string>
     <string name="devmode_already_active" translatable="true">開發模式已啟用</string>
@@ -2442,9 +2441,6 @@
     <string name="classic_recommendations_desc">根據您的聆聽記錄建立「歌曲快選」，然後像 Metrolist 13 一樣依序播放 YouTube 為您推薦的下一首歌曲</string>
     <string name="classic_recommendations_desc_desktop">像 Metrolist 13 一樣依序播放 YouTube 為您推薦的下一首歌曲</string>
     <string name="clearing_search_history">正在清除搜尋記錄…</string>
-    <string name="support_prompt_title">喜歡這個 App 嗎？</string>
-    <string name="support_prompt_message">贊助開發人員，支持 Metrolist 的開發。輕觸任一位開發人員即可開啟其贊助頁面。</string>
-    <string name="support_prompt_never_show">不要再顯示</string>
     <string name="devtools_playback_log_title">應用程式事件紀錄</string>
     <string name="devtools_playback_log_count">%1$d 項事件已擷取</string>
     <string name="devtools_playback_log_cleared">已清除事件紀錄</string>

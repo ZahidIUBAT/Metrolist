@@ -249,7 +249,6 @@
     <string name="credits_wearos_designer">WearOS ka designer</string>
     <string name="open_website">Website kholein</string>
     <string name="open_github_profile">GitHub profile kholein</string>
-    <string name="sponsor_developer">Developer ko sponsor karein</string>
     <string name="credits_license_name">License</string>
     <string name="credits_license_desc">Metrolist GPL-3.0 license ke antargat aata hai.</string>
     <string name="devmode_already_active" translatable="true">Developer mode pehle se chalu hai</string>
@@ -2426,9 +2425,6 @@
     <string name="classic_recommendations_desc_desktop">Metrolist 13 ki tarah, YouTube par aapke liye chune gaye agle gaane usi kram mein chalayein</string>
     <string name="clearing_search_history">Search ki history saaf ho rahi hai…</string>
     <string name="clearing_search_history_progress">Search ki history saaf ho rahi hai… %1$d searches hatane ki request YouTube Music ko bhej di gayi hai</string>
-    <string name="support_prompt_title">App pasand aa raha hai?</string>
-    <string name="support_prompt_message">Metrolist banane mein madad karne ke liye iske developers ko support karein. Kisi ka support page kholne ke liye unke naam par tap karein.</string>
-    <string name="support_prompt_never_show">Ise dobara kabhi na dikhayein</string>
     <string name="discord_activity_sharing_hint">Agar doosron ko aapka music nahi dikh raha, to is account ki Discord settings mein Share my activity check karein.</string>
     <string name="discord_browsing">Browse kar rahe hain</string>
     <string name="metro_easter_egg_enabled">🚇 Metro mein aapka swagat hai! Train aur platform ke beech ka dhyan rakhein.</string>

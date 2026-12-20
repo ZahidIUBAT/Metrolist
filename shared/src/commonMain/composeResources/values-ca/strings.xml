@@ -252,7 +252,6 @@
     <string name="credits_wearos_designer">Dissenyador de WearOS</string>
     <string name="open_website">Obre el lloc web</string>
     <string name="open_github_profile">Obre el perfil de GitHub</string>
-    <string name="sponsor_developer">Patrocina el desenvolupador</string>
     <string name="credits_license_name">Llicència</string>
     <string name="credits_license_desc">Metrolist està sota la llicència GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">El mode de desenvolupament ja està activat</string>
@@ -2609,12 +2608,9 @@
     <string name="matugen_colors_description">Fes servir la paleta del fons de pantalla que Matugen desa a ~/.config/metrolist/matugen.properties</string>
     <string name="duration_two_units">%1$s i %2$s</string>
     <string name="matugen_colors">Colors de Matugen</string>
-    <string name="support_prompt_title">T’agrada l’aplicació?</string>
-    <string name="support_prompt_never_show">No ho tornis a mostrar</string>
     <string name="updates_force_install">Instal·la de totes maneres</string>
     <string name="account_downloading_nightly_update">S’està descarregant l’actualització Nightly</string>
     <string name="account_nightly_update_available">Nova versió Nightly disponible</string>
-    <string name="support_prompt_message">Dona suport al desenvolupament de Metrolist fent costat als desenvolupadors que hi ha darrere. Toca algú per a obrir la seva pàgina de suport.</string>
     <string name="lastfm_session_expired_title">Ha caducat la sessió de Last.fm</string>
     <string name="lastfm_session_expired">Inicia sessió a Last.fm de nou</string>
     <string name="lastfm_session_expired_description">La teva sessió de Last.fm ja no és vàlida. Les reproduccions es guarden i s'envien en iniciar sessió.</string>

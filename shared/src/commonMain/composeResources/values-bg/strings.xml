@@ -1234,7 +1234,6 @@
     <string name="playback_error_sabr_attestation">YouTube отхвърли удостоверението за потока SABR.</string>
     <string name="import_amazon_music_session_sign_in">Влезте с профила си в Amazon в прозореца по-горе, за да продължите.</string>
     <string name="menu_play_next">Пусни след това</string>
-    <string name="sponsor_developer">Подкрепи разработчика</string>
     <string name="updates_action">Актуализирай</string>
     <string name="ai_api_key_label">API ключ</string>
     <string name="listen_together_log_user_left">Потребител напусна</string>
@@ -2403,9 +2402,6 @@
         <item quantity="other">%1$d записа · %2$s</item>
     </plurals>
     <string name="clearing_search_history_progress">Изчистване на историята на търсене… Изпратени до YouTube Music за премахване: %1$d</string>
-    <string name="support_prompt_title">Харесва ли ви приложението?</string>
-    <string name="support_prompt_message">Помогнете за развитието на Metrolist, като подкрепите разработчиците му. Докоснете име, за да отворите страницата за подкрепа на този разработчик.</string>
-    <string name="support_prompt_never_show">Не показвай повече</string>
     <string name="discord_activity_sharing_hint">Ако другите не виждат какво слушате, проверете „Споделяне на активността ми“ в настройките на този профил в Discord.</string>
     <string name="discord_browsing">Разглежда</string>
     <string name="metro_easter_egg_enabled">🚇 Добре дошли в метрото! Внимавайте за разстоянието между влака и перона.</string>

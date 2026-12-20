@@ -1266,7 +1266,6 @@
     <string name="playback_error_sabr_attestation">YouTube דחה את אישור האימות של זרם ה־SABR.</string>
     <string name="import_amazon_music_session_sign_in">כדי להמשיך, התחבר לחשבון Amazon שלך בחלון שלמעלה.</string>
     <string name="menu_play_next">נגן אחרי השיר הנוכחי</string>
-    <string name="sponsor_developer">תמיכה כספית במפתח</string>
     <string name="updates_action">עדכון</string>
     <string name="discord_status_authorized">ניתנה הרשאה</string>
     <string name="ai_api_key_label">מפתח API</string>
@@ -2410,9 +2409,6 @@
     <string name="clearing_search_history">מנקה את היסטוריית החיפוש…</string>
     <string name="clearing_search_history_progress">מנקה את היסטוריית החיפוש… %1$d חיפושים נשלחו להסרה ב־YouTube Music</string>
     <string name="credits_desktop_lead">מפתח ראשי לגרסת המחשב</string>
-    <string name="support_prompt_title">נהנה מהאפליקציה?</string>
-    <string name="support_prompt_message">אפשר לתמוך בפיתוח של Metrolist באמצעות תמיכה במפתחים שלה. הקש על שם כדי לפתוח את דף התמיכה של אותו אדם.</string>
-    <string name="support_prompt_never_show">אל תציג זאת שוב</string>
     <string name="discord_activity_sharing_hint">אם אחרים לא רואים את המוזיקה שלך, בדוק את האפשרות “שיתוף הפעילות שלי” בהגדרות Discord של החשבון הזה.</string>
     <string name="discord_browsing">בעיון</string>
     <string name="metro_easter_egg_enabled">🚇 ברוכים הבאים למטרו! שימו לב לרווח בין הרכבת לרציף.</string>

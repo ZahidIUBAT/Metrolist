@@ -236,7 +236,6 @@
     <string name="credits_wearos_designer">Pereka WearOS</string>
     <string name="open_website">Buka laman web</string>
     <string name="open_github_profile">Buka profil GitHub</string>
-    <string name="sponsor_developer">Taja pembangun</string>
     <string name="credits_license_name">Lesen</string>
     <string name="credits_license_desc">Metrolist dilesenkan di bawah GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Mod pembangun sudah aktif</string>
@@ -2495,9 +2494,6 @@
     <string name="sleep_timer_end_of_playlist_description">Pemasa tidur: akhir senarai main</string>
     <string name="stopping_at_end_of_playlist">Akan berhenti pada akhir senarai main</string>
     <string name="clearing_search_history_progress">Mengosongkan sejarah carian… %1$d permintaan pemadaman dihantar ke YouTube Music</string>
-    <string name="support_prompt_title">Suka aplikasi ini?</string>
-    <string name="support_prompt_message">Bantu pembangunan Metrolist dengan menyokong pembangunnya. Ketik nama seseorang untuk membuka halaman sokongannya.</string>
-    <string name="support_prompt_never_show">Jangan tunjukkan lagi</string>
     <string name="discord_activity_sharing_hint">Jika orang lain tidak dapat melihat muzik anda, semak tetapan Kongsi aktiviti saya dalam tetapan Discord akaun ini.</string>
     <string name="discord_browsing">Melayari</string>
     <string name="metro_easter_egg_enabled">🚇 Selamat datang ke Metro! Hati-hati dengan ruang antara tren dengan platform.</string>

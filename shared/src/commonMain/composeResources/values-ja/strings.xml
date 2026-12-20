@@ -1313,7 +1313,6 @@
     <string name="playback_error_sabr_attestation">YouTubeがSABRストリームの証明を拒否しました。</string>
     <string name="import_amazon_music_session_sign_in">続行するには上のウィンドウでAmazonアカウントにログインしてください。</string>
     <string name="menu_play_next">次に再生</string>
-    <string name="sponsor_developer">開発者を支援</string>
     <plurals name="listen_together_suggest_tracks_to_host">
         <item quantity="other">ホストに%1$d曲を提案します。ルームのキューを置き換えられるのはホストだけです。</item>
     </plurals>
@@ -2462,9 +2461,6 @@
     <string name="car_lights_location_off">Android 11以前のバージョンでは、Bluetoothのスキャンに位置情報が必要です</string>
     <string name="clear_fetched_lyrics_description">現在のプロパイダから歌詞を再度取得します。ご自身の歌詞、選択した歌詞、歌詞のオフセットは維持されます。</string>
     <string name="clearing_search_history">検索履歴を削除しています…</string>
-    <string name="support_prompt_title">アプリを楽しんでいますか？</string>
-    <string name="support_prompt_message">Metrolistを支える開発者を支援して、Metrolistの発展に貢献しましょう。各開発者をタップすると、その人の支援ページが開きます。</string>
-    <string name="support_prompt_never_show">二度と表示しない</string>
     <string name="import_from_file">ファイルからインポート</string>
     <string name="widget_playlists_description">ミニプレイヤーで操作できるプレイリストのショートカット</string>
     <string name="loudness_level">ラウドネスレベル</string>

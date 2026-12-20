@@ -1300,7 +1300,6 @@
     <string name="playback_error_sabr_attestation">YouTube avviste attesteringen av SABR-strømmen.</string>
     <string name="import_amazon_music_session_sign_in">Logg inn med Amazon-kontoen din i vinduet ovenfor for å fortsette.</string>
     <string name="menu_play_next">Spill neste</string>
-    <string name="sponsor_developer">Støtt utvikleren</string>
     <string name="updates_action">Oppdater</string>
     <string name="discord_status_authorized">Autorisert</string>
     <string name="ai_api_key_label">API-nøkkel</string>
@@ -2398,9 +2397,6 @@
     <string name="clearing_search_history">Tømmer søkehistorikken …</string>
     <string name="clearing_search_history_progress">Tømmer søkehistorikken … %1$d sendt til YouTube Music for sletting</string>
     <string name="credits_desktop_lead">Hovedutvikler for skrivebordsappen</string>
-    <string name="support_prompt_title">Liker du appen?</string>
-    <string name="support_prompt_message">Støtt utviklingen av Metrolist ved å støtte utviklerne bak appen. Trykk på en av dem for å åpne støttesiden deres.</string>
-    <string name="support_prompt_never_show">Ikke vis dette igjen</string>
     <string name="discord_activity_sharing_hint">Hvis andre ikke ser musikken din, sjekk «Del aktiviteten min» i Discord-innstillingene for denne kontoen.</string>
     <string name="discord_browsing">Blar</string>
     <string name="metro_easter_egg_enabled">🚇 Velkommen til T-banen! Se opp for åpningen mellom toget og plattformen.</string>

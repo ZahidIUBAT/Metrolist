@@ -253,7 +253,6 @@
     <string name="credits_wearos_designer">WearOS tasarımcısı</string>
     <string name="open_website">Web sitesini aç</string>
     <string name="open_github_profile">GitHub profilini aç</string>
-    <string name="sponsor_developer">Geliştiriciye destek ol</string>
     <string name="credits_license_name">Lisans</string>
     <string name="credits_license_desc">Metrolist, GPL-3.0 ile lisanslanmıştır</string>
     <string name="devmode_already_active">Geliştirici modu zaten etkin</string>
@@ -2609,9 +2608,6 @@
     <string name="classic_recommendations">Klasik öneriler</string>
     <string name="classic_recommendations_desc_desktop">YouTube'un size önerdiği sıradaki parçaları Metrolist 13'teki gibi sırayla çalın</string>
     <string name="clearing_search_history">Arama geçmişi temizleniyor…</string>
-    <string name="support_prompt_title">Uygulamayı kullanırken keyif alıyor musunuz?</string>
-    <string name="support_prompt_message">Geliştiricilere destek olarak Metrolist'in gelişimine katkıda bulunun. Destek sayfasını açmak için bir geliştiriciye dokunun.</string>
-    <string name="support_prompt_never_show">Bunu bir daha gösterme</string>
     <string name="devtools_playback_log_title">Uygulama olay günlüğü</string>
     <string name="devtools_playback_log_count">%1$d olay kaydedildi</string>
     <string name="devtools_playback_log_cleared">Uygulama kayıtları temizlendi</string>

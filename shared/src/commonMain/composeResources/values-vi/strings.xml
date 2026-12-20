@@ -634,7 +634,6 @@
     <string name="credits_wearos_designer">Nhà thiết kế WearOS</string>
     <string name="open_website">Mở trang web</string>
     <string name="open_github_profile">Mở trang GitHub</string>
-    <string name="sponsor_developer">Tài trợ cho lập trình viên</string>
     <string name="credits_license_name">Giấy phép</string>
     <string name="credits_license_desc">Metrolist được cấp phép theo Giấy phép Công cộng GNU phiên bản 3.0 (GPL-3.0)</string>
     <string name="credits_collaborators_section">Cộng tác viên</string>
@@ -2509,9 +2508,6 @@
     <string name="duration_two_units">%1$s, %2$s</string>
     <string name="matugen_colors">Màu Matugen</string>
     <string name="add_to_library">Thêm vào thư viện</string>
-    <string name="support_prompt_title">Bạn thấy ứng dụng thế nào?</string>
-    <string name="support_prompt_message">Hỗ trợ quá trình phát triển của Metrolist bằng cách ủng hộ các nhà phát triển đứng sau ứng dụng. Nhấn vào một người để mở trang ủng hộ của họ.</string>
-    <string name="support_prompt_never_show">Không hiển thị lại thông báo này</string>
     <string name="updates_nightly_builds">Bản dựng hằng đêm</string>
     <string name="updates_nightly_builds_desc">Nhận bản dựng mới sau mỗi thay đổi. Các bản dựng hằng đêm có thể không ổn định.</string>
     <string name="playlist_lock">Khoá</string>
