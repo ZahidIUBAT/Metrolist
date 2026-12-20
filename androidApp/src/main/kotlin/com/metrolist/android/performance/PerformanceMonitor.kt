@@ -191,16 +191,23 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
                     val previousCpuMs = lastCpuSampleCpuMs
                     lastCpuSampleWallMs = wallMs
                     lastCpuSampleCpuMs = cpuMs
-                    // Delta only between consecutive sampler ticks (≤ 5s apart); a gap means
-                    // the section was closed — an average over the gap would mislead as "now".
+                    // Delta only between consecutive samples 0.5–5s apart: the UI ticker and the
+                    // capture loop both sample (interleaved sub-second deltas would report
+                    // absurd rates), and a longer gap means a pause — not a live "now".
                     if (previousWallMs > 0L && previousCpuMs >= 0L && cpuMs >= 0L &&
-                        wallMs > previousWallMs && wallMs - previousWallMs <= 5_000L
+                        wallMs > previousWallMs && wallMs - previousWallMs in 500L..5_000L
                     ) {
                         (cpuMs - previousCpuMs) * 100.0 / (wallMs - previousWallMs)
                     } else {
                         -1.0
                     }
                 }
+            // Track the panel's current mode while capturing: the refresh rate read once at
+            // Start can be a low idle mode, and the jank budget must match what the screen
+            // actually runs under load (60 vs 120 Hz halves the frame budget).
+            if (isCapturing) {
+                resumedActivity?.get()?.let { activity -> framePeriodNs = framePeriodNsFor(activity) }
+            }
             val memory = readMemoryStats()
             if (memory.totalPssKb > peakTotalPssKb) {
                 peakTotalPssKb = memory.totalPssKb
@@ -394,8 +401,9 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
         val base =
             String.format(
                 Locale.US,
-                "t=%ds cpuNow=%s%% cpuCum=%.1f%% pss=%dMB peak=%dMB threads=%d",
+                "t=%ds route=%s cpuNow=%s%% cpuCum=%.1f%% pss=%dMB peak=%dMB threads=%d",
                 elapsedSec,
+                currentScreen,
                 cpuNow,
                 cpuCum,
                 sample.memory.totalPssKb / 1024,
@@ -463,7 +471,10 @@ internal object PerformanceMonitor : Application.ActivityLifecycleCallbacks {
             appendLine("Metrolist performance report")
             appendLine("Generated: $generated")
             appendLine("App: $versionName · Device: ${Build.MANUFACTURER} ${Build.MODEL} · API ${Build.VERSION.SDK_INT}")
-            appendLine("Capture: ${durationSec}s · samples: ${seriesLines.size}")
+            appendLine(
+                "Capture: ${durationSec}s · samples: ${seriesLines.size} · " +
+                    "frame budget ${msText(framePeriodNs)} ms (panel refresh at last sample)",
+            )
             appendLine()
             appendLine("-- Final state --")
             appendLine("Cold start: ${final.coldStartMs?.let { "$it ms" } ?: "n/a"} · uptime: ${formatUptimeMs(final.uptimeMs)}")
