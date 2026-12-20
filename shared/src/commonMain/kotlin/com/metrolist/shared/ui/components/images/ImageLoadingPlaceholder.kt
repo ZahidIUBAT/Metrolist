@@ -1,8 +1,6 @@
 package com.metrolist.shared.ui.components.images
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.repeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -45,7 +43,9 @@ internal fun ImageLoadingPlaceholder(
         shimmerActive = true
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             if (progress.value < 2f) {
-                progress.animateTo(2f, repeatable(3, tween(1_100), RepeatMode.Restart))
+                // A single sweep already crosses the tile several times (offset spans -360..720);
+                // looping multiplies per-frame invalidation for every loading tile during scroll.
+                progress.animateTo(2f, tween(1_100))
             }
         }
     }
