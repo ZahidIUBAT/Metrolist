@@ -255,7 +255,6 @@
     <string name="credits_wearos_designer">Diseñador de WearOS</string>
     <string name="open_website">Abrir sitio web</string>
     <string name="open_github_profile">Abrir perfil de GitHub</string>
-    <string name="sponsor_developer">Patrocinar al desarrollador</string>
     <string name="credits_license_name">Licencia</string>
     <string name="credits_license_desc">Metrolist se distribuye bajo la licencia GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">El modo desarrollador ya está activado</string>
@@ -2613,9 +2612,6 @@
     <string name="classic_recommendations">Recomendaciones clásicas</string>
     <string name="clearing_search_history">Borrando historial de búsqueda…</string>
     <string name="clearing_search_history_progress">Borrando el historial de búsqueda… Búsquedas enviadas a YouTube Music para su eliminación: %1$d</string>
-    <string name="support_prompt_title">¿Te gusta la aplicación?</string>
-    <string name="support_prompt_message">Apoya a quienes desarrollan Metrolist. Toca el nombre de una persona para abrir su página de donaciones.</string>
-    <string name="support_prompt_never_show">No volver a mostrar</string>
     <string name="discord_activity_sharing_hint">Si otros no pueden ver tu música, marca Compartir mi actividad en la configuración de Discord de esta cuenta.</string>
     <string name="discord_browsing">Navegando</string>
     <string name="metro_easter_egg_enabled">🚇 ¡Te damos la bienvenida al Metro! Cuidado con el hueco entre el tren y el andén.</string>

@@ -1274,7 +1274,6 @@
     <string name="playback_error_sabr_attestation">YouTube에서 SABR 스트림 증명을 거부했습니다.</string>
     <string name="import_amazon_music_session_sign_in">계속하려면 위 창에서 Amazon 계정으로 로그인하세요.</string>
     <string name="menu_play_next">다음에 재생</string>
-    <string name="sponsor_developer">개발자 후원</string>
     <plurals name="listen_together_suggest_tracks_to_host">
         <item quantity="other">호스트에게 %1$d곡을 제안합니다. 방 대기열은 호스트만 교체할 수 있습니다.</item>
     </plurals>
@@ -2531,9 +2530,6 @@
     <string name="classic_recommendations_desc_desktop">내 YouTube 다음 곡을 Metrolist 13처럼 순서대로 재생합니다</string>
     <string name="clearing_search_history">검색 기록 지우는 중…</string>
     <string name="credits_desktop_lead">데스크톱 수석 개발자</string>
-    <string name="support_prompt_title">앱이 마음에 드시나요?</string>
-    <string name="support_prompt_message">개발자들을 후원해 Metrolist 개발을 응원해 주세요. 후원할 개발자를 탭하면 후원 페이지가 열립니다.</string>
-    <string name="support_prompt_never_show">다시 표시 안 함</string>
     <string name="discord_browsing">둘러보는 중</string>
     <string name="devtools_playback_log_title">앱 이벤트 로그</string>
     <string name="devtools_playback_log_count">이벤트 %1$d개 기록됨</string>

@@ -249,7 +249,6 @@
     <string name="credits_wearos_designer">Wear OS-i disainer</string>
     <string name="open_website">Ava veebisait</string>
     <string name="open_github_profile">Ava GitHubi profiil</string>
-    <string name="sponsor_developer">Sponsoreeri arendajat</string>
     <string name="credits_license_name">Litsents</string>
     <string name="credits_license_desc">Metrolist kasutab GPL-3.0 litsentsi</string>
     <string name="devmode_already_active" translatable="true">Arendajarežiim on juba aktiivne</string>
@@ -2360,9 +2359,6 @@
     <string name="restore_hidden_item_message">Kas kuvada „%1$s“ uuesti?</string>
     <string name="unblock_artist_title">Kas tühistada esitaja blokeering?</string>
     <string name="unblock_artist_message">Kas lubada „%1$s“ taas esitusjärjekordadesse, soovitustesse ja statistikasse?</string>
-    <string name="support_prompt_title">Kas sulle meeldib see rakendus?</string>
-    <string name="support_prompt_message">Toeta Metrolisti arendust, toetades selle arendajaid. Arendaja toetuslehe avamiseks puuduta tema nime.</string>
-    <string name="support_prompt_never_show">Ära seda enam näita</string>
     <string name="credits_leads_section">Juhtivarendajad</string>
     <string name="credits_creator_section">Looja</string>
     <string name="discord_activity_sharing_hint">Kui teised ei näe, mida kuulad, kontrolli selle konto Discordi seadetes oma tegevuse jagamise valikut.</string>

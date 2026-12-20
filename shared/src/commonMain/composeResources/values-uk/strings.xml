@@ -1306,7 +1306,6 @@
     <string name="playback_error_sabr_attestation">YouTube відхилив атестацію потоку SABR.</string>
     <string name="import_amazon_music_session_sign_in">Щоб продовжити, увійдіть в акаунт Amazon у вікні вище.</string>
     <string name="menu_play_next">Відтворити наступним</string>
-    <string name="sponsor_developer">Підтримати розробника</string>
     <string name="updates_action">Оновити</string>
     <string name="discord_status_authorized">Авторизовано</string>
     <string name="ai_api_key_label">Ключ API</string>
@@ -2422,9 +2421,6 @@
         <item quantity="other">%1$d треків · %2$s</item>
     </plurals>
     <string name="credits_desktop_lead">Провідний розробник версії для комп’ютерів</string>
-    <string name="support_prompt_title">Подобається застосунок?</string>
-    <string name="support_prompt_message">Підтримайте розвиток Metrolist, допомігши його розробникам. Натисніть на ім’я, щоб відкрити сторінку підтримки.</string>
-    <string name="support_prompt_never_show">Більше не показувати</string>
     <string name="discord_activity_sharing_hint">Якщо інші не бачать вашу музику, перевірте параметр «Ділитися активністю» в налаштуваннях цього акаунта Discord.</string>
     <string name="discord_browsing">Перегляд</string>
     <string name="metro_easter_egg_enabled">🚇 Вітаємо в метро! Обережно, між вагоном і платформою є проміжок.</string>

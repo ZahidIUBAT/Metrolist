@@ -1257,7 +1257,6 @@
     <string name="import_amazon_music_session_sign_in">ਜਾਰੀ ਰੱਖਣ ਲਈ ਉੱਪਰਲੀ ਵਿੰਡੋ ਵਿੱਚ ਆਪਣੇ Amazon ਖਾਤੇ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।</string>
     <string name="settings_release_overview">ਰਿਲੀਜ਼ ਨੋਟ ਅਤੇ ਇੰਸਟਾਲੇਸ਼ਨ ਦੇ ਵਿਕਲਪ</string>
     <string name="menu_play_next">ਅਗਲਾ ਚਲਾਓ</string>
-    <string name="sponsor_developer">ਡਿਵੈਲਪਰ ਨੂੰ ਆਰਥਿਕ ਮਦਦ ਦਿਓ</string>
     <string name="updates_action">ਅੱਪਡੇਟ ਕਰੋ</string>
     <string name="discord_status_authorized">ਇਜਾਜ਼ਤ ਮਿਲ ਗਈ</string>
     <string name="ai_api_key_label">API ਕੁੰਜੀ</string>
@@ -2380,9 +2379,6 @@
     <string name="clearing_search_history">ਖੋਜ ਇਤਿਹਾਸ ਸਾਫ਼ ਹੋ ਰਿਹਾ ਹੈ…</string>
     <string name="clearing_search_history_progress">ਖੋਜ ਇਤਿਹਾਸ ਸਾਫ਼ ਹੋ ਰਿਹਾ ਹੈ… %1$d ਖੋਜਾਂ ਹਟਾਉਣ ਲਈ YouTube Music ਨੂੰ ਭੇਜੀਆਂ</string>
     <string name="credits_desktop_lead">ਮੁੱਖ ਡੈਸਕਟਾਪ ਡਿਵੈਲਪਰ</string>
-    <string name="support_prompt_title">ਐਪ ਪਸੰਦ ਆਈ?</string>
-    <string name="support_prompt_message">Metrolist ਨੂੰ ਵਿਕਸਿਤ ਕਰਨ ਵਿੱਚ ਇਸ ਦੇ ਡਿਵੈਲਪਰਾਂ ਦੀ ਮਦਦ ਕਰੋ। ਕਿਸੇ ਦਾ ਮਦਦ ਪੰਨਾ ਖੋਲ੍ਹਣ ਲਈ ਉਸ ਦੇ ਨਾਮ 'ਤੇ ਟੈਪ ਕਰੋ।</string>
-    <string name="support_prompt_never_show">ਇਹ ਮੁੜ ਕਦੇ ਨਾ ਦਿਖਾਓ</string>
     <string name="discord_activity_sharing_hint">ਜੇ ਹੋਰਾਂ ਨੂੰ ਤੁਹਾਡਾ ਸੰਗੀਤ ਨਹੀਂ ਦਿਸਦਾ ਤਾਂ ਇਸ ਖਾਤੇ ਦੀਆਂ Discord ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਆਪਣੀ ਸਰਗਰਮੀ ਸਾਂਝੀ ਕਰਨ ਦਾ ਵਿਕਲਪ ਵੇਖੋ।</string>
     <string name="discord_browsing">ਬ੍ਰਾਊਜ਼ ਕਰ ਰਹੇ ਹੋ</string>
     <string name="metro_easter_egg_enabled">🚇 ਮੈਟਰੋ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ! ਵਿੱਥ ਦਾ ਧਿਆਨ ਰੱਖੋ।</string>

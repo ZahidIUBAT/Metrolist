@@ -257,7 +257,6 @@
     <string name="credits_wearos_designer">Diseñador de WearOS</string>
     <string name="open_website">Abrir sitio web</string>
     <string name="open_github_profile">Abrir perfil de GitHub</string>
-    <string name="sponsor_developer">Patrocinar al desarrollador</string>
     <string name="credits_license_name">Licencia</string>
     <string name="credits_license_desc">Metrolist se distribuye bajo la licencia GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Modo desarrollador ya activo</string>
@@ -2639,9 +2638,6 @@
     <string name="matugen_colors_description">Usar la paleta de colores del fondo de pantalla que Matugen guarda en ~/.config/metrolist/matugen.properties</string>
     <string name="duration_two_units">%1$s, %2$s</string>
     <string name="matugen_colors">Colores de Matugen</string>
-    <string name="support_prompt_title">¿Te gusta la aplicación?</string>
-    <string name="support_prompt_message">Apoya a quienes desarrollan Metrolist. Toca el nombre de una persona para abrir su página de donaciones.</string>
-    <string name="support_prompt_never_show">No volver a mostrar</string>
     <string name="updates_force_install">Instalar de todos modos</string>
     <string name="account_downloading_nightly_update">Descargando la actualización nocturna</string>
     <string name="account_nightly_update_available">Nueva versión nocturna disponible</string>

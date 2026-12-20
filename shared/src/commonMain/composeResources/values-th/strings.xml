@@ -1235,7 +1235,6 @@
     <string name="playback_error_sabr_attestation">YouTube ปฏิเสธการรับรองสตรีม SABR</string>
     <string name="import_amazon_music_session_sign_in">เข้าสู่ระบบด้วยบัญชี Amazon ในหน้าต่างด้านบนเพื่อดำเนินการต่อ</string>
     <string name="menu_play_next">เล่นถัดไป</string>
-    <string name="sponsor_developer">สนับสนุนนักพัฒนา</string>
     <plurals name="listen_together_suggest_tracks_to_host">
         <item quantity="other">แนะนำ %1$d เพลงให้เจ้าของห้อง เฉพาะเจ้าของห้องเท่านั้นที่แทนที่คิวของห้องได้</item>
     </plurals>
@@ -2482,9 +2481,6 @@
     <string name="clearing_search_history">กำลังล้างประวัติการค้นหา…</string>
     <string name="clearing_search_history_progress">กำลังล้างประวัติการค้นหา… ส่งคำขอให้ YouTube Music ลบแล้ว %1$d รายการ</string>
     <string name="credits_desktop_lead">หัวหน้าทีมพัฒนาเดสก์ท็อป</string>
-    <string name="support_prompt_title">ชอบแอปนี้ไหม</string>
-    <string name="support_prompt_message">ร่วมสนับสนุนการพัฒนา Metrolist ผ่านทีมนักพัฒนา แตะชื่อนักพัฒนาเพื่อเปิดหน้าสนับสนุน</string>
-    <string name="support_prompt_never_show">ไม่ต้องแสดงอีก</string>
     <string name="discord_activity_sharing_hint">หากคนอื่นไม่เห็นเพลงที่คุณฟัง ให้ตรวจสอบตัวเลือกแชร์กิจกรรมของฉันในการตั้งค่า Discord ของบัญชีนี้</string>
     <string name="discord_browsing">กำลังเรียกดู</string>
     <string name="metro_easter_egg_enabled">🚇 ยินดีต้อนรับสู่รถไฟใต้ดิน! โปรดระวังช่องว่างระหว่างรถไฟกับชานชาลา</string>

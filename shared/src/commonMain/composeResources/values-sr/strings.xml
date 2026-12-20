@@ -243,7 +243,6 @@
     <string name="credits_android_designer">Dizajner korisničkog interfejsa</string>
     <string name="credits_wearos_designer">WearOS dizajner</string>
     <string name="open_website">Otvori vebsajt</string>
-    <string name="sponsor_developer">Podrži programera</string>
     <string name="credits_license_name">Licenca</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Status</string>
@@ -2415,9 +2414,6 @@
     <string name="classic_recommendations_desc_desktop">Puštaj svoje YouTube predloge po redu, kao u aplikaciji Metrolist 13</string>
     <string name="clearing_search_history">Brisanje istorije pretrage…</string>
     <string name="clearing_search_history_progress">Brisanje istorije pretrage… Broj pretraga poslatih servisu YouTube Music radi uklanjanja: %1$d</string>
-    <string name="support_prompt_title">Sviđa ti se aplikacija?</string>
-    <string name="support_prompt_message">Podrži razvoj aplikacije Metrolist tako što ćeš podržati njene programere. Dodirni ime da otvoriš stranicu za podršku toj osobi.</string>
-    <string name="support_prompt_never_show">Ne prikazuj više</string>
     <string name="discord_activity_sharing_hint">Ako drugi ne vide tvoju muziku, proveri opciju „Deli moju aktivnost“ u podešavanjima ovog Discord naloga.</string>
     <string name="discord_browsing">Pregledanje</string>
     <string name="metro_easter_egg_enabled">🚇 Dobro došli u metro! Pazite na razmak između voza i perona.</string>

@@ -1205,7 +1205,6 @@
     <string name="import_amazon_music_session_sign_in">جاری رکھنے کے لیے اوپر والی ونڈو میں اپنے Amazon اکاؤنٹ سے سائن ان کریں۔</string>
     <string name="menu_play_next">اگلا چلائیں</string>
     <string name="size_used">%1$s استعمال ہوا</string>
-    <string name="sponsor_developer">ڈیولپر کی مالی مدد کریں</string>
     <string name="updates_action">اپ ڈیٹ کریں</string>
     <string name="discord_status_authorized">اجازت مل گئی</string>
     <string name="ai_api_key_label">API کلید</string>
@@ -2398,9 +2397,6 @@
     <string name="clearing_search_history">تلاش کی سرگزشت صاف ہو رہی ہے…</string>
     <string name="clearing_search_history_progress">تلاش کی سرگزشت صاف ہو رہی ہے… %1$d تلاشیں ہٹانے کے لیے YouTube Music کو بھیجی گئیں</string>
     <string name="credits_desktop_lead">ڈیسک ٹاپ کے مرکزی ڈیولپر</string>
-    <string name="support_prompt_title">ایپ پسند آئی؟</string>
-    <string name="support_prompt_message">Metrolist کے ڈیولپرز کی مدد کر کے ایپ کی ترقی میں حصہ ڈالیں۔ کسی بھی ڈیولپر کی مدد کا صفحہ کھولنے کے لیے ان کے نام پر ٹیپ کریں۔</string>
-    <string name="support_prompt_never_show">یہ دوبارہ کبھی نہ دکھائیں</string>
     <string name="discord_activity_sharing_hint">اگر دوسروں کو آپ کی موسیقی نظر نہیں آ رہی تو اس اکاؤنٹ کی Discord ترتیبات میں “میری سرگرمی شیئر کریں” کا اختیار چیک کریں۔</string>
     <string name="discord_browsing">براؤز کر رہے ہیں</string>
     <string name="metro_easter_egg_enabled">🚇 میٹرو میں خوش آمدید! پلیٹ فارم اور ٹرین کے درمیان فاصلے کا خیال رکھیں۔</string>

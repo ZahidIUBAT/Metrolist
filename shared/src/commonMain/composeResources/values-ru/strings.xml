@@ -265,7 +265,6 @@
     <string name="credits_wearos_designer">WearOS-дизайнер</string>
     <string name="open_website">Открыть веб-сайт</string>
     <string name="open_github_profile">Открыть профиль на GitHub</string>
-    <string name="sponsor_developer">Спонсировать разработчика</string>
     <string name="credits_license_name">Лицензия</string>
     <string name="credits_license_desc">Metrolist распространяется под лицензией GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Режим разработчика уже активен</string>
@@ -2671,9 +2670,6 @@
     <string name="search_episodes">Поиск выпусков</string>
     <string name="updates_nightly_builds">Ночные сборки</string>
     <string name="add_to_library">Добавить в библиотеку</string>
-    <string name="support_prompt_title">Нравится приложение?</string>
-    <string name="support_prompt_message">Помогите развитию Metrolist, поддержав его разработчиков. Нажмите на любого из них, чтобы открыть страницу поддержки.</string>
-    <string name="support_prompt_never_show">Больше не показывать</string>
     <string name="updates_force_install">Всё равно установить</string>
     <string name="lastfm_session_expired_title">Сеанс Last.fm истёк</string>
     <string name="lastfm_session_expired">Войти в Last.fm снова</string>

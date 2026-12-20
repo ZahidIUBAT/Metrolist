@@ -1269,7 +1269,6 @@
     <string name="import_amazon_music_session_sign_in">തുടരാൻ മുകളിലെ വിൻഡോയിൽ Amazon അക്കൗണ്ട് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക.</string>
     <string name="settings_release_overview">പതിപ്പിന്റെ കുറിപ്പുകളും ഇൻസ്റ്റാളേഷൻ ഓപ്ഷനുകളും</string>
     <string name="menu_play_next">അടുത്തതായി പ്ലേ ചെയ്യുക</string>
-    <string name="sponsor_developer">ഡെവലപ്പറെ സ്പോൺസർ ചെയ്യുക</string>
     <string name="updates_action">അപ്‌ഡേറ്റ്</string>
     <string name="discord_status_authorized">അനുമതി ലഭിച്ചു</string>
     <string name="ai_api_key_label">API കീ</string>
@@ -2396,9 +2395,6 @@
     <string name="clearing_search_history">തിരയൽ ചരിത്രം മായ്ക്കുന്നു…</string>
     <string name="clearing_search_history_progress">തിരയൽ ചരിത്രം മായ്ക്കുന്നു… %1$d എണ്ണം നീക്കാൻ YouTube Music-ലേക്ക് അയച്ചു</string>
     <string name="credits_desktop_lead">പ്രധാന ഡെസ്ക്ടോപ്പ് ഡെവലപ്പർ</string>
-    <string name="support_prompt_title">ആപ്പ് ഇഷ്ടമായോ?</string>
-    <string name="support_prompt_message">Metrolist-ന്റെ വികസനത്തിന് സഹായിക്കാൻ അതിന്റെ ഡെവലപ്പർമാരെ പിന്തുണയ്ക്കുക. ഒരാളുടെ സഹായ പേജ് തുറക്കാൻ ആ പേരിൽ ടാപ്പ് ചെയ്യുക.</string>
-    <string name="support_prompt_never_show">ഇനി ഇത് കാണിക്കരുത്</string>
     <string name="discord_activity_sharing_hint">നിങ്ങൾ കേൾക്കുന്ന സംഗീതം മറ്റുള്ളവർക്ക് കാണാനാകുന്നില്ലെങ്കിൽ ഈ അക്കൗണ്ടിന്റെ Discord ക്രമീകരണങ്ങളിൽ എന്റെ പ്രവർത്തനം പങ്കിടാനുള്ള ഓപ്ഷൻ പരിശോധിക്കുക.</string>
     <string name="discord_browsing">ബ്രൗസ് ചെയ്യുന്നു</string>
     <string name="metro_easter_egg_enabled">🚇 മെട്രോയിലേക്ക് സ്വാഗതം! പ്ലാറ്റ്‌ഫോമിനും ട്രെയിനിനും ഇടയിലെ വിടവ് ശ്രദ്ധിക്കുക.</string>

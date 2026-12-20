@@ -57,7 +57,6 @@ import com.metrolist.android.display.applyRefreshRatePreference
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.OnboardingDestination
 import com.metrolist.android.onboarding.OnboardingScreen
-import com.metrolist.android.performance.PerformanceMonitor
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.playbackAudioQuality
 import com.metrolist.android.playback.prefetchIncomingAudio
@@ -274,7 +273,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showContent() {
-        PerformanceMonitor.markContentShown()
         if (navigationRestoration.shouldResetLibraryFilter(Settings.shared.defaultOpenTab)) {
             Settings.shared.libraryFilter = LibraryFilterType.DEFAULT
         }

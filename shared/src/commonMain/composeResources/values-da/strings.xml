@@ -1209,7 +1209,6 @@
     <string name="import_amazon_music_session_sign_in">Log ind med din Amazon-konto i vinduet ovenfor for at fortsætte.</string>
     <string name="menu_play_next">Afspil som næste</string>
     <string name="size_used">%1$s brugt</string>
-    <string name="sponsor_developer">Støt udvikleren</string>
     <string name="updates_action">Opdater</string>
     <string name="discord_status_authorized">Godkendt</string>
     <string name="ai_api_key_label">API-nøgle</string>
@@ -2398,9 +2397,6 @@
     <string name="clearing_search_history">Rydder søgehistorik…</string>
     <string name="clearing_search_history_progress">Rydder søgehistorik… %1$d sendt til sletning hos YouTube Music</string>
     <string name="credits_desktop_lead">Ledende desktopudvikler</string>
-    <string name="support_prompt_title">Kan du lide appen?</string>
-    <string name="support_prompt_message">Støt udviklingen af Metrolist ved at støtte udviklerne bag appen. Tryk på en person for at åbne vedkommendes støtteside.</string>
-    <string name="support_prompt_never_show">Vis aldrig dette igen</string>
     <string name="discord_activity_sharing_hint">Hvis andre ikke kan se din musik, skal du kontrollere Del min aktivitet i Discord-indstillingerne for denne konto.</string>
     <string name="discord_browsing">Går på opdagelse</string>
     <string name="metro_easter_egg_enabled">🚇 Velkommen til metroen! Pas på afstanden mellem tog og perron.</string>

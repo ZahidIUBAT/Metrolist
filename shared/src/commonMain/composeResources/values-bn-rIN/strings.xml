@@ -1252,7 +1252,6 @@
     <string name="import_amazon_music_session_sign_in">এগোতে উপরের উইন্ডোতে আপনার Amazon অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</string>
     <string name="settings_release_overview">রিলিজের বিবরণ ও ইনস্টলের বিকল্প</string>
     <string name="menu_play_next">এরপর বাজান</string>
-    <string name="sponsor_developer">ডেভেলপারকে আর্থিক সহায়তা দিন</string>
     <string name="updates_action">আপডেট</string>
     <string name="discord_status_authorized">অনুমতি পাওয়া গেছে</string>
     <string name="ai_api_key_label">API কী</string>
@@ -2396,9 +2395,6 @@
     <string name="clearing_search_history">অনুসন্ধানের ইতিহাস মুছছে…</string>
     <string name="clearing_search_history_progress">অনুসন্ধানের ইতিহাস মুছছে… %1$dটি মোছার অনুরোধ YouTube Music-এ পাঠানো হয়েছে</string>
     <string name="credits_desktop_lead">প্রধান ডেস্কটপ ডেভেলপার</string>
-    <string name="support_prompt_title">অ্যাপটি ভালো লাগছে?</string>
-    <string name="support_prompt_message">ডেভেলপারদের সহায়তা করে Metrolist-এর উন্নয়নে অবদান রাখুন। কাউকে সহায়তা করতে তাঁর নাম ট্যাপ করুন।</string>
-    <string name="support_prompt_never_show">আর কখনও দেখাবেন না</string>
     <string name="discord_activity_sharing_hint">অন্যরা আপনার গান দেখতে না পেলে এই অ্যাকাউন্টের Discord সেটিংসে “Share my activity” বিকল্পটি দেখুন।</string>
     <string name="discord_browsing">ব্রাউজ করছেন</string>
     <string name="metro_easter_egg_enabled">🚇 মেট্রোতে স্বাগতম! ফাঁক দেখে পা ফেলুন।</string>

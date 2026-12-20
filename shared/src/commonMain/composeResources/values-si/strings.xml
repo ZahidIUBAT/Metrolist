@@ -1166,7 +1166,6 @@
     <string name="settings_release_overview">නිකුතු සටහන් සහ ස්ථාපන විකල්ප</string>
     <string name="menu_play_next">ඊළඟට වාදනය කරන්න</string>
     <string name="size_used">%1$sක් භාවිත කර ඇත</string>
-    <string name="sponsor_developer">සංවර්ධකයාට අනුග්‍රහය දක්වන්න</string>
     <string name="updates_action">යාවත්කාලීන කරන්න</string>
     <string name="discord_status_authorized">අවසර ලැබී ඇත</string>
     <string name="ai_api_key_label">API යතුර</string>
@@ -2396,9 +2395,6 @@
     <string name="clearing_search_history">සෙවුම් ඉතිහාසය හිස් කරමින්…</string>
     <string name="clearing_search_history_progress">සෙවුම් ඉතිහාසය හිස් කරමින්… ඉවත් කිරීමට %1$dක් YouTube Music වෙත යවා ඇත</string>
     <string name="credits_desktop_lead">ප්‍රධාන ඩෙස්ක්ටොප් සංවර්ධක</string>
-    <string name="support_prompt_title">යෙදුමට කැමතිද?</string>
-    <string name="support_prompt_message">Metrolist සංවර්ධකයන්ට සහාය දී යෙදුමේ සංවර්ධනයට දායක වන්න. සහාය පිටුව විවෘත කිරීමට අදාළ සංවර්ධකයාගේ නම තට්ටු කරන්න.</string>
-    <string name="support_prompt_never_show">මෙය නැවත නොපෙන්වන්න</string>
     <string name="discord_activity_sharing_hint">ඔබේ සංගීතය අන් අයට නොපෙනේ නම් මෙම ගිණුමේ Discord සැකසීම් තුළ මගේ ක්‍රියාකාරකම් බෙදාගැනීමේ විකල්පය පරීක්ෂා කරන්න.</string>
     <string name="discord_browsing">පිරික්සමින්</string>
     <string name="metro_easter_egg_enabled">🚇 Metro වෙත සාදරයෙන් පිළිගනිමු! පරතරය ගැන සැලකිලිමත් වන්න.</string>

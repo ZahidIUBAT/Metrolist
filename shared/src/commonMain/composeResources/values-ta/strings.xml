@@ -1267,7 +1267,6 @@
     <string name="import_amazon_music_session_sign_in">தொடர மேலுள்ள சாளரத்தில் உங்கள் Amazon கணக்குடன் உள்நுழையவும்.</string>
     <string name="settings_release_overview">வெளியீட்டுக் குறிப்புகளும் நிறுவல் விருப்பங்களும்</string>
     <string name="menu_play_next">அடுத்து இயக்கு</string>
-    <string name="sponsor_developer">நிரலாளருக்கு நிதியுதவி செய்</string>
     <string name="updates_action">புதுப்பி</string>
     <string name="discord_status_authorized">அங்கீகரிக்கப்பட்டது</string>
     <string name="ai_api_key_label">API விசை</string>
@@ -2396,9 +2395,6 @@
     <string name="clearing_search_history">தேடல் வரலாறு அழிக்கப்படுகிறது…</string>
     <string name="clearing_search_history_progress">தேடல் வரலாறு அழிக்கப்படுகிறது… அகற்றுவதற்காக YouTube Music க்கு அனுப்பிய தேடல்கள்: %1$d</string>
     <string name="credits_desktop_lead">முதன்மை கணினிச் செயலி நிரலாளர்</string>
-    <string name="support_prompt_title">செயலி பிடித்திருக்கிறதா?</string>
-    <string name="support_prompt_message">Metrolist நிரலாளர்களுக்கு உதவி செய்து செயலியின் வளர்ச்சிக்கு ஆதரவளியுங்கள். ஒருவரின் உதவிப் பக்கத்தைத் திறக்க அவரது பெயரைத் தட்டவும்.</string>
-    <string name="support_prompt_never_show">இதை மீண்டும் காட்டாதே</string>
     <string name="discord_activity_sharing_hint">உங்கள் இசை மற்றவர்களுக்குத் தெரியவில்லை என்றால் இந்தக் கணக்கின் Discord அமைப்புகளில் “எனது செயல்பாட்டைப் பகிர்” என்பதைச் சரிபார்க்கவும்.</string>
     <string name="discord_browsing">உலாவுகிறார்</string>
     <string name="metro_easter_egg_enabled">🚇 மெட்ரோவுக்கு வரவேற்கிறோம்! இடைவெளியைக் கவனியுங்கள்.</string>

@@ -222,7 +222,6 @@
     <string name="credits_android_designer">界面设计师</string>
     <string name="open_website">打开网站</string>
     <string name="open_github_profile">打开 GitHub 个人资料</string>
-    <string name="sponsor_developer">赞助开发者</string>
     <string name="credits_license_name">许可</string>
     <string name="credits_license_desc">Metrolist 采用 GPL-3.0 许可</string>
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
@@ -2672,9 +2671,6 @@
     </plurals>
     <string name="lyrics_romanization_show_original_description">在拉丁字母标注的读音下方显示歌词原文</string>
     <string name="lyrics_romanization_show_romanization_description">在原始歌词下方显示歌词的拉丁字母发音</string>
-    <string name="support_prompt_title">Metrolist 用得顺手吗？</string>
-    <string name="support_prompt_message">赞助开发者，支持 Metrolist 的开发。点按任意一位开发者即可打开其赞助页面。</string>
-    <string name="support_prompt_never_show">不再显示</string>
     <string name="discord_browsing">浏览中</string>
     <string name="devtools_playback_log_title">应用事件日志</string>
     <string name="devtools_playback_log_count">已捕获 %1$d 个事件</string>

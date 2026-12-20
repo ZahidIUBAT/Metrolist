@@ -1139,7 +1139,6 @@
     <string name="settings_release_overview">Laidos pastabos ir diegimo parinktys</string>
     <string name="menu_play_next">Leisti kitą</string>
     <string name="size_used">Panaudota %1$s</string>
-    <string name="sponsor_developer">Paremti kūrėją</string>
     <string name="updates_action">Atnaujinti</string>
     <string name="discord_status_authorized">Prieiga suteikta</string>
     <string name="ai_api_key_label">API raktas</string>
@@ -2420,9 +2419,6 @@
     <string name="clearing_search_history">Valoma paieškos istorija…</string>
     <string name="clearing_search_history_progress">Valoma paieškos istorija… „YouTube Music“ pateikta pašalinti: %1$d</string>
     <string name="credits_desktop_lead">Pagrindinis kompiuteriams skirtos versijos kūrėjas</string>
-    <string name="support_prompt_title">Patinka programa?</string>
-    <string name="support_prompt_message">Prisidėkite prie „Metrolist“ kūrimo paremdami jos kūrėjus. Palieskite kūrėjo vardą, kad atvertumėte jo paramos puslapį.</string>
-    <string name="support_prompt_never_show">Daugiau nerodyti</string>
     <string name="discord_activity_sharing_hint">Jei kiti nemato jūsų klausomos muzikos, šios paskyros „Discord“ nustatymuose patikrinkite parinktį „Bendrinti mano veiklą“.</string>
     <string name="discord_browsing">Naršoma</string>
     <string name="metro_easter_egg_enabled">🚇 Sveiki atvykę į metro! Atsargiai, tarpas tarp traukinio ir perono.</string>

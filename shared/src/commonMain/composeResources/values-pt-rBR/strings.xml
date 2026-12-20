@@ -257,7 +257,6 @@
     <string name="credits_wearos_designer">Designer WearOS</string>
     <string name="open_website">Abrir website</string>
     <string name="open_github_profile">Abrir perfil do GitHub</string>
-    <string name="sponsor_developer">Patrocinar desenvolvedor</string>
     <string name="credits_license_name">Licença</string>
     <string name="credits_license_desc">Metrolist é licenciado sob a GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">O modo de desenvolvedor já está ativo</string>
@@ -2609,9 +2608,6 @@
     <string name="playlist_cover_local_description">Mudar a capa neste dispositivo sem mudar no YouTube Music.</string>
     <string name="playlist_cover_youtube">Sincronizar com o YouTube Music</string>
     <string name="external_activity_unavailable">Nenhum aplicativo disponível pode executar esta ação ou o acesso foi negado.</string>
-    <string name="support_prompt_title">Curtindo o aplicativo?</string>
-    <string name="support_prompt_message">Apoie o desenvolvimento do Metrolist apoiando os desenvolvedores por trás dele. Toque em alguém para abrir a página de suporte dessa pessoa.</string>
-    <string name="support_prompt_never_show">Nunca mostrar isso novamente</string>
     <string name="discord_browsing">Navegando</string>
     <string name="devtools_playback_log_title">Log de eventos do app</string>
     <string name="devtools_playback_log_count">%1$d eventos capturados</string>

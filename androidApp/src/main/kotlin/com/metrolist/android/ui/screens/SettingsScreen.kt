@@ -341,8 +341,10 @@ fun SettingsScreen(
             add(SettingsPageId.STORAGE)
             add(SettingsPageId.BACKUP_RESTORE)
             add(SettingsPageId.SUPPORTED_LINKS)
-            add(SettingsPageId.DEVTOOLS)
-            add(SettingsPageId.PLAYBACK_BENCHMARK)
+            if (SharedPreferences.shared.devtoolsUnlocked) {
+                add(SettingsPageId.DEVTOOLS)
+                add(SettingsPageId.PLAYBACK_BENCHMARK)
+            }
         }
 
     fun openSupportedLinks() {

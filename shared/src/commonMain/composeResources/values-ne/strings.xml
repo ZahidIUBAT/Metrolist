@@ -249,7 +249,6 @@
     <string name="credits_wearos_designer">WearOS डिजाइनर</string>
     <string name="open_website">वेबसाइट खोल्नुहोस्</string>
     <string name="open_github_profile">GitHub प्रोफाइल खोल्नुहोस्</string>
-    <string name="sponsor_developer">विकासकर्तालाई प्रायोजन गर्नुहोस्</string>
     <string name="credits_license_name">लाइसेन्स</string>
     <string name="credits_license_desc">Metrolist ले GPL-3.0 अन्तर्गत लाइसेन्स पाएको छ</string>
     <string name="devmode_already_active" translatable="true">डेभलपर मोड पहिले नै सक्रिय छ</string>
@@ -2439,9 +2438,6 @@
     <string name="classic_recommendations_desc_desktop">Metrolist 13 मा जस्तै YouTube ले तपाईंका लागि छानेका आगामी गीतहरू क्रमैसँग बजाउनुहोस्</string>
     <string name="clearing_search_history">खोज इतिहास हटाउँदै…</string>
     <string name="clearing_search_history_progress">खोज इतिहास हटाउँदै… %1$d वटा खोज हटाउन YouTube Music मा अनुरोध पठाइयो</string>
-    <string name="support_prompt_title">एप मन पर्‍यो?</string>
-    <string name="support_prompt_message">Metrolist बनाउने विकासकर्ताहरूलाई सहयोग गरेर यसको विकासमा सघाउनुहोस्। सहयोग पृष्ठ खोल्न सम्बन्धित व्यक्तिको नाममा ट्याप गर्नुहोस्।</string>
-    <string name="support_prompt_never_show">यो फेरि कहिल्यै नदेखाउनुहोस्</string>
     <string name="discord_activity_sharing_hint">अरूले तपाईंको सङ्गीत देख्न सकेनन् भने यस खाताको Discord सेटिङ्समा “मेरो गतिविधि साझा गर्नुहोस्” जाँच्नुहोस्।</string>
     <string name="discord_browsing">ब्राउज गर्दै</string>
     <string name="metro_easter_egg_enabled">🚇 मेट्रोमा स्वागत छ! रेल र प्लेटफर्मबीचको खाली ठाउँमा ध्यान दिनुहोस्।</string>

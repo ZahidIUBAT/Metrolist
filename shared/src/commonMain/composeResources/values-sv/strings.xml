@@ -245,7 +245,6 @@
     <string name="credits_wearos_designer">WearOS-designer</string>
     <string name="open_website">Öppna webbplats</string>
     <string name="open_github_profile">Öppna GitHub-profil</string>
-    <string name="sponsor_developer">Stöd utvecklaren</string>
     <string name="credits_license_name">Licens</string>
     <string name="credits_license_desc">Metrolist är licensierad under GPL-3.0-licensen.</string>
     <string name="devmode_already_active" translatable="true">Utvecklarläget är redan aktiverat</string>
@@ -2532,9 +2531,6 @@
     <string name="classic_recommendations_desc_desktop">Spela upp din personliga YouTube-kö i ordning, som i Metrolist 13</string>
     <string name="clearing_search_history">Rensar sökhistoriken…</string>
     <string name="clearing_search_history_progress">Rensar sökhistoriken… %1$d poster har skickats till YouTube Music för borttagning</string>
-    <string name="support_prompt_title">Gillar du appen?</string>
-    <string name="support_prompt_message">Hjälp till att finansiera utvecklingen av Metrolist. Tryck på en utvecklare för att öppna sidan där du kan ge ditt stöd.</string>
-    <string name="support_prompt_never_show">Visa aldrig det här igen</string>
     <string name="discord_activity_sharing_hint">Om andra inte ser din musik kan du kontrollera inställningen Dela min aktivitet i Discord-inställningarna för det här kontot.</string>
     <string name="discord_browsing">Bläddrar</string>
     <string name="metro_easter_egg_enabled">🚇 Välkommen till tunnelbanan! Se upp för avståndet mellan vagn och plattform.</string>

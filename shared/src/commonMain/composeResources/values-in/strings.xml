@@ -233,7 +233,6 @@
     <string name="credits_wearos_designer">Desainer WearOS</string>
     <string name="open_website">Buka situs web</string>
     <string name="open_github_profile">Buka profil GitHub</string>
-    <string name="sponsor_developer">Sponsor pengembang</string>
     <string name="credits_license_name">Lisensi</string>
     <string name="credits_license_desc">Metrolist dilisensi di bawah GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Mode pengembang sudah aktif</string>
@@ -2502,11 +2501,8 @@
     <string name="window_title_now_playing">%1$s • %2$s</string>
     <string name="desktop_omarchy_unsupported">Metrolist tidak berjalan di Omarchy. Gunakan distribusi Linux lain, Windows 10 atau lebih baru, atau macOS.</string>
     <string name="add_to_library">Tambahkan ke koleksi</string>
-    <string name="support_prompt_message">Dukung perkembangan Metrolist dengan memberikan dukungan kepada para pengembang di baliknya. Ketuk nama seseorang untuk membuka halaman dukungan mereka.</string>
-    <string name="support_prompt_never_show">Jangan tampilkan lagi</string>
     <string name="blocked_songs_empty">Tidak ada lagu yang diblokir</string>
     <string name="classic_recommendations">Rekomendasi klasik</string>
-    <string name="support_prompt_title">Menikmati aplikasinya?</string>
     <string name="matugen_colors_description">Gunakan palet wallpaper yang ditulis Matugen ke ~/.config/metrolist/matugen.properties</string>
     <string name="blocked_songs">Lagu yang diblokir</string>
     <string name="blocked_songs_desc">Pulihkan lagu yang Anda tandai tidak suka atau Anda blokir</string>

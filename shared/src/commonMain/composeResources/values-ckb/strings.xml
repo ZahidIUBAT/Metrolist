@@ -297,10 +297,6 @@
     <string name="credits_wearos_designer">دیزاینەری WearOS</string>
     <string name="open_website">ماڵپەڕ بکەرەوە</string>
     <string name="open_github_profile">پرۆفایلی GitHub بکەرەوە</string>
-    <string name="sponsor_developer">پشتیوانیی دارایی لە گەشەپێدەر بکە</string>
-    <string name="support_prompt_title">بەرنامەکەت بەدڵە؟</string>
-    <string name="support_prompt_message">بە پشتیوانی لە گەشەپێدەرەکان یارمەتیی گەشەپێدانی Metrolist بدە. لەسەر کەسێک بدە بۆ کردنەوەی پەڕەی پشتیوانییەکەی.</string>
-    <string name="support_prompt_never_show">چیتر ئەمە پیشان مەدە</string>
     <string name="credits_license_name">مۆڵەتنامە</string>
     <string name="credits_license_desc">Metrolist بە مۆڵەتنامەی GPL-3.0 بڵاو کراوەتەوە</string>
     <string name="credits_collaborators_section">هاوکاران</string>

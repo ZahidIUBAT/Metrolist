@@ -35,7 +35,6 @@ import com.metrolist.android.di.appModule
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.LegacyInstallMigration
 import com.metrolist.android.onboarding.OnboardingManager
-import com.metrolist.android.performance.PerformanceMonitor
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.DownloadService
 import com.metrolist.android.playback.MusicService
@@ -153,7 +152,6 @@ class App :
         val processName = currentProcessName()
         if (processName == packageName) {
             Settings.shared.hasCanvasToggle = true
-            PerformanceMonitor.register(this)
             recovery.run { initializeMainProcess() }
             return
         }

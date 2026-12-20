@@ -251,7 +251,6 @@
     <string name="credits_wearos_designer">Dizajnér pre WearOS</string>
     <string name="open_website">Otvoriť webovú stránku</string>
     <string name="open_github_profile">Otvoriť profil na GitHube</string>
-    <string name="sponsor_developer">Podporiť vývojára</string>
     <string name="credits_license_name">Licencia</string>
     <string name="credits_license_desc">Na Metrolist sa vzťahuje licencia GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Režim vývojára je už aktívny</string>
@@ -2428,9 +2427,6 @@
     <string name="classic_recommendations_desc_desktop">Prehrávať ďalšie skladby odporúčané pre vás službou YouTube v pôvodnom poradí ako v aplikácii Metrolist 13</string>
     <string name="clearing_search_history">Vymazáva sa história vyhľadávania…</string>
     <string name="clearing_search_history_progress">Vymazáva sa história vyhľadávania… Počet položiek odoslaných do YouTube Music na odstránenie: %1$d</string>
-    <string name="support_prompt_title">Páči sa vám aplikácia?</string>
-    <string name="support_prompt_message">Podporte vývoj aplikácie Metrolist príspevkom jej vývojárom. Ťuknutím na meno otvoríte stránku podpory daného vývojára.</string>
-    <string name="support_prompt_never_show">Už nezobrazovať</string>
     <string name="discord_activity_sharing_hint">Ak ostatní nevidia vašu hudbu, skontrolujte možnosť zdieľania aktivity v nastaveniach tohto účtu na Discorde.</string>
     <string name="discord_browsing">Prehliadanie</string>
     <string name="metro_easter_egg_enabled">🚇 Vitajte v metre! Pozor na medzeru medzi vozňom a nástupišťom.</string>

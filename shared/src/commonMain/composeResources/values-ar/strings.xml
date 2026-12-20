@@ -1363,7 +1363,6 @@
     <string name="playback_error_sabr_attestation">رفض YouTube إثبات بث SABR.</string>
     <string name="import_amazon_music_session_sign_in">سجّل الدخول بحسابك في Amazon في النافذة أعلاه للمتابعة.</string>
     <string name="menu_play_next">تشغيل التالي</string>
-    <string name="sponsor_developer">دعم المطوّر</string>
     <string name="updates_action">تحديث</string>
     <string name="discord_status_authorized">تم التفويض</string>
     <string name="ai_api_key_label">مفتاح API</string>
@@ -2414,9 +2413,6 @@
     <string name="add_to_queue_desc">أضف إلى أسفل قائمة الانتظار</string>
     <string name="download_desc">اجعلها متاحة للتشغيل دون اتصال</string>
     <string name="varispeed">سرعة متغيرة</string>
-    <string name="support_prompt_title">هل تستمتع باستخدام التطبيق؟</string>
-    <string name="support_prompt_message">ادعم تطوير Metrolist من خلال دعم المطورين القائمين عليه. انقر على أحدهم لفتح صفحة دعمه.</string>
-    <string name="support_prompt_never_show">عدم إظهار هذا مرة أخرى</string>
     <string name="classic_recommendations">المقترحات الكلاسيكية</string>
     <string name="classic_recommendations_desc">إنشاء اختيارات سريعة من سجل استماعك وتشغيل قائمة «التالي» في YouTube بالترتيب، كما في Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">شغّل قائمة «التالي» على YouTube بالترتيب، كما في Metrolist 13</string>

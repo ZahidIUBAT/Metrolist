@@ -1243,7 +1243,6 @@
     <string name="import_amazon_music_session_sign_in">Logg inn med Amazon-kontoen din i vindauget ovanfor for å halde fram.</string>
     <string name="settings_release_overview">Versjonsmerknader og installasjonsval</string>
     <string name="menu_play_next">Spel neste</string>
-    <string name="sponsor_developer">Støtt utviklaren</string>
     <string name="updates_action">Oppdater</string>
     <string name="discord_status_authorized">Autorisert</string>
     <string name="ai_api_key_label">API-nøkkel</string>
@@ -2396,9 +2395,6 @@
     <string name="clearing_search_history">Tømmer søkjehistorikken …</string>
     <string name="clearing_search_history_progress">Tømmer søkjehistorikken … %1$d sendt til YouTube Music for sletting</string>
     <string name="credits_desktop_lead">Hovudutviklar for skrivebordsappen</string>
-    <string name="support_prompt_title">Likar du appen?</string>
-    <string name="support_prompt_message">Støtt utviklinga av Metrolist ved å støtte utviklarane bak appen. Trykk på ein av dei for å opne støttesida deira.</string>
-    <string name="support_prompt_never_show">Ikkje vis dette igjen</string>
     <string name="discord_activity_sharing_hint">Dersom andre ikkje ser musikken din, sjekk «Del aktiviteten min» i Discord-innstillingane for denne kontoen.</string>
     <string name="discord_browsing">Blar</string>
     <string name="metro_easter_egg_enabled">🚇 Velkomen til T-banen! Sjå opp for opninga mellom toget og plattforma.</string>

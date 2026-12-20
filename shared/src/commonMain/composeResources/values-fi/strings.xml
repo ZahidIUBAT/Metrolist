@@ -249,7 +249,6 @@
     <string name="credits_wearos_designer">WearOS-suunnittelija</string>
     <string name="open_website">Avaa verkkosivusto</string>
     <string name="open_github_profile">Avaa GitHub-profiili</string>
-    <string name="sponsor_developer">Sponsoroi kehittäjää</string>
     <string name="credits_license_name">Lisenssi</string>
     <string name="credits_license_desc">Metrolist on GPL-3.0-lisenssin alainen</string>
     <string name="devmode_already_active" translatable="true">Kehittäjätila on jo käytössä</string>
@@ -2543,9 +2542,6 @@
     <string name="matugen_colors_description">Käytä taustakuvan väripalettia, jonka Matugen tallentaa tiedostoon ~/.config/metrolist/matugen.properties</string>
     <string name="duration_two_units">%1$s, %2$s</string>
     <string name="matugen_colors">Matugen-värit</string>
-    <string name="support_prompt_title">Nautitko sovelluksesta?</string>
-    <string name="support_prompt_message">Tue Metrolistin kehitystä tukemalla sen kehittäjiä. Avaa kehittäjän tukisivu napauttamalla hänen nimeään.</string>
-    <string name="support_prompt_never_show">Älä näytä uudelleen</string>
     <string name="automatic_backup">Automaattinen varmuuskopiointi</string>
     <string name="automatic_backup_description">Tallenna paikallinen varmuuskopio automaattisesti ja säilytä 10 uusinta kopiota.</string>
     <string name="automatic_backup_frequency">Varmuuskopioinnin aikaväli</string>

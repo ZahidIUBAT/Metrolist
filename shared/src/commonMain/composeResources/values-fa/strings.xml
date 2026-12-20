@@ -1376,7 +1376,6 @@
     <string name="playback_error_sabr_attestation">YouTube گواهی اعتبار جریان SABR را رد کرد.</string>
     <string name="import_amazon_music_session_sign_in">برای ادامه، در پنجرهٔ بالا با حساب Amazon خود وارد شوید.</string>
     <string name="menu_play_next">پخش بعدی</string>
-    <string name="sponsor_developer">حمایت مالی از برنامه‌نویس</string>
     <string name="updates_action">به‌روزرسانی</string>
     <string name="ai_api_key_label">کلید API</string>
     <string name="listen_together_log_user_left">کاربر خارج شد</string>
@@ -2398,9 +2397,6 @@
     <string name="classic_recommendations_desc_desktop">مانند Metrolist 13، پیشنهادهای بعدی YouTube را به ترتیب شخصی‌سازی‌شده برای شما پخش کن</string>
     <string name="clearing_search_history">در حال پاک کردن تاریخچهٔ جستجو…</string>
     <string name="clearing_search_history_progress">در حال پاک کردن تاریخچهٔ جستجو… درخواست حذف %1$d مورد به YouTube Music ارسال شد</string>
-    <string name="support_prompt_title">از برنامه لذت می‌برید؟</string>
-    <string name="support_prompt_message">با حمایت از برنامه‌نویسان Metrolist به توسعهٔ آن کمک کنید. روی نام هر شخص بزنید تا صفحهٔ حمایت از او باز شود.</string>
-    <string name="support_prompt_never_show">دیگر نشان نده</string>
     <string name="discord_activity_sharing_hint">اگر دیگران موسیقی شما را نمی‌بینند، گزینهٔ «اشتراک‌گذاری فعالیت من» را در تنظیمات Discord این حساب بررسی کنید.</string>
     <string name="discord_browsing">در حال مرور</string>
     <string name="metro_easter_egg_enabled">🚇 به مترو خوش آمدید! مراقب فاصلهٔ بین قطار و سکو باشید.</string>

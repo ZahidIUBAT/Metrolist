@@ -257,7 +257,6 @@
     <string name="credits_wearos_designer">Designer WearOS</string>
     <string name="open_website">Deschide website-ul</string>
     <string name="open_github_profile">Deschide profilul de GitHub</string>
-    <string name="sponsor_developer">Sponsorizează dezvoltatorul</string>
     <string name="credits_license_name">Licență</string>
     <string name="credits_license_desc">Metrolist este licențiat sub GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Modul dezvoltator este deja activat</string>
@@ -2619,9 +2618,6 @@
     <string name="classic_recommendations_desc">Creează selecții rapide din propriul istoric de ascultare și redă în ordine lista personală YouTube „Urmează”, la fel ca în Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Redă în ordine lista personală YouTube „Urmează”, la fel ca în Metrolist 13</string>
     <string name="clearing_search_history">Se șterge istoricul căutărilor…</string>
-    <string name="support_prompt_title">Îți place aplicația?</string>
-    <string name="support_prompt_message">Susține dezvoltarea Metrolist prin sprijinirea dezvoltatorilor din spatele acesteia. Atinge pe cineva pentru a deschide pagina sa de susținere.</string>
-    <string name="support_prompt_never_show">Nu mai afișa acest mesaj</string>
     <string name="recently_played">Redate recent</string>
     <string name="already_in_playlist">Deja aici</string>
     <string name="no_new_playlist_suggestions">Nicio sugestie de playlisturi noi</string>

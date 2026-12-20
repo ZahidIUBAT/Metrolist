@@ -1200,7 +1200,6 @@
     <string name="import_amazon_music_session_sign_in">Sign in with your Amazon account in the window above to continue.</string>
     <string name="menu_play_next">Play next</string>
     <string name="size_used">%1$s used</string>
-    <string name="sponsor_developer">Sponsor developer</string>
     <string name="updates_action">Update</string>
     <string name="discord_status_authorized">Authorized</string>
     <string name="ai_api_key_label">API key</string>
@@ -2393,9 +2392,6 @@
     <string name="clearing_search_history">Clearing search history…</string>
     <string name="clearing_search_history_progress">Clearing search history… %1$d submitted to YouTube Music for removal</string>
     <string name="credits_desktop_lead">Lead desktop developer</string>
-    <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Help fund Metrolist's development. Tap a developer to open their support page.</string>
-    <string name="support_prompt_never_show">Never show this again</string>
     <string name="discord_activity_sharing_hint">If others can't see your music, check Share my activity in this account's Discord settings.</string>
     <string name="discord_browsing">Browsing</string>
     <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>

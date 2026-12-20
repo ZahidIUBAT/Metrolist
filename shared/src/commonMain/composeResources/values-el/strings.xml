@@ -1266,7 +1266,6 @@
     <string name="playback_error_sabr_attestation">Το YouTube απέρριψε την πιστοποίηση της ροής SABR.</string>
     <string name="import_amazon_music_session_sign_in">Συνδεθείτε με τον λογαριασμό σας στο Amazon στο παραπάνω παράθυρο για να συνεχίσετε.</string>
     <string name="menu_play_next">Αναπαραγωγή αμέσως μετά</string>
-    <string name="sponsor_developer">Χορηγία στον προγραμματιστή</string>
     <string name="updates_action">Ενημέρωση</string>
     <string name="discord_status_authorized">Έχει δοθεί εξουσιοδότηση</string>
     <string name="ai_api_key_label">Κλειδί API</string>
@@ -2398,9 +2397,6 @@
     <string name="clearing_search_history">Εκκαθάριση ιστορικού αναζήτησης…</string>
     <string name="clearing_search_history_progress">Εκκαθάριση ιστορικού αναζήτησης… Υποβλήθηκαν στο YouTube Music για διαγραφή: %1$d</string>
     <string name="credits_desktop_lead">Επικεφαλής ανάπτυξης για υπολογιστές</string>
-    <string name="support_prompt_title">Σας αρέσει η εφαρμογή;</string>
-    <string name="support_prompt_message">Στηρίξτε την ανάπτυξη του Metrolist ενισχύοντας τους προγραμματιστές του. Πατήστε ένα όνομα για να ανοίξετε τη σελίδα υποστήριξης του συγκεκριμένου ατόμου.</string>
-    <string name="support_prompt_never_show">Να μην εμφανιστεί ξανά</string>
     <string name="discord_activity_sharing_hint">Αν οι άλλοι δεν βλέπουν τη μουσική σας, ελέγξτε την επιλογή «Κοινοποίηση της δραστηριότητάς μου» στις ρυθμίσεις Discord αυτού του λογαριασμού.</string>
     <string name="discord_browsing">Περιήγηση</string>
     <string name="metro_easter_egg_enabled">🚇 Καλώς ήρθατε στο Μετρό! Προσοχή στο κενό.</string>

@@ -125,7 +125,6 @@ fun DevtoolsSettingsScreen(
             onTurnOff = { showDisableConfirmation = true },
         )
         PlaybackBenchmarkEntry(onOpen = onNavigateToPlaybackBenchmark)
-        PerformanceSection()
         ClientCapabilityLegend()
         ClientRadioGroup(
             title = stringResource(Res.string.devtools_playback_direct_clients),

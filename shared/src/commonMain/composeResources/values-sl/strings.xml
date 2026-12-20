@@ -264,7 +264,6 @@
     <string name="credits_wearos_designer">WearOS oblikovalec</string>
     <string name="open_website">Odpri spletno stran</string>
     <string name="open_github_profile">Odpri GitHub profil</string>
-    <string name="sponsor_developer">Sponzoriraj razvijalca</string>
     <string name="credits_license_name">Licenca</string>
     <string name="credits_license_desc">Metrolist je licenciran pod licenco GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">Način za razvijalce je že aktiven</string>
@@ -2421,9 +2420,6 @@
     <string name="classic_recommendations_desc_desktop">Predvajaj osebna priporočila iz razdelka »Sledi« v YouTubu po vrsti kot v aplikaciji Metrolist 13</string>
     <string name="clearing_search_history">Brisanje zgodovine iskanja…</string>
     <string name="clearing_search_history_progress">Brisanje zgodovine iskanja… Število zahtev za odstranitev, poslanih storitvi YouTube Music: %1$d</string>
-    <string name="support_prompt_title">Vam je aplikacija všeč?</string>
-    <string name="support_prompt_message">Podprite razvoj aplikacije Metrolist s prispevkom za njene razvijalce. Dotaknite se imena razvijalca, da odprete njegovo stran za podporo.</string>
-    <string name="support_prompt_never_show">Tega ne prikaži več</string>
     <string name="discord_activity_sharing_hint">Če drugi ne vidijo vaše glasbe, v nastavitvah tega računa v Discordu preverite možnost »Deli mojo dejavnost«.</string>
     <string name="discord_browsing">Brskanje</string>
     <string name="metro_easter_egg_enabled">🚇 Dobrodošli na podzemni železnici! Pazite na razmik med vlakom in peronom.</string>
